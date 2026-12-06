@@ -1,23 +1,12 @@
 """kst.assess and pks.assess: same question, two methods, same output form."""
 
-import subprocess
-
 import pytest
 
-from conftest import requires_r
+from conftest import requires_pks_predict, requires_r
 from ksplatform import KnowledgeStructure, ParameterError, ResponseDataset, run_analysis
 
 pytestmark = requires_r
 
-
-def r_package_version(package: str) -> tuple[int, ...]:
-    out = subprocess.run(
-        ["Rscript", "-e", f'cat(as.character(packageVersion("{package}")))'], capture_output=True, text=True
-    ).stdout
-    return tuple(int(part) for part in out.replace("-", ".").split("."))
-
-
-requires_pks_predict = pytest.mark.skipif(r_package_version("pks") < (0, 7), reason="pks.assess needs pks >= 0.7-0")
 
 ANALYSES = ["kst.assess", pytest.param("pks.assess", marks=requires_pks_predict)]
 

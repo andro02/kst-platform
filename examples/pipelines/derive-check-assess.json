@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {"id": "derive", "analysis": "daks.iita", "params": {"version": 2},
+     "inputs": {"responses": "data.responses"}},
+    {"id": "space", "analysis": "kst.space",
+     "inputs": {"relation": "derive"}},
+    {"id": "fit", "analysis": "kst.validate",
+     "inputs": {"structure": "space", "responses": "data.responses"}},
+    {"id": "blim", "analysis": "pks.blim", "params": {"method": "ML"},
+     "inputs": {"structure": "space", "responses": "data.responses"}},
+    {"id": "assess", "analysis": "pks.assess",
+     "inputs": {"structure": "space", "responses": "data.responses"}}
+  ]
+}

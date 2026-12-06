@@ -2,6 +2,28 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-06: Pipelines are chosen whole and checked before running
+
+As agreed with the professor, the user picks every step before running. A
+pipeline is plain JSON (steps with analysis, parameters and input sources),
+so the same description can come from the interface, an HTTP API or an MCP
+client. Two functions keep impossible combinations out:
+
+- `next_options(steps, data)` returns only the analyses whose every input
+  can be fed by the data or by an earlier step's output, with the possible
+  sources per input. An interface built on it never offers a step that
+  cannot run.
+- `validate(spec, data)` checks the whole pipeline (analyses, parameters,
+  inputs, sources, kinds, order) and lists every problem. `run_pipeline`
+  runs nothing unless the list is empty, because a pipeline may also come
+  from somewhere other than the interface.
+
+Inputs are bound explicitly (`"relation": "derive"`), not guessed by kind,
+so a pipeline with two structures of the same kind stays unambiguous and the
+provenance says exactly which output fed which step. Only outputs that are
+structures (`CHAINABLE`) can feed later steps; fit measures and assessments
+are end results.
+
 ## 2026-12-06: Every parameter is described and checked before running
 
 Each analysis lists its parameters (`Parameter`: type, default, allowed
