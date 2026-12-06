@@ -27,6 +27,17 @@
   {a, b, d}, a BLIM smatra verovatnijim da je b pogođen i daje {d}.
 - Docker slika sada uzima pakete iz novijeg CRAN snimka (2. 11. 2026),
   jer pks procenu (`predict.blim`) ima tek od verzije 0.7-0.
+- **Opis parametara i katalog po koracima:** svaki parametar ima opisan tip,
+  podrazumevanu vrednost, dozvoljene vrednosti i značenje, a platforma ga
+  proverava pre pokretanja. Iz istog opisa nastaju katalog funkcija po
+  koracima (`python -m ksplatform catalogue`), osnova za izbor koraka u
+  interfejsu, i JSON šema parametara potrebna za MCP.
+- **Tokovi od više koraka:** korisnik unapred bira sve korake (analizu,
+  parametre i izvor svakog ulaza). Platforma nudi samo analize koje mogu da
+  slede (`next_options`), proverava ceo tok pre pokretanja i ne pokreće ništa
+  ako postoji problem. Poreklo se vezuje kroz korake preko heševa ulaza.
+  Primer toka od pet koraka kroz tri paketa: IITA (DAKS) → prostor znanja
+  (kst) → provera slaganja (kst) → BLIM (pks) → procena učenika (pks).
 
 ## Veza sa grafom znanja
 
@@ -47,10 +58,15 @@ Graf trenutno prima `daks.iita` i `kst.space`; mere slaganja (`kst.validate`,
   sve R pakete, a kontejner ih nosi u sebi.
 - **Projekat grafa uključuje ovaj repozitorijum kao git submodul** na putanji
   `platform/`, koju njegovi alati već koriste, pa njegov kod ostaje isti.
-- **Opis parametara** (tip, dozvoljene vrednosti, značenje) dodaje se svakoj
-  analizi. Isti opis koriste i interfejs (forma za izbor koraka) i MCP.
+- **Jedan opis parametara** (tip, dozvoljene vrednosti, značenje) za svaku
+  analizu koriste i provera pre pokretanja, i interfejs (forma za izbor
+  koraka), i MCP.
+- **Ulazi u toku se vezuju izričito** (npr. ulaz `relation` dolazi iz koraka
+  `derive`), a ne pogađaju po vrsti podataka, pa je tok jednoznačan i kad
+  postoje dve strukture iste vrste, a poreklo tačno kaže šta je odakle došlo.
 
 ## Commitovi
 
-Izdvajanje repozitorijuma, ugovor sa grafom, dnevnik i procena učenika
-(vidi istoriju repozitorijuma za 6. 12. 2026.).
+Izdvajanje repozitorijuma, ugovor sa grafom, dnevnik, procena učenika,
+opis parametara i tokovi od više koraka (vidi istoriju repozitorijuma za
+6. 12. 2026.).
