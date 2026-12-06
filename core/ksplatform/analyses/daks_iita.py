@@ -1,6 +1,6 @@
 from ..runners import RScriptRunner
 from ._base import Analysis
-from ._parameters import Choice, Parameter
+from ._shared_parameters import IITA_VERSION
 
 ANALYSIS = Analysis(
     id="daks.iita",
@@ -15,17 +15,5 @@ ANALYSIS = Analysis(
     runner=RScriptRunner("daks_iita.R"),
     inputs={"responses": "responses"},
     output_kind="prerequisite_relation",
-    parameters=(
-        Parameter(
-            name="version",
-            type="integer",
-            description="Which IITA algorithm to use.",
-            default=2,
-            choices=(
-                Choice(1, "minimized corrected IITA"),
-                Choice(2, "corrected IITA"),
-                Choice(3, "original IITA"),
-            ),
-        ),
-    ),
+    parameters=(IITA_VERSION,),
 )

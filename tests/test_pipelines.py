@@ -29,19 +29,27 @@ def offered(steps, data_kinds=RESPONSES):
     return {option["analysis"] for option in next_options(steps, data_kinds)}
 
 
+def offered_steps(steps, data_kinds=RESPONSES):
+    """Categories offered: robust to new packages being added for a step."""
+    return {option["category"] for option in next_options(steps, data_kinds)}
+
+
 # --- what can come next -------------------------------------------------------
 
 def test_with_only_responses_only_derivation_is_offered():
-    assert offered([]) == {"daks.iita"}
+    assert offered_steps([]) == {"derive_structure"}
+    assert "daks.iita" in offered([])
 
 
 def test_each_step_unlocks_the_analyses_that_need_its_output():
-    assert offered([DERIVE]) == {"daks.iita", "kst.space"}
+    assert offered_steps([DERIVE]) == {"derive_structure", "build_structure"}
+    assert offered_steps([DERIVE, SPACE]) == {"derive_structure", "build_structure", "data_fit", "assessment"}
     assert offered([DERIVE, SPACE]) >= {"kst.validate", "pks.blim", "kst.assess", "pks.assess"}
 
 
 def test_a_relation_from_the_graph_can_start_a_pipeline():
-    assert offered([], {"relation": "prerequisite_relation"}) == {"kst.space"}
+    assert offered_steps([], {"relation": "prerequisite_relation"}) == {"build_structure"}
+    assert "kst.space" in offered([], {"relation": "prerequisite_relation"})
 
 
 def test_options_name_the_sources_latest_first():

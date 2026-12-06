@@ -45,6 +45,20 @@ class PrerequisiteRelation:
     def to_payload(self) -> dict:
         return {"items": self.items, "pairs": [list(pair) for pair in self.pairs], "relation_form": self.relation_form}
 
+    def transitive_closure(self) -> set[tuple[str, str]]:
+        """All pairs implied by the relation (Warshall), without reflexive pairs.
+
+        Several packages (kst, DAKS imp2state, learning_spaces imp2state) need
+        the closure and silently return wrong states when given only direct
+        links, so analyses close the relation before passing it on.
+        """
+        closed = set(self.pairs)
+        for k in self.items:
+            into = [a for a, b in closed if b == k]
+            out_of = [b for a, b in closed if a == k]
+            closed |= {(a, b) for a in into for b in out_of}
+        return {(a, b) for a, b in closed if a != b}
+
     @classmethod
     def from_payload(cls, payload: dict) -> "PrerequisiteRelation":
         """Build from an analysis result or an export with items, pairs and relation_form."""
