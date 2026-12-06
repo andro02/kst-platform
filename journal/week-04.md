@@ -41,12 +41,6 @@ Graf trenutno prima `daks.iita` i `kst.space`; mere slaganja (`kst.validate`,
 - **Opis parametara** (tip, dozvoljene vrednosti, značenje) dodaje se svakoj
   analizi. Isti opis koriste i interfejs (forma za izbor koraka) i MCP.
 
-## Otvorena pitanja
-
-- Rokovi i međukontrolne tačke.
-- Da li su u obimu i Python paketi i CDM paketi (npr. GDINA).
-- Ko su ciljni korisnici za evaluaciju upotrebljivosti i koliko ih je potrebno.
-
 ## Commitovi
 
 Izdvajanje repozitorijuma, ugovor sa grafom i dnevnik (vidi istoriju
