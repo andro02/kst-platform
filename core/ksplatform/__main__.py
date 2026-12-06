@@ -1,7 +1,15 @@
-"""Command line: `python -m ksplatform catalogue [--json]`.
+"""Command line.
 
-Lists the available analyses grouped by the question they answer, with
-their inputs, output and parameters.
+  python -m ksplatform catalogue [--json]
+      the analyses grouped by step, with inputs, output and parameters
+  python -m ksplatform check PIPELINE.json --data responses=FILE.csv
+      check a pipeline without running it, and list what could come next
+  python -m ksplatform run PIPELINE.json --data responses=FILE.csv [--out RUN.json]
+      check a pipeline, then run all its steps
+
+A data input is a response CSV, or a JSON structure in the platform's
+payload form (`items` + `pairs` for a relation, `items` + `states` for a
+knowledge structure), e.g. exported from the knowledge graph.
 """
 
 from __future__ import annotations
@@ -10,7 +18,29 @@ import argparse
 import json
 import sys
 
+from pathlib import Path
+
 from .analyses import catalogue
+from .datasets import ResponseDataset
+from .inputs import AnalysisInput
+from .pipelines import PipelineError, PipelineStepError, next_options, run_pipeline, validate
+from .structures import KnowledgeStructure, PrerequisiteRelation
+
+
+def _load_data(items: list[str]) -> dict[str, AnalysisInput]:
+    data = {}
+    for item in items:
+        name, sep, path = item.partition("=")
+        if not sep or not name:
+            raise SystemExit(f"--data expects name=path, got {item!r}")
+        file = Path(path)
+        if file.suffix.lower() == ".csv":
+            data[name] = ResponseDataset.from_csv_file(file)
+        else:
+            payload = json.loads(file.read_text(encoding="utf-8"))
+            cls = KnowledgeStructure if "states" in payload else PrerequisiteRelation
+            data[name] = cls.from_payload(payload)
+    return data
 
 
 def _print_text(groups: list[dict]) -> None:
@@ -35,6 +65,12 @@ def main(argv: list[str] | None = None) -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     listing = commands.add_parser("catalogue", help="list the analyses by step, with descriptions")
     listing.add_argument("--json", action="store_true", help="print JSON instead of text")
+    for command, text in (("check", "check a pipeline without running it"), ("run", "check and run a pipeline")):
+        sub = commands.add_parser(command, help=text)
+        sub.add_argument("pipeline", type=Path, help="pipeline JSON file")
+        sub.add_argument("--data", action="append", default=[], help="data input name=path (CSV or JSON)")
+        if command == "run":
+            sub.add_argument("--out", type=Path, help="write the full run (all steps, provenance) as JSON")
     args = parser.parse_args(argv)
 
     if args.command == "catalogue":
@@ -44,6 +80,33 @@ def main(argv: list[str] | None = None) -> None:
             print()
         else:
             _print_text(groups)
+        return
+
+    spec = json.loads(args.pipeline.read_text(encoding="utf-8"))
+    data = _load_data(args.data)
+    data_kinds = {name: value.kind for name, value in data.items()}
+
+    if args.command == "check":
+        problems = validate(spec, data_kinds)
+        for problem in problems:
+            print(f"problem: {problem}")
+        if not problems:
+            print(f"ok: {len(spec['steps'])} steps can run")
+            options = next_options(spec["steps"], data_kinds)
+            print("could come next: " + ", ".join(option["analysis"] for option in options))
+        raise SystemExit(1 if problems else 0)
+
+    try:
+        pipeline_run = run_pipeline(spec, data)
+    except PipelineError as error:
+        raise SystemExit(str(error)) from error
+    except PipelineStepError as error:
+        raise SystemExit(f"{error} (finished before it: {', '.join(error.completed) or 'none'})") from error
+    for step_id, run in pipeline_run.steps.items():
+        print(f"{step_id}: {run.analysis_id} ({run.package} {run.environment['packages'].get(run.package, '')}) -> {run.output_kind}")
+    if args.out:
+        args.out.write_text(json.dumps(pipeline_run.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"wrote {args.out}")
 
 
 if __name__ == "__main__":

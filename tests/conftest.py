@@ -1,4 +1,5 @@
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,21 @@ from ksplatform import KnowledgeStructure, PrerequisiteRelation, ResponseDataset
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples" / "data"
 
 requires_r = pytest.mark.skipif(shutil.which("Rscript") is None, reason="Rscript is not installed")
+
+
+def r_package_version(package: str) -> tuple[int, ...]:
+    """Installed version of an R package, e.g. (0, 8, 0); () if R is missing."""
+    if shutil.which("Rscript") is None:
+        return ()
+    out = subprocess.run(
+        ["Rscript", "-e", f'cat(as.character(packageVersion("{package}")))'], capture_output=True, text=True
+    ).stdout
+    return tuple(int(part) for part in out.replace("-", ".").split("."))
+
+
+requires_pks_predict = pytest.mark.skipif(
+    r_package_version("pks") < (0, 7), reason="pks.assess needs pks >= 0.7-0 (predict.blim)"
+)
 
 
 @pytest.fixture(scope="session")

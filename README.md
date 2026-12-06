@@ -85,6 +85,26 @@ fit = run_analysis("kst.validate", {"structure": structure, "responses": dataset
 fit.result["gamma"], fit.result["di"]
 ```
 
+## Pipelines
+
+The user chooses every step before anything runs: which analysis (package
+and function) and with which parameters, and where each input comes from
+(a data input or the output of an earlier step). The whole pipeline is
+checked first; `next_options` lists only the analyses that can be added at
+a given point, so an interface never offers a combination that cannot run.
+
+```bash
+python -m ksplatform check examples/pipelines/derive-check-assess.json --data responses=examples/data/chain_example.csv
+python -m ksplatform run   examples/pipelines/derive-check-assess.json --data responses=examples/data/chain_example.csv --out run.json
+```
+
+```python
+from ksplatform.pipelines import next_options, run_pipeline, validate
+```
+
+Every step's run carries the hash of its inputs, so the output of one step
+is recorded as the input of the next.
+
 ## Conventions
 
 - A pair `(a, b)` means *a is a prerequisite of b*: whoever masters b also masters a.

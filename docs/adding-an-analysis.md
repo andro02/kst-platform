@@ -86,7 +86,9 @@ Mark R tests with `requires_r` from `conftest.py`.
 If the analysis consumes something that has no class yet (for example a
 Q-matrix), add a class that fulfils `AnalysisInput`
 (`core/ksplatform/inputs.py`): a `kind`, a `content_hash` and `to_payload()`.
-Existing analyses are not affected.
+Existing analyses are not affected. If the new kind is produced by one
+analysis and consumed by another, add its class to `CHAINABLE` in
+`core/ksplatform/pipelines.py`, so a pipeline can pass it from step to step.
 
 ## Package conventions to check
 
