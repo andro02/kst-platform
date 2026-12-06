@@ -37,6 +37,8 @@ packages can offer the same kind of analysis.
 | build_structure | `kst.space` | kst | prerequisite relation | knowledge structure |
 | data_fit | `kst.validate` | kst | knowledge structure, responses | gamma, VC, DI, DA |
 | data_fit | `pks.blim` | pks | knowledge structure, responses | BLIM parameters and fit |
+| assessment | `kst.assess` | kst | knowledge structure, responses | state of every respondent, outer and inner fringe |
+| assessment | `pks.assess` | pks | knowledge structure, responses | most probable state of every respondent with its probability, fringes |
 
 Adding one: [docs/adding-an-analysis.md](docs/adding-an-analysis.md).
 
