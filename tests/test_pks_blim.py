@@ -1,7 +1,7 @@
 import pytest
 
 from conftest import requires_r
-from ksplatform import AnalysisError, ResponseDataset, run_analysis
+from ksplatform import ParameterError, ResponseDataset, run_analysis
 
 pytestmark = requires_r
 
@@ -59,5 +59,5 @@ def test_response_column_order_does_not_matter(true_structure, chain_dataset):
 
 
 def test_invalid_method(true_structure, chain_dataset):
-    with pytest.raises(AnalysisError, match="method"):
+    with pytest.raises(ParameterError, match="method"):
         run_analysis("pks.blim", {"structure": true_structure, "responses": chain_dataset}, {"method": "XYZ"})

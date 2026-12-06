@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 
+from ..kinds import KINDS
 from ..runners import Runner
+from ._parameters import Parameter
 
 
 #: The question a user is answering with an analysis. Several packages can
@@ -28,6 +30,7 @@ class Analysis:
     {"responses": "responses"} or {"relation": "prerequisite_relation"}.
     `output_kind` names what the result is, so later steps (display,
     export to the knowledge graph, chaining) can rely on it.
+    `parameters` describes every parameter the analysis accepts.
     """
 
     id: str
@@ -38,11 +41,43 @@ class Analysis:
     runner: Runner
     inputs: dict[str, str]
     output_kind: str
-    default_params: dict = field(default_factory=dict)
+    parameters: tuple[Parameter, ...] = ()
 
     def __post_init__(self) -> None:
         if self.category not in CATEGORIES:
             raise ValueError(f"{self.id}: unknown category '{self.category}'. Known: {', '.join(CATEGORIES)}")
+        for kind in [*self.inputs.values(), self.output_kind]:
+            if kind not in KINDS:
+                raise ValueError(f"{self.id}: kind '{kind}' has no description in ksplatform.kinds.KINDS")
+        names = [parameter.name for parameter in self.parameters]
+        if len(set(names)) != len(names):
+            raise ValueError(f"{self.id}: duplicate parameter names")
+
+    @property
+    def default_params(self) -> dict:
+        return {p.name: p.default for p in self.parameters if p.default is not None}
+
+    def parameters_schema(self) -> dict:
+        """JSON Schema of the parameters (used for MCP and form validation)."""
+        return {
+            "type": "object",
+            "properties": {p.name: p.json_schema() for p in self.parameters},
+            "required": [p.name for p in self.parameters if p.required],
+            "additionalProperties": False,
+        }
+
+    def describe(self) -> dict:
+        """Everything a user (or an interface) needs to choose this analysis."""
+        return {
+            "id": self.id,
+            "category": self.category,
+            "package": self.package,
+            "function": self.function,
+            "description": self.description,
+            "inputs": [{"name": name, "kind": kind, "description": KINDS[kind]} for name, kind in self.inputs.items()],
+            "output": {"kind": self.output_kind, "description": KINDS[self.output_kind]},
+            "parameters": [p.describe() for p in self.parameters],
+        }
 
 
 @dataclass

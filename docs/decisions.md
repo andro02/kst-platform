@@ -2,6 +2,24 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-06: Every parameter is described and checked before running
+
+Each analysis lists its parameters (`Parameter`: type, default, allowed
+values, meaning) instead of only default values, and every kind of input and
+output has a description (`kinds.py`). From this one description:
+
+- `run_analysis` checks parameters before the script runs: an unknown name,
+  a wrong type or a value outside the allowed ones is a `ParameterError`
+  with a clear message, and never reaches R;
+- `Analysis.describe()` and `catalogue()` give the list of functions per
+  step with descriptions, which the interface needs so that the user can pick
+  the function for every step before running (`python -m ksplatform
+  catalogue` prints it);
+- `Analysis.parameters_schema()` gives JSON Schema, which the MCP
+  description of each analysis needs.
+
+`default_params` remains as a property derived from the descriptions.
+
 ## 2026-12-06: Two assessments with the same output form
 
 Assessing respondents is offered by two packages with different methods, and

@@ -1,7 +1,7 @@
 import pytest
 
 from conftest import requires_r
-from ksplatform import AnalysisError, ResponseDataset, run_analysis
+from ksplatform import ParameterError, ResponseDataset, run_analysis
 
 pytestmark = requires_r
 
@@ -32,5 +32,5 @@ def test_run_records_provenance(chain_run, chain_dataset):
 
 def test_invalid_version_is_reported():
     dataset = ResponseDataset.from_csv_bytes(b"a,b\n1,0\n1,1\n0,0\n")
-    with pytest.raises(AnalysisError, match="version"):
+    with pytest.raises(ParameterError, match="version"):
         run_analysis("daks.iita", {"responses": dataset}, {"version": 7})
