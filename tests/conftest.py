@@ -1,3 +1,4 @@
+import importlib.util
 import shutil
 import subprocess
 from pathlib import Path
@@ -20,6 +21,10 @@ def r_package_version(package: str) -> tuple[int, ...]:
     ).stdout
     return tuple(int(part) for part in out.replace("-", ".").split("."))
 
+
+requires_learning_spaces = pytest.mark.skipif(
+    importlib.util.find_spec("learning_spaces") is None, reason="learning_spaces is not installed"
+)
 
 requires_pks_predict = pytest.mark.skipif(
     r_package_version("pks") < (0, 7), reason="pks.assess needs pks >= 0.7-0 (predict.blim)"

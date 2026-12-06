@@ -23,7 +23,10 @@ class PythonRunner(Runner):
     def run(self, payload: dict) -> RunnerOutput:
         try:
             result = self.function(payload)
-        except Exception as error:  # report any failure the same way as R scripts do
+        # Report any failure the same way as R scripts do. SystemExit too: some
+        # packages (e.g. learning_spaces) call sys.exit() on bad input, which
+        # would otherwise stop the whole platform.
+        except (Exception, SystemExit) as error:
             raise AnalysisError(f"{self.function.__name__}: {error}") from error
         return RunnerOutput(result=result, environment=self._environment())
 

@@ -2,7 +2,7 @@
 FROM rocker/r-ver:4.4.2
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 python3-venv \
+    && apt-get install -y --no-install-recommends python3 python3-venv git \
     && rm -rf /var/lib/apt/lists/*
 
 # Packages come from a dated CRAN snapshot (Posit Package Manager), so every
@@ -19,7 +19,8 @@ ENV PATH="/opt/venv/bin:$PATH"
 WORKDIR /app
 COPY pyproject.toml ./
 COPY core ./core
-RUN pip install --no-cache-dir -e ".[dev]"
+# "python": Python KST packages (learning_spaces, installed from GitHub, hence git above)
+RUN pip install --no-cache-dir -e ".[dev,python]"
 
 COPY . .
 

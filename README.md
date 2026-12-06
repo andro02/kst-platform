@@ -1,7 +1,7 @@
 # KST Platform
 
 A platform that brings R and Python packages for knowledge space theory
-(`kst`, `pks`, `DAKS`, later `learning_spaces`) into one environment: users
+(`kst`, `pks`, `DAKS` in R, `learning_spaces` in Python) into one environment: users
 store response data, run analyses and review results without programming
 in each package separately.
 
@@ -37,7 +37,10 @@ packages can offer the same kind of analysis.
 | Category | Id | Package | Inputs | Output |
 |---|---|---|---|---|
 | derive_structure | `daks.iita` | DAKS | responses | prerequisite relation |
+| derive_structure | `learning_spaces.iita` | learning_spaces (Python) | responses | prerequisite relation (same as `daks.iita`) |
 | build_structure | `kst.space` | kst | prerequisite relation | knowledge structure |
+| build_structure | `daks.space` | DAKS | prerequisite relation | knowledge structure (same as `kst.space`) |
+| build_structure | `learning_spaces.space` | learning_spaces (Python) | prerequisite relation | knowledge structure (same as `kst.space`) |
 | data_fit | `kst.validate` | kst | knowledge structure, responses | gamma, VC, DI, DA |
 | data_fit | `pks.blim` | pks | knowledge structure, responses | BLIM parameters and fit |
 | assessment | `kst.assess` | kst | knowledge structure, responses | state of every respondent, outer and inner fringe |
@@ -71,7 +74,7 @@ Locally, with R and the packages `jsonlite`, `kst`, `pks` (0.7-0 or newer)
 and `DAKS` installed:
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,python]"
 pytest
 ```
 

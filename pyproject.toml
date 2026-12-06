@@ -11,6 +11,12 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# Python KST packages. learning_spaces is not on PyPI; pinned to a commit.
+python = [
+    "learning_spaces @ git+https://github.com/milansegedinac/kst@397aadeb02c67271e422d2a83bd8affdb7081a91",
+    "pandas>=1.3",
+    "numpy>=1.21",
+]
 
 [tool.setuptools.packages.find]
 where = ["core"]

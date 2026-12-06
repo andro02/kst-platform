@@ -2,6 +2,38 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-06: Several packages per step, checked against each other
+
+The professor asked that the user picks the package for every step. Each
+step that had one package now has more:
+
+| Step | Analyses |
+|---|---|
+| derive a structure | `daks.iita` (R), `learning_spaces.iita` (Python) |
+| build a structure | `kst.space`, `daks.space` (R), `learning_spaces.space` (Python) |
+| check fit | `kst.validate`, `pks.blim` |
+| assess respondents | `kst.assess`, `pks.assess` |
+
+Where packages implement the same method, tests require identical results:
+the three space builders give the same states in the same order on a chain
+with an isolated item, a cycle and an empty relation, and IITA in DAKS and
+learning_spaces (a Python port of DAKS) agree on pairs, diff values, error
+rate and the selected candidate for all three versions. This checks the
+integration of both packages at once. Shared parameters (IITA `version`,
+BLIM `method`) are described once, so the user sees the same choice
+whichever package they pick.
+
+Found while integrating learning_spaces:
+
+- It calls `sys.exit()` on bad input, which would stop the whole platform;
+  `PythonRunner` now turns `SystemExit` into an analysis error, and the
+  analysis checks its input first.
+- Its `imp2state` has the same trap as DAKS: given only direct links it
+  silently returns wrong states, so the relation is closed first
+  (`PrerequisiteRelation.transitive_closure`).
+- It counts the selected candidate from 0; reported from 1 like DAKS.
+- It is not on PyPI; it is installed from GitHub, pinned to a commit.
+
 ## 2026-12-06: Pipelines are chosen whole and checked before running
 
 As agreed with the professor, the user picks every step before running. A

@@ -38,6 +38,14 @@
   ako postoji problem. Poreklo se vezuje kroz korake preko heševa ulaza.
   Primer toka od pet koraka kroz tri paketa: IITA (DAKS) → prostor znanja
   (kst) → provera slaganja (kst) → BLIM (pks) → procena učenika (pks).
+- **Više paketa za svaki korak:** za izvođenje strukture uz DAKS i Python
+  paket `learning_spaces`, a za pravljenje prostora znanja uz kst i DAKS
+  (`imp2state`) i `learning_spaces`. Gde paketi rade isti metod, testovi
+  traže identične rezultate, i oni se slažu (IITA za sve tri verzije, prostor
+  znanja na lancu, ciklusu i praznoj relaciji). Usput je nađeno da
+  `learning_spaces` na neispravan ulaz poziva `sys.exit()`, što bi oborilo
+  platformu, i da njegov `imp2state` ima istu zamku sa Hasse dijagramom kao
+  DAKS; oba su rešena.
 
 ## Veza sa grafom znanja
 
