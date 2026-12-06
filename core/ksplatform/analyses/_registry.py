@@ -14,7 +14,8 @@ from datetime import datetime, timezone
 from functools import cache
 
 from ..inputs import AnalysisInput
-from ._base import Analysis, AnalysisRun
+from ._base import CATEGORIES, Analysis, AnalysisRun
+from ._parameters import resolve
 
 
 @cache
@@ -50,6 +51,23 @@ def get_analysis(analysis_id: str) -> Analysis:
         raise ValueError(f"Unknown analysis: {analysis_id}. Available: {available}") from None
 
 
+def catalogue() -> list[dict]:
+    """Analyses grouped by the question they answer, with full descriptions.
+
+    This is the list a user picks from for every step of a workflow: first the
+    question (category), then the package and function that answers it.
+    """
+    return [
+        {
+            "category": category,
+            "description": description,
+            "analyses": [analysis.describe() for analysis in list_analyses(category)],
+        }
+        for category, description in CATEGORIES.items()
+        if list_analyses(category)
+    ]
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -64,7 +82,7 @@ def run_analysis(analysis_id: str, inputs: dict[str, AnalysisInput], params: dic
         if inputs[name].kind != expected_kind:
             raise ValueError(f"Input '{name}' must be of kind '{expected_kind}', got '{inputs[name].kind}'.")
 
-    effective_params = {**analysis.default_params, **(params or {})}
+    effective_params = resolve(analysis.parameters, params)
     payload = {name: value.to_payload() for name, value in inputs.items()}
     payload["params"] = effective_params
 

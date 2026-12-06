@@ -40,6 +40,14 @@ packages can offer the same kind of analysis.
 | assessment | `kst.assess` | kst | knowledge structure, responses | state of every respondent, outer and inner fringe |
 | assessment | `pks.assess` | pks | knowledge structure, responses | most probable state of every respondent with its probability, fringes |
 
+The full list by step, with descriptions of inputs, output and every
+parameter:
+
+```bash
+python -m ksplatform catalogue          # readable text
+python -m ksplatform catalogue --json   # for an interface or an MCP server
+```
+
 Adding one: [docs/adding-an-analysis.md](docs/adding-an-analysis.md).
 
 ## Running

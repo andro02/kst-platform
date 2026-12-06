@@ -1,7 +1,7 @@
 import pytest
 
 from conftest import requires_r
-from ksplatform import AnalysisError, KnowledgeStructure, ResponseDataset, run_analysis
+from ksplatform import AnalysisError, ResponseDataset, run_analysis
 
 pytestmark = requires_r
 

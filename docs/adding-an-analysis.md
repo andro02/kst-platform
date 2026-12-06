@@ -32,23 +32,45 @@ Add `core/ksplatform/analyses/<package>_<function>.py`:
 ```python
 from ..runners import RScriptRunner
 from ._base import Analysis
+from ._parameters import Choice, Parameter
 
 ANALYSIS = Analysis(
     id="pks.blim",
     category="data_fit",
     package="pks",
     function="blim",
-    description="Fits a basic local independence model.",
+    description="Fits a basic local independence model: ...",
     runner=RScriptRunner("pks_blim.R"),
     inputs={"structure": "knowledge_structure", "responses": "responses"},
     output_kind="blim_fit",
-    default_params={"method": "ML"},
+    parameters=(
+        Parameter(
+            name="method",
+            type="string",
+            description="How the model parameters are estimated.",
+            default="ML",
+            choices=(
+                Choice("ML", "maximum likelihood (EM algorithm)"),
+                Choice("MD", "minimum discrepancy"),
+                Choice("MDML", "minimum discrepancy maximum likelihood"),
+            ),
+        ),
+    ),
 )
 ```
 
-`category` is the question the analysis answers; the list is `CATEGORIES`
-in `core/ksplatform/analyses/_base.py`. A new kind of question is a new
-entry there.
+- `category` is the question the analysis answers; the list is `CATEGORIES`
+  in `core/ksplatform/analyses/_base.py`. A new kind of question is a new
+  entry there.
+- `description` is shown to users when they pick a function for a step:
+  say what it does and how it differs from other functions in its category.
+- `parameters` describes **every** parameter: type (`integer`, `number`,
+  `string`, `boolean`), default, allowed values (`choices`, or `minimum` /
+  `maximum`) and meaning. Parameters are checked against this before the
+  script runs, an unknown parameter is an error, and the same description
+  is used for the interface form and the MCP description.
+- Every kind in `inputs` and `output_kind` needs a description in
+  `core/ksplatform/kinds.py`; a new kind is a new entry there.
 
 The module is discovered automatically because it defines `ANALYSIS` and its
 name does not start with `_`.

@@ -5,7 +5,7 @@ import subprocess
 import pytest
 
 from conftest import requires_r
-from ksplatform import AnalysisError, KnowledgeStructure, ResponseDataset, run_analysis
+from ksplatform import KnowledgeStructure, ParameterError, ResponseDataset, run_analysis
 
 pytestmark = requires_r
 
@@ -102,5 +102,5 @@ def test_pks_response_column_order_does_not_matter(true_structure, chain_dataset
 
 @requires_pks_predict
 def test_pks_invalid_method(true_structure, chain_dataset):
-    with pytest.raises(AnalysisError, match="method"):
+    with pytest.raises(ParameterError, match="method"):
         run_analysis("pks.assess", {"structure": true_structure, "responses": chain_dataset}, {"method": "XYZ"})
