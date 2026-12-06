@@ -90,6 +90,10 @@ aligned_responses <- function(responses, items) {
   as.matrix(frame[, items, drop = FALSE])
 }
 
+# Item ids of a 0/1 state row, as a character vector (never a scalar-unboxed
+# string in JSON: always a list).
+state_items <- function(row, items) I(items[row == 1L])
+
 # Transitive closure (Warshall), without reflexive pairs.
 transitive_closure <- function(m) {
   for (k in seq_len(nrow(m))) m <- (m | outer(m[, k], m[k, ], "&")) * 1L

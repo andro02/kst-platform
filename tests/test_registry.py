@@ -13,8 +13,8 @@ def test_every_analysis_has_a_known_category():
 
 
 def test_list_by_category():
-    ids = {analysis.id for analysis in list_analyses("data_fit")}
-    assert ids == {"kst.validate", "pks.blim"}
+    assert {analysis.id for analysis in list_analyses("data_fit")} == {"kst.validate", "pks.blim"}
+    assert {analysis.id for analysis in list_analyses("assessment")} == {"kst.assess", "pks.assess"}
 
 
 def test_unknown_analysis():

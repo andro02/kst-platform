@@ -2,6 +2,28 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-06: Two assessments with the same output form
+
+Assessing respondents is offered by two packages with different methods, and
+both return the same form (state, outer fringe, inner fringe per respondent),
+so their results can be compared directly:
+
+- `kst.assess` (`kassess`) is deterministic: it simulates an adaptive test
+  answered from the response pattern. A pattern that is not a state ends in a
+  nearby state that depends on the order of the questions.
+- `pks.assess` fits a BLIM and takes the most probable state, with its
+  probability, so careless errors and lucky guesses are weighed by the model.
+
+On the example data they agree for 198 of 200 respondents; both differences
+are patterns that are not states (e.g. `{b, d}`: kst assumes a careless error
+on `a` and gives `{a, b, d}`, the BLIM finds a lucky guess on `b` likelier and
+gives `{d}`).
+
+Fringes come from each package's own functions (`kfringe_outer` /
+`kfringe_inner`, `getKFringe`) and are tested against the definition.
+`predict.blim` exists from pks 0.7-0, so the Docker image now takes packages
+from a dated CRAN snapshot (2026-11-02) instead of the base image's older one.
+
 ## 2026-12-06: Own repository, delivered to the graph project
 
 The platform is the SOTIS course project and is graded separately, so it
