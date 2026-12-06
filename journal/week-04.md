@@ -18,6 +18,15 @@
   istorijom commitova** (`git subtree split`).
 - Dodat je dnevnik (`journal/`) i ažuriran README za samostalni repozitorijum.
 - Zapisan je ugovor sa projektom grafa znanja (`docs/graph-integration.md`).
+- **Procena učenika:** dve analize za isto pitanje, sa istim oblikom
+  rezultata (stanje, spoljni i unutrašnji rub za svakog učenika):
+  `kst.assess` (kst `kassess`, deterministička) i `pks.assess` (BLIM iz pks,
+  najverovatnije stanje uz verovatnoću). Na primeru podataka slažu se za 198
+  od 200 učenika; razlikuju se samo na odgovorima koji nisu dozvoljena stanja.
+  Npr. za odgovor {b, d} kst pretpostavlja nepažljivu grešku na a i daje
+  {a, b, d}, a BLIM smatra verovatnijim da je b pogođen i daje {d}.
+- Docker slika sada uzima pakete iz novijeg CRAN snimka (2. 11. 2026),
+  jer pks procenu (`predict.blim`) ima tek od verzije 0.7-0.
 
 ## Veza sa grafom znanja
 
@@ -41,13 +50,7 @@ Graf trenutno prima `daks.iita` i `kst.space`; mere slaganja (`kst.validate`,
 - **Opis parametara** (tip, dozvoljene vrednosti, značenje) dodaje se svakoj
   analizi. Isti opis koriste i interfejs (forma za izbor koraka) i MCP.
 
-## Otvorena pitanja
-
-- Rokovi i međukontrolne tačke.
-- Da li su u obimu i Python paketi i CDM paketi (npr. GDINA).
-- Ko su ciljni korisnici za evaluaciju upotrebljivosti i koliko ih je potrebno.
-
 ## Commitovi
 
-Izdvajanje repozitorijuma, ugovor sa grafom i dnevnik (vidi istoriju
-repozitorijuma za 6. 12. 2026.).
+Izdvajanje repozitorijuma, ugovor sa grafom, dnevnik i procena učenika
+(vidi istoriju repozitorijuma za 6. 12. 2026.).
