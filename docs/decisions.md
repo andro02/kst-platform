@@ -2,6 +2,30 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-06: Own repository, delivered to the graph project
+
+The platform is the SOTIS course project and is graded separately, so it
+moved out of the shared knowledge graph repository into this one, with its
+history. The graph project includes it as a git submodule at `platform/`, the
+path its tools already use. The contract between the two is JSON and is
+written down in `graph-integration.md`.
+
+Delivery to the graph project is planned as a microservice (a Docker
+container with an HTTP API) rather than a Python library: as a library,
+every user would need R and all R packages installed, while the container
+carries them.
+
+## 2026-12-06: The user picks every step before running (planned)
+
+Agreed with the course professor: before an analysis runs, the user chooses
+the package and function for each step of the workflow (e.g. derive a
+structure, then check its fit), with a description of what each function
+does. The categories already group analyses by step; what is missing is a
+description of every parameter (type, allowed values, meaning) and a way to
+describe a workflow of several steps. The same parameter descriptions are
+needed for an MCP description of every analysis, also suggested by the
+professor.
+
 ## 2026-11-20: Analyses are grouped by the question they answer
 
 Every analysis has a `category` (derive a structure, build a structure,

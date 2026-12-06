@@ -16,9 +16,15 @@ in each package separately.
 | `tests/` | pytest suite |
 | `examples/data/` | Small example datasets |
 | `docs/` | Design decisions and how-to guides |
+| `journal/` | Weekly work journal (in Serbian) |
 
-Planned: a web application (framework not chosen yet), a literature tracking
-component, and integration with the group's knowledge graph.
+Planned: a database, a web interface where the user selects the package and
+function for every step before running, an MCP description of every analysis,
+a literature tracking component and a usability evaluation.
+
+This repository is the SOTIS course project. The research group's knowledge
+graph project uses it through a JSON contract; see
+[docs/graph-integration.md](docs/graph-integration.md).
 
 ## Available analyses
 
@@ -35,8 +41,6 @@ packages can offer the same kind of analysis.
 Adding one: [docs/adding-an-analysis.md](docs/adding-an-analysis.md).
 
 ## Running
-
-All commands are run from the `platform/` folder of the shared repository.
 
 With Docker (R, packages and Python included):
 
