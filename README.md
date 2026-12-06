@@ -10,17 +10,20 @@ in each package separately.
 | Folder | Contents |
 |---|---|
 | `core/ksplatform/` | Framework-independent core |
-| `core/ksplatform/analyses/` | One module per analysis, discovered automatically |
+| `core/ksplatform/analyses/` | One module per analysis, discovered automatically; parameter descriptions |
 | `core/ksplatform/runners/` | How analyses are executed: `Rscript`, in-process Python |
+| `core/ksplatform/pipelines.py` | Pipelines of several steps: check, next options, run |
 | `r/` | One R script per analysis, JSON in and out; shared helpers in `common.R` |
 | `tests/` | pytest suite |
 | `examples/data/` | Small example datasets |
+| `examples/pipelines/` | Example pipelines |
 | `docs/` | Design decisions and how-to guides |
 | `journal/` | Weekly work journal (in Serbian) |
 
-Planned: a database, a web interface where the user selects the package and
-function for every step before running, an MCP description of every analysis,
-a literature tracking component and a usability evaluation.
+Planned: a database for response data and runs, an HTTP API (delivery as a
+microservice) with an MCP server built on the analysis descriptions, a web
+interface for choosing the steps of a pipeline and viewing results, a
+literature tracking component and a usability evaluation.
 
 This repository is the SOTIS course project. The research group's knowledge
 graph project uses it through a JSON contract; see
@@ -58,7 +61,14 @@ With Docker (R, packages and Python included):
 docker compose run --rm app
 ```
 
-Locally, with R and the packages `jsonlite`, `kst`, `pks` and `DAKS` installed:
+Any command runs the same way inside the container, e.g.:
+
+```bash
+docker compose run --rm app python -m ksplatform catalogue
+```
+
+Locally, with R and the packages `jsonlite`, `kst`, `pks` (0.7-0 or newer)
+and `DAKS` installed:
 
 ```bash
 pip install -e ".[dev]"
