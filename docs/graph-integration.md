@@ -13,7 +13,10 @@ the ontology or Virtuoso.
 | graph → platform | a structure in the platform's payload form: `{items, pairs, relation_form}` or `{items, states}` | `tools/export.py` (graph side) | `PrerequisiteRelation.from_payload`, `KnowledgeStructure.from_payload` |
 
 Analyses the graph accepts today: `daks.iita` (prerequisite relation, derived
-from data) and `kst.space` (knowledge space, transformation). Fit results
+from data) and `kst.space` (knowledge space, transformation). Other analyses
+with the same output kinds (`pks.ita`, `learning_spaces.iita`, `daks.space`,
+`learning_spaces.space`) produce runs of the same form, so the graph side only
+needs to list them in its adapter. Fit results
 (`kst.validate`, `pks.blim`) stay outside the graph for now.
 
 ## The contract: do not change without telling the graph side

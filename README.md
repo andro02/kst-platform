@@ -15,7 +15,7 @@ in each package separately.
 | `core/ksplatform/pipelines.py` | Pipelines of several steps: check, next options, run |
 | `r/` | One R script per analysis, JSON in and out; shared helpers in `common.R` |
 | `tests/` | pytest suite |
-| `examples/data/` | Small example datasets |
+| `examples/data/` | Example datasets: a simulated chain, PISA 2003 (`DAKS::pisa`) |
 | `examples/pipelines/` | Example pipelines |
 | `docs/` | Design decisions and how-to guides |
 | `journal/` | Weekly work journal (in Serbian) |
@@ -38,6 +38,7 @@ packages can offer the same kind of analysis.
 |---|---|---|---|---|
 | derive_structure | `daks.iita` | DAKS | responses | prerequisite relation |
 | derive_structure | `learning_spaces.iita` | learning_spaces (Python) | responses | prerequisite relation (same as `daks.iita`) |
+| derive_structure | `pks.ita` | pks | responses | prerequisite relation (item tree analysis: a different method from IITA) |
 | build_structure | `kst.space` | kst | prerequisite relation | knowledge structure |
 | build_structure | `daks.space` | DAKS | prerequisite relation | knowledge structure (same as `kst.space`) |
 | build_structure | `learning_spaces.space` | learning_spaces (Python) | prerequisite relation | knowledge structure (same as `kst.space`) |
