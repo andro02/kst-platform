@@ -1,0 +1,35 @@
+{% extends "ui/base.html" %}
+{% load static %}
+{% block title %}Build a pipeline · KST platform{% endblock %}
+{% block content %}
+<h1>Build a pipeline</h1>
+<p class="lead">Choose the data, then add the steps one by one: for every step, pick the package and
+function and set its parameters. Only steps that can use what came before are offered.
+Nothing runs until you run the whole pipeline.</p>
+
+{% if not has_datasets %}
+<p class="empty">There is no data to start from yet. <a href="{% url 'ui:datasets' %}">Upload a file</a> first.</p>
+{% else %}
+<div class="builder">
+  <section class="chain" aria-labelledby="chain-title">
+    <h2 id="chain-title">Pipeline</h2>
+    <div id="data-inputs" class="data-inputs"></div>
+    <ol id="steps" class="steps"></ol>
+    <p id="steps-empty" class="empty small">No steps yet. Pick the first one under “Add a step”.</p>
+    <div class="actions">
+      <button type="button" id="check" class="secondary">Check pipeline</button>
+      <button type="button" id="run" class="primary">Run pipeline</button>
+    </div>
+    <div id="messages" aria-live="polite"></div>
+  </section>
+
+  <section class="picker" aria-labelledby="picker-title">
+    <h2 id="picker-title">Add a step</h2>
+    <div id="options"></div>
+    <div id="step-form" hidden></div>
+  </section>
+</div>
+{{ builder_config|json_script:"builder-config" }}
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if has_datasets %}<script src="{% static 'ui/builder.js' %}"></script>{% endif %}{% endblock %}

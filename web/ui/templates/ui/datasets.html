@@ -1,0 +1,56 @@
+{% extends "ui/base.html" %}
+{% load ui_extras %}
+{% block title %}Data · KST platform{% endblock %}
+{% block content %}
+<h1>Data</h1>
+<p class="lead">Upload the data a pipeline starts from: student responses, or a structure that
+already exists, such as one exported from the knowledge graph.</p>
+
+<section class="upload" aria-labelledby="upload-title">
+  <h2 id="upload-title">Upload a file</h2>
+  {% if error %}<p class="problem" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="upload-form">
+    {% csrf_token %}
+    <label class="field">
+      <span>File</span>
+      <input type="file" name="file" accept=".csv,.json" required>
+      <small>A <b>.csv</b> of responses: a header row with the item ids, then one row of 0 and 1
+        per student. Or a <b>.json</b> relation (<code>items</code>, <code>pairs</code>) or knowledge
+        structure (<code>items</code>, <code>states</code>).</small>
+    </label>
+    <label class="field">
+      <span>Name <i>(optional)</i></span>
+      <input type="text" name="name" placeholder="e.g. Fractions test, spring 2026">
+    </label>
+    <label class="field">
+      <span>Source <i>(optional)</i></span>
+      <input type="text" name="source" placeholder="e.g. knowledge graph">
+    </label>
+    <button type="submit" class="primary">Upload</button>
+  </form>
+</section>
+
+<section aria-labelledby="stored-title">
+  <h2 id="stored-title">Stored data</h2>
+  {% if datasets %}
+  <table class="table">
+    <thead><tr><th>Name</th><th>Kind</th><th>Items</th><th class="num">Size</th><th>Source</th><th>Uploaded</th></tr></thead>
+    <tbody>
+      {% for d in datasets %}
+      <tr>
+        <td>{{ d.name }}</td>
+        <td><span class="kind kind-{{ d.kind }}">{{ kind_labels|get:d.kind }}</span></td>
+        <td>{{ d.items|item_list }}</td>
+        <td class="num">{{ d.size }}{% if d.kind == 'responses' %} students{% elif d.kind == 'prerequisite_relation' %} links{% else %} states{% endif %}</td>
+        <td>{{ d.source }}</td>
+        <td>{{ d.uploaded_at|date:"j M Y, H:i" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><a class="button primary" href="{% url 'ui:builder' %}">Build a pipeline with this data</a></p>
+  {% else %}
+  <p class="empty">No data yet. Upload a file above to start.</p>
+  {% endif %}
+</section>
+{% endblock %}

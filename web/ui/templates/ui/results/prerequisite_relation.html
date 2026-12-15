@@ -1,0 +1,13 @@
+{% load ui_extras %}
+<div class="result-body">
+  <div class="figure">{{ extra.diagram|safe }}
+    <p class="caption">Prerequisites below what builds on them; only direct links are drawn.</p>
+  </div>
+  <div>
+    <p><b>{{ result.pairs|length }}</b> link{{ result.pairs|length|pluralize }} between {{ result.items|length }} items
+      ({% if result.relation_form == 'transitive_closure' %}every implied link listed{% else %}{{ result.relation_form }}{% endif %}).</p>
+    <ul class="pairs">{% for p in result.pairs %}<li><b>{{ p.0 }}</b> is a prerequisite of <b>{{ p.1 }}</b></li>{% empty %}<li>No links: the items are independent.</li>{% endfor %}</ul>
+    {% if result.error_rate is not None %}<p>Estimated error rate: {{ result.error_rate|number }}.</p>{% endif %}
+    {% if result.threshold is not None %}<p>Threshold L = {{ result.threshold }}{% if result.threshold_search %}, chosen by {{ result.threshold_search }} search{% endif %}.</p>{% endif %}
+  </div>
+</div>

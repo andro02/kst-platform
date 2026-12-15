@@ -1,0 +1,12 @@
+<div class="result-body">
+  {% if extra.diagram %}
+  <div class="figure">{{ extra.diagram|safe }}
+    <p class="caption">Knowledge states, the empty state at the bottom; each state above the states it contains.</p>
+  </div>
+  {% endif %}
+  <div>
+    <p><b>{{ result.states|length }}</b> knowledge states over {{ result.items|length }} items.
+      {% if not extra.diagram %}Too many to draw; listed below.{% endif %}</p>
+    <ul class="states">{% for label in extra.state_labels|slice:":200" %}<li>{{ label }}</li>{% endfor %}</ul>
+  </div>
+</div>

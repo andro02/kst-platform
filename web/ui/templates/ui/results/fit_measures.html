@@ -1,0 +1,13 @@
+{% load ui_extras %}
+<div class="result-body single">
+  <table class="table measures">
+    <thead><tr><th>Measure</th><th class="num">Value</th><th>Reads as</th></tr></thead>
+    <tbody>
+      <tr><td>Gamma index</td><td class="num">{{ result.gamma|number }}</td><td>From −1 to 1; closer to 1 means the responses support the prerequisites ({{ result.concordant }} supporting, {{ result.discordant }} contradicting pairs).</td></tr>
+      <tr><td>Violational coefficient</td><td class="num">{{ result.vc|number }}</td><td>Share of responses that break a prerequisite; lower is better.</td></tr>
+      <tr><td>Discrepancy index</td><td class="num">{{ result.di|number }}</td><td>Average number of items to change to turn a response into a knowledge state; lower is better.</td></tr>
+      <tr><td>Distance agreement</td><td class="num">{{ result.da|number }}</td><td>The discrepancy index relative to a structure that allows everything; lower is better.</td></tr>
+    </tbody>
+  </table>
+  <p class="caption">Computed over {{ result.n_respondents }} students.</p>
+</div>
