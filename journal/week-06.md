@@ -52,4 +52,16 @@ zameni git submodulom koji pokazuje na ovaj repozitorijum.
 - **Tok koji kreće iz grafa:** primer `examples/pipelines/from-graph.json`
   uzima relaciju izvezenu iz grafa i odgovore PISA 2003, pravi prostor znanja
   (DAKS), proverava slaganje (kst) i procenjuje učenike (kst).
+- **Baza i HTTP API (Django).** Novi deo `web/` oko jezgra, koje nije
+  menjano. Baza (PostgreSQL) čuva skupove podataka bajt po bajt kako su
+  otpremljeni, sa hešom, i sva pokretanja tokova, sa rezultatom i poreklom
+  svakog koraka. API (JSON) nudi katalog, otpremanje podataka (CSV odgovora
+  ili JSON strukture, npr. iz grafa), ponudu sledećih koraka, proveru toka i
+  pokretanje sa čuvanjem. Svaki korak se može preuzeti tačno u obliku koji
+  čita graf znanja. Neispravan tok ne pokreće se i ne čuva; korak koji padne
+  čuva se kao neuspelo pokretanje sa koracima pre njega. Testirano na
+  PostgreSQL-u i SQLite-u, i na pravom serveru preko `curl`-a: PISA podaci →
+  ponuda tri metode izvođenja → tok od pet koraka → rezultati iz baze.
+- Heš PISA fajla na platformi je isti kao u grafu znanja, pa oba sistema iste
+  podatke prepoznaju kao iste.
 

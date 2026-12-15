@@ -7,3 +7,4 @@ venv/
 .env
 .Rhistory
 .RData
+web/db.sqlite3
