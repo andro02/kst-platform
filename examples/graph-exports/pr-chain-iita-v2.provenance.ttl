@@ -1,0 +1,51 @@
+@prefix activity: <https://example.org/data/activity/> .
+@prefix agent: <https://example.org/data/agent/> .
+@prefix closure: <https://example.org/data/closure/> .
+@prefix ks: <https://example.org/ks#> .
+@prefix plan: <https://example.org/data/plan/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix source: <https://example.org/data/source/> .
+@prefix struct: <https://example.org/data/structure/> .
+@prefix test: <https://example.org/data/test/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+struct:pr-chain-iita-v2 a ks:PrerequisiteRelation ;
+    rdfs:label "IITA, corrected (DAKS iita, v = 2), simulated chain"@en ;
+    prov:generatedAtTime "2026-12-06T20:16:23+00:00"^^xsd:dateTime ;
+    prov:wasAttributedTo agent:r-daks-2.1.3 ;
+    prov:wasDerivedFrom source:responses-chain-sim ;
+    prov:wasGeneratedBy activity:pr-chain-iita-v2 ;
+    ks:closureGraph closure:pr-chain-iita-v2 ;
+    ks:forTest test:chain-sim .
+
+activity:pr-chain-iita-v2 a ks:DataDrivenDerivation ;
+    prov:endedAtTime "2026-12-06T20:16:23+00:00"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ a prov:Association ;
+            prov:agent agent:r-daks-2.1.3 ;
+            prov:hadPlan plan:daks.iita ] ;
+    prov:startedAtTime "2026-12-06T20:16:23+00:00"^^xsd:dateTime ;
+    prov:used source:responses-chain-sim ;
+    prov:wasAssociatedWith agent:r-4.4.2,
+        agent:r-daks-2.1.3 ;
+    ks:hasParameter [ a ks:Parameter ;
+            ks:parameterName "version" ;
+            ks:parameterValue 2 ] .
+
+agent:r-4.4.2 a prov:SoftwareAgent ;
+    rdfs:label "R" ;
+    ks:softwareVersion "4.4.2" .
+
+plan:daks.iita a prov:Plan ;
+    rdfs:label "DAKS iita(): inductive item tree analysis"@en .
+
+source:responses-chain-sim a ks:ResponseDataset ;
+    rdfs:label "Simulated responses of 200 respondents (the KST platform's chain_example.csv)"@en ;
+    ks:location "examples/platform/data/chain.csv" ;
+    ks:respondentCount 200 ;
+    ks:sha256 "d085d41d03015e89f15fb9f8860285aa8731b7427a0d09cedc891a178cc5721c" .
+
+agent:r-daks-2.1.3 a prov:SoftwareAgent ;
+    rdfs:label "R package DAKS" ;
+    ks:softwareVersion "2.1.3" .
+

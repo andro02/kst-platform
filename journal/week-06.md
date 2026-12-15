@@ -36,3 +36,20 @@ zameni git submodulom koji pokazuje na ovaj repozitorijum.
   metode nad istim odgovorima koje traži projekat grafa.
 - Korak „izvedi strukturu iz podataka“ sada nudi tri analize: DAKS `iita`,
   `learning_spaces.iita` i pks `ita`.
+- **Strukture iz grafa ulaze u pakete nepromenjene (T11).** Pravim izvozom iz
+  grafa (alat kolege, `tools/export.py`) izvezene su dve relacije i jedan
+  prostor znanja (`examples/graph-exports/`, uz poreklo iz grafa). Platforma
+  ih čita sa istim hešom koji je izračunao graf. Svaka relacija prolazi kroz
+  kst, DAKS i Python paket `learning_spaces` do prostora znanja i kroz kst i
+  DAKS nazad do relacije: svih 12 kombinacija vraća istu relaciju. Izvezeni
+  prostor ide u relaciju i nazad u isti prostor.
+- **Relacija iz strukture:** dve nove analize, `kst.relation` (`as.relation`)
+  i `daks.relation` (`state2imp`). Potrebne su za povratni put, a korisne su i
+  za strukturu od eksperta.
+- **Nalaz:** `state2imp` u paketu `learning_spaces` 0.2.0 nije implementiran;
+  funkcija samo vraća `{}`, bez greške. Zato nije ponuđena, a test će javiti
+  ako je autor paketa jednom implementira.
+- **Tok koji kreće iz grafa:** primer `examples/pipelines/from-graph.json`
+  uzima relaciju izvezenu iz grafa i odgovore PISA 2003, pravi prostor znanja
+  (DAKS), proverava slaganje (kst) i procenjuje učenike (kst).
+

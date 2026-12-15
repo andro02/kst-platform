@@ -87,3 +87,15 @@ def test_closure_in_python():
     relation = PrerequisiteRelation(list("abcd"), [("a", "b"), ("b", "c"), ("c", "a")])
     assert relation.transitive_closure() == {(x, y) for x in "abc" for y in "abc" if x != y}
     assert PrerequisiteRelation(list("ab")).transitive_closure() == set()
+
+
+@requires_learning_spaces
+def test_learning_spaces_state2imp_is_still_a_stub():
+    # learning_spaces 0.2.0 ships state2imp as `return {}`: it silently gives no relation,
+    # so the platform does not offer it. If this test fails, the package implemented it
+    # and a learning_spaces.relation analysis can be added.
+    import numpy as np
+    from learning_spaces.kst import state2imp
+
+    chain = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [1, 1, 1]])
+    assert state2imp(chain) == {}
