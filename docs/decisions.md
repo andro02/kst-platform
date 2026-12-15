@@ -2,6 +2,24 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-15: A second method for deriving a relation (pks ita)
+
+IITA in DAKS and learning_spaces is one method in two packages. The graph
+project (task T9) needs two different methods over the same responses, and a
+user choosing a method, not only a package, needs them too. `pks.ita` adds
+item tree analysis: a link a -> b is accepted when at most L respondents
+solved b without a, with L chosen by the method (or given) so that the
+relation stays transitive. It models no careless errors or lucky guesses.
+
+On the simulated chain both methods find a -> b -> c. On PISA 2003
+(`examples/data/pisa.csv`, the same data as `DAKS::pisa` and the graph
+project's demo) they differ: IITA finds 9 links, ITA (L = 15) finds 5, all of
+them among IITA's. A test keeps this difference.
+
+The result has the same form as IITA's, plus the threshold, how it was chosen
+and the number of counterexamples per link. The graph side accepts only the
+analyses listed in its adapter; adding `pks.ita` there is one entry.
+
 ## 2026-12-06: Several packages per step, checked against each other
 
 The professor asked that the user picks the package for every step. Each

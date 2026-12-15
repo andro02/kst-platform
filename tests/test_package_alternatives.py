@@ -25,7 +25,7 @@ EXPECTED_SIZES = {"chain with isolated item": 8, "closure given": 4, "cycle (equ
 
 def test_each_step_offers_several_packages():
     packages = lambda category: {a.package for a in list_analyses(category)}  # noqa: E731
-    assert packages("derive_structure") == {"DAKS", "learning_spaces"}
+    assert packages("derive_structure") == {"DAKS", "learning_spaces", "pks"}
     assert packages("build_structure") == {"kst", "DAKS", "learning_spaces"}
 
 
@@ -33,6 +33,7 @@ def test_pipelines_offer_every_package_for_a_step():
     assert {o["analysis"] for o in next_options([], {"responses": "responses"})} == {
         "daks.iita",
         "learning_spaces.iita",
+        "pks.ita",
     }
 
 
