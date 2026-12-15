@@ -64,4 +64,19 @@ zameni git submodulom koji pokazuje na ovaj repozitorijum.
   ponuda tri metode izvođenja → tok od pet koraka → rezultati iz baze.
 - Heš PISA fajla na platformi je isti kao u grafu znanja, pa oba sistema iste
   podatke prepoznaju kao iste.
+- **Web interfejs.** Tri stranice: podaci (otpremanje i pregled), sastavljanje
+  toka i pokretanja sa rezultatima. Pri sastavljanju toka korisnik bira
+  podatke, pa dodaje korak po korak: za svaki korak stranica nudi samo
+  analize koje mogu da koriste ono što je pre njih, grupisane po pitanju
+  korisnika, sa paketom, opisom i formom za svaki parametar; ceo tok se može
+  proveriti pre pokretanja. Vrste podataka imaju svoje boje kroz ceo
+  interfejs, pa se vidi zašto korak može da sledi drugi. Rezultati se
+  prikazuju onako kako je uobičajeno u KST-u: relacije i prostori znanja kao
+  Hasse dijagrami, mere slaganja uz objašnjenje kako se čitaju, stope greške i
+  pogađanja iz BLIM-a, i za svakog učenika stanje, šta je spreman da uči i šta
+  je poslednje savladao. Uz svaki korak vidi se odakle su došli ulazi, a korak
+  se može preuzeti u obliku koji čita graf znanja.
+- Interfejs je proveren u pravom browseru: test klikovima sastavlja i
+  pokreće tok, a snimci ekrana su korišćeni za doradu (nađene i ispravljene
+  greške u rasporedu i prikazu opisa koraka). Radi i na telefonu.
 
