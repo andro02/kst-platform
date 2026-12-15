@@ -17,6 +17,7 @@ in each package separately.
 | `tests/` | pytest suite |
 | `examples/data/` | Example datasets: a simulated chain, PISA 2003 (`DAKS::pisa`) |
 | `examples/pipelines/` | Example pipelines |
+| `examples/graph-exports/` | Structures exported from the knowledge graph, with their provenance |
 | `docs/` | Design decisions and how-to guides |
 | `journal/` | Weekly work journal (in Serbian) |
 
@@ -42,6 +43,8 @@ packages can offer the same kind of analysis.
 | build_structure | `kst.space` | kst | prerequisite relation | knowledge structure |
 | build_structure | `daks.space` | DAKS | prerequisite relation | knowledge structure (same as `kst.space`) |
 | build_structure | `learning_spaces.space` | learning_spaces (Python) | prerequisite relation | knowledge structure (same as `kst.space`) |
+| build_structure | `kst.relation` | kst | knowledge structure | prerequisite relation of the structure |
+| build_structure | `daks.relation` | DAKS | knowledge structure | prerequisite relation of the structure (same as `kst.relation`) |
 | data_fit | `kst.validate` | kst | knowledge structure, responses | gamma, VC, DI, DA |
 | data_fit | `pks.blim` | pks | knowledge structure, responses | BLIM parameters and fit |
 | assessment | `kst.assess` | kst | knowledge structure, responses | state of every respondent, outer and inner fringe |
@@ -118,6 +121,21 @@ from ksplatform.pipelines import next_options, run_pipeline, validate
 
 Every step's run carries the hash of its inputs, so the output of one step
 is recorded as the input of the next.
+
+## Structures from the knowledge graph
+
+Relations and spaces exported from the group's knowledge graph are read
+directly as data inputs, so a pipeline can start from them:
+
+```bash
+python -m ksplatform run examples/pipelines/from-graph.json \
+    --data relation=examples/graph-exports/pr-pisa-iita-v2.json \
+    --data responses=examples/data/pisa.csv
+```
+
+`examples/graph-exports/` holds real exports made with the graph's own tool.
+Tests check that the platform reads them with the hash the graph computed and
+that each one goes into kst, DAKS and learning_spaces and comes back unchanged.
 
 ## Conventions
 

@@ -1,0 +1,48 @@
+@prefix activity: <https://example.org/data/activity/> .
+@prefix agent: <https://example.org/data/agent/> .
+@prefix ks: <https://example.org/ks#> .
+@prefix plan: <https://example.org/data/plan/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix struct: <https://example.org/data/structure/> .
+@prefix test: <https://example.org/data/test/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+struct:ks-pisa-iita-v2 a ks:KnowledgeSpace ;
+    rdfs:label "Knowledge space of the corrected IITA relation, PISA 2003 subset"@en ;
+    prov:generatedAtTime "2026-12-06T20:16:34+00:00"^^xsd:dateTime ;
+    prov:wasDerivedFrom struct:pr-pisa-iita-v2 ;
+    prov:wasGeneratedBy activity:ks-pisa-iita-v2 ;
+    ks:forTest test:pisa-2003-daks .
+
+activity:ks-pisa-iita-v2 a ks:Transformation ;
+    prov:endedAtTime "2026-12-06T20:16:34+00:00"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ a prov:Association ;
+            prov:agent agent:r-kst-0.5.4 ;
+            prov:hadPlan plan:kst.space ] ;
+    prov:startedAtTime "2026-12-06T20:16:34+00:00"^^xsd:dateTime ;
+    prov:used struct:pr-pisa-iita-v2 ;
+    prov:wasAssociatedWith agent:r-4.4.2,
+        agent:r-kst-0.5.4,
+        agent:r-relations-0.6.15,
+        agent:r-sets-1.0.25 .
+
+agent:r-4.4.2 a prov:SoftwareAgent ;
+    rdfs:label "R" ;
+    ks:softwareVersion "4.4.2" .
+
+agent:r-relations-0.6.15 a prov:SoftwareAgent ;
+    rdfs:label "R package relations" ;
+    ks:softwareVersion "0.6.15" .
+
+agent:r-sets-1.0.25 a prov:SoftwareAgent ;
+    rdfs:label "R package sets" ;
+    ks:softwareVersion "1.0.25" .
+
+plan:kst.space a prov:Plan ;
+    rdfs:label "kst kspace(): knowledge space spanned by a prerequisite relation"@en .
+
+agent:r-kst-0.5.4 a prov:SoftwareAgent ;
+    rdfs:label "R package kst" ;
+    ks:softwareVersion "0.5.4" .
+

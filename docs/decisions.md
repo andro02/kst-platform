@@ -2,6 +2,25 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-15: Exports from the graph go into the packages unchanged (T11)
+
+The graph project has to show that a structure exported from the graph is
+loaded unchanged into R and Python packages. Checked on real exports made
+with the graph's tool (`examples/graph-exports/`), in two ways:
+
+- **Same hash.** The platform reads each export with exactly the content hash
+  the graph computed (`export.py --hash`).
+- **Round trip through the packages.** Each exported relation goes into a
+  knowledge space in kst, DAKS and learning_spaces, and back into a relation
+  with kst and DAKS: all 12 combinations give the original relation. The
+  exported space goes into a relation and back into the same space.
+
+For the way back, two analyses derive the prerequisite relation of a
+structure: `kst.relation` (`as.relation`) and `daks.relation` (`state2imp`),
+also useful for a structure from an expert. `learning_spaces` has a
+`state2imp` too, but in version 0.2.0 it is a stub that returns `{}`; it is
+not offered, and a test notices if it gets implemented.
+
 ## 2026-12-15: A second method for deriving a relation (pks ita)
 
 IITA in DAKS and learning_spaces is one method in two packages. The graph

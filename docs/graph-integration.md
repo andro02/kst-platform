@@ -19,6 +19,14 @@ with the same output kinds (`pks.ita`, `learning_spaces.iita`, `daks.space`,
 needs to list them in its adapter. Fit results
 (`kst.validate`, `pks.blim`) stay outside the graph for now.
 
+## Exports go into the packages unchanged
+
+`examples/graph-exports/` holds relations and a space exported with the graph's
+`tools/export.py`. `tests/test_graph_exports.py` checks that the platform reads
+them with the hash the graph computed, and that they go into kst, DAKS and
+learning_spaces and come back unchanged (task T11 of the graph project). A
+pipeline can start from an export: `examples/pipelines/from-graph.json`.
+
 ## The contract: do not change without telling the graph side
 
 The graph project imports this code in a test

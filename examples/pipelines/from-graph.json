@@ -1,0 +1,10 @@
+{
+  "steps": [
+    {"id": "space", "analysis": "daks.space",
+     "inputs": {"relation": "data.relation"}},
+    {"id": "fit", "analysis": "kst.validate",
+     "inputs": {"structure": "space", "responses": "data.responses"}},
+    {"id": "assess", "analysis": "kst.assess",
+     "inputs": {"structure": "space", "responses": "data.responses"}}
+  ]
+}
