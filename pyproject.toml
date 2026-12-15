@@ -10,7 +10,9 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "pytest-django>=4.9"]
+# The web layer: database and HTTP API (web/).
+web = ["django>=5.2,<6", "psycopg[binary]>=3.2"]
 # Python KST packages. learning_spaces is not on PyPI; pinned to a commit.
 python = [
     "learning_spaces @ git+https://github.com/milansegedinac/kst@397aadeb02c67271e422d2a83bd8affdb7081a91",
@@ -23,4 +25,5 @@ where = ["core"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["core"]
+pythonpath = ["core", "web"]
+DJANGO_SETTINGS_MODULE = "kstweb.settings"

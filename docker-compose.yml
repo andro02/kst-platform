@@ -9,15 +9,35 @@ services:
       - "5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ksplatform -d ksplatform"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
 
-  # Runs the test suite for now. Becomes the web application once the
-  # framework (Django or FastAPI) is chosen.
+  # The test suite: docker compose run --rm app
   app:
     build: .
     environment:
       DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/app
+
+  # The HTTP API at http://localhost:8000/api/ and the admin at /admin/:
+  # docker compose up web
+  web:
+    build: .
+    command: sh -c "python web/manage.py migrate && python web/manage.py runserver 0.0.0.0:8000"
+    environment:
+      DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
     volumes:
       - .:/app
 

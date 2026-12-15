@@ -18,13 +18,13 @@ in each package separately.
 | `examples/data/` | Example datasets: a simulated chain, PISA 2003 (`DAKS::pisa`) |
 | `examples/pipelines/` | Example pipelines |
 | `examples/graph-exports/` | Structures exported from the knowledge graph, with their provenance |
+| `web/` | Django: database (datasets, pipeline runs) and HTTP API around the core |
 | `docs/` | Design decisions and how-to guides |
 | `journal/` | Weekly work journal (in Serbian) |
 
-Planned: a database for response data and runs, an HTTP API (delivery as a
-microservice) with an MCP server built on the analysis descriptions, a web
-interface for choosing the steps of a pipeline and viewing results, a
-literature tracking component and a usability evaluation.
+Planned: an MCP server built on the analysis descriptions, a web interface
+for choosing the steps of a pipeline and viewing results, a literature
+tracking component and a usability evaluation.
 
 This repository is the SOTIS course project. The research group's knowledge
 graph project uses it through a JSON contract; see
@@ -136,6 +136,35 @@ python -m ksplatform run examples/pipelines/from-graph.json \
 `examples/graph-exports/` holds real exports made with the graph's own tool.
 Tests check that the platform reads them with the hash the graph computed and
 that each one goes into kst, DAKS and learning_spaces and comes back unchanged.
+
+## Database and HTTP API
+
+`web/` is a Django project around the core: it stores the data users bring
+(responses, relations, structures, byte for byte, with their hash) and every
+pipeline run with each step's result and provenance, in PostgreSQL. The
+whole API is JSON:
+
+| Endpoint | What |
+|---|---|
+| `GET /api/catalogue` | analyses grouped by step, with descriptions |
+| `GET /api/analyses/<id>` | one analysis: inputs, output, parameters |
+| `GET/POST /api/datasets` | list / upload (form field `file`: a `.csv` of responses or a `.json` structure) |
+| `GET /api/datasets/<id>` and `/content` | one dataset, and the file as uploaded |
+| `POST /api/pipelines/options` | `{"steps", "data"}`: the steps that can come next |
+| `POST /api/pipelines/check` | `{"spec", "data"}`: every problem, without running |
+| `GET/POST /api/runs` | list / check, run and store a pipeline |
+| `GET /api/runs/<id>` | a run with every step's result and provenance |
+| `GET /api/runs/<id>/steps/<step>` | one step as `AnalysisRun.to_dict()`, the form the knowledge graph reads |
+
+`data` maps a pipeline's data inputs to dataset ids, e.g. `{"responses": "<id>"}`.
+
+```bash
+docker compose up web     # API at http://localhost:8000/api/, admin at /admin/
+curl -F file=@examples/data/pisa.csv http://localhost:8000/api/datasets
+```
+
+Stored data can also be browsed in Django's admin
+(`docker compose run --rm web python web/manage.py createsuperuser` first).
 
 ## Conventions
 

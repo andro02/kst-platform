@@ -2,6 +2,30 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-15: Database and HTTP API in Django, around an unchanged core
+
+`web/` is a Django project; the core does not import it and did not change.
+
+- **What is stored.** Datasets byte for byte as uploaded (the hash of
+  responses is the hash of the file, the same one the knowledge graph records
+  for the same file), with their kind, items and content hash. Pipeline runs
+  with the spec, which dataset fed which data input, the status, and every
+  finished step field for field as the core's `AnalysisRun`, so a stored step
+  is served exactly as `to_dict()` gives it and the graph can read it.
+- **Plain JSON views, no REST framework.** The API is a dozen endpoints over
+  the core's functions (`catalogue`, `next_options`, `validate`,
+  `run_pipeline`); a framework would add a layer and a dependency without
+  removing code.
+- **Runs are synchronous.** The analyses take seconds; a run is checked,
+  executed and stored in one request. An invalid pipeline stores nothing; a
+  step that fails while running is stored as a failed run with the steps
+  before it. A task queue can come later if runs get long.
+- **Configured from the environment.** `DATABASE_URL` selects PostgreSQL (in
+  Docker); without it SQLite is used, so tests run anywhere. The API tests
+  pass on both.
+- **CSRF is off for the API.** It uses no cookies or sessions; when users and
+  logins come, the API gets token authentication instead.
+
 ## 2026-12-15: Exports from the graph go into the packages unchanged (T11)
 
 The graph project has to show that a structure exported from the graph is

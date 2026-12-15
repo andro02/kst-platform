@@ -20,7 +20,8 @@ WORKDIR /app
 COPY pyproject.toml ./
 COPY core ./core
 # "python": Python KST packages (learning_spaces, installed from GitHub, hence git above)
-RUN pip install --no-cache-dir -e ".[dev,python]"
+# "web": Django and the PostgreSQL driver for the database and HTTP API (web/)
+RUN pip install --no-cache-dir -e ".[dev,python,web]"
 
 COPY . .
 
