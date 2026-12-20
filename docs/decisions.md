@@ -2,6 +2,29 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-20: The knowledge graph in the web interface, through the platform's server
+
+- **The server calls the graph, not the browser.** One place knows the graph's
+  address (`KG_API_URL`), the graph needs no CORS settings and need not be
+  reachable from users' computers, and its errors are turned into messages on
+  the page. Only the standard library is used for the calls.
+- **A separate Django app (`web/graph/`).** The rest of the platform does not
+  import it; the platform runs the same without the graph, and the graph's
+  pages can change without touching runs, data or the builder. Two small hooks
+  link them: the menu entry and the form on a run's page.
+- **A structure becomes data unchanged.** "Use in a pipeline" stores the
+  graph's export byte for byte, so its hash is the one the graph records, and
+  the same structure is not stored twice.
+- **Sending a step: the graph fetches it.** The platform only tells the graph
+  which run and step; the graph reads them from the platform's API and checks
+  them itself, as its import was designed. To read a run that any user sent,
+  it uses a service account whose key may read every run by id
+  (`runs.read_all`) and nothing else.
+- **The platform remembers what it sent** (step → id in the graph): the run's
+  page shows where a step went, and a knowledge space is sent with the
+  relation it was built from, which the graph needs when it holds several
+  equal relations. Found by trying the real graph API, not in the mocks.
+
 ## 2026-12-20: Accounts, keys for services, saved pipelines
 
 - **Everything belongs to someone.** Datasets, runs and saved pipelines have

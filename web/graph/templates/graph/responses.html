@@ -1,0 +1,30 @@
+{% extends "ui/base.html" %}
+{% load ui_extras %}
+{% block title %}{{ dataset.name }} in the knowledge graph{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'ui:datasets' %}">Data</a></p>
+<h1>{{ dataset.name }} in the knowledge graph</h1>
+<p class="lead">Found by the file's hash <span class="hash" title="{{ dataset.content_hash }}">{{ dataset.content_hash|short_hash }}</span>,
+so only these exact responses match.</p>
+{% if known %}
+  {% for entry in known %}
+  <section>
+    <p>The graph knows these responses as <b>{{ entry.label|default:entry.id }}</b>{% if entry.respondents %} ({{ entry.respondents }} respondents){% endif %}.
+    {% if entry.found %}Structures made from them:{% else %}Nothing has been made from them yet.{% endif %}</p>
+    {% if entry.found %}
+    <table class="table">
+      <thead><tr><th>Structure</th><th>Kind</th><th>How</th></tr></thead>
+      <tbody>{% for s in entry.found %}<tr>
+        <td><a href="{% url 'graph:structure' s.id %}">{{ s.label|default:s.id }}</a></td>
+        <td>{% if s.kind %}{% include "graph/_kind.html" with kind=s.kind label=s.kind_label %}{% endif %}</td>
+        <td>{% if s.derivation == "direct" %}directly from the responses{% else %}from a structure made from them{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    </table>
+    {% endif %}
+  </section>
+  {% endfor %}
+{% else %}
+<p class="empty">The graph does not have these responses. To add a result, run a pipeline on them and send its
+step to the graph from the run's page; the graph will ask for the test they belong to.</p>
+{% endif %}
+{% endblock %}

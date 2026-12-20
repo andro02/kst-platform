@@ -228,3 +228,25 @@ input[type="password"] { font: inherit; padding: .45em .6em; border: 1px solid #
 .row-actions { display: flex; gap: 1rem; align-items: center; justify-content: flex-end; }
 .row-actions form { margin: 0; }
 .small-button { padding: .25em .8em; font-size: .92rem; }
+
+/* knowledge graph */
+.kind-graph-prerequisite_relation { background: var(--relation); }
+.kind-graph-knowledge_space { background: var(--structure); }
+.kind-graph-q_matrix, .kind-graph-learning_progression, .kind-graph-competency_mapping { background: #5b6772; }
+.filters { display: flex; gap: 1rem; align-items: end; flex-wrap: wrap; margin-bottom: 1rem; }
+.filters .field { margin: 0; }
+.crumbs { margin-bottom: .25rem; font-size: .95rem; }
+.actions form { display: inline; margin: 0; }
+.actions .small { margin-left: .5rem; }
+.graph-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 2rem; margin: 1.5rem 0; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 0 0 1rem; }
+.facts dt { font-weight: 600; }
+.facts dd { margin: 0; }
+.facts ul, .lineage, .checks { margin: 0; padding-left: 1.1rem; }
+.checks { list-style: none; padding: 0; margin-bottom: 1rem; }
+.checks li { margin: .3rem 0; }
+.send-to-graph { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .75rem; }
+.send-to-graph summary { cursor: pointer; font-weight: 600; color: var(--action); }
+.form-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+.form-row .field { flex: 1 1 14rem; }
+.form-row input { width: 100%; }

@@ -39,3 +39,29 @@ U ovoj nedelji se završava sav preostali rad na projektu:
 - Odluka je zapisana u `docs/decisions.md`, a način pristupa za graf u
   `docs/graph-integration.md`.
 
+### Graf znanja u interfejsu (20. 12.)
+
+- Nova stranica **Knowledge graph** (nova Django aplikacija `web/graph/`).
+  Sve pozive ka Danilovom API-ju grafa šalje server platforme, a adresa se
+  zadaje podešavanjem `KG_API_URL`. Bez tog podešavanja platforma radi kao i
+  pre, a stranica grafa samo objašnjava kako da se poveže.
+- Lista svih struktura u grafu, sa filterima po vrsti i testu. Za svaku
+  strukturu se vidi sadržaj (Hasse dijagram, tabela Q-matrice ili veze),
+  poreklo (metoda, parametri, softver i ljudi, ulazi, heš) i od čega je
+  nastala. Može se i uporediti sa drugim strukturama iste vrste nad istim
+  testom (preciznost, odziv, F1 i veze koje se razlikuju).
+- **Use in a pipeline:** relacija ili prostor znanja iz grafa se kopira
+  nepromenjen u podatke korisnika, a sastavljač se otvara sa njim.
+- Na stranici Data, **In the graph?** po hešu fajla pokazuje šta graf već zna
+  o tim odgovorima.
+- Na stranici pokretanja, **Send to the knowledge graph** za korake
+  `daks.iita`, `pks.ita` i `kst.space`. Graf zatim sam čita pokretanje sa
+  platforme. Za to postoji servisni nalog sa ključem (`manage.py service_key`)
+  koji sme samo da čita pokretanja. Platforma pamti pod kojim ID-jem je korak
+  poslat i to prikazuje na stranici.
+- Probano sa pravim API-jem grafa: lista, poređenje, provera po hešu i slanje
+  relacije i prostora znanja. Proba je otkrila da graf, kad ima više jednakih
+  relacija, traži da se navede iz koje je prostor nastao. Zato platforma sada
+  sama predlaže relaciju poslatu iz istog pokretanja.
+- 17 novih testova, ukupno 235.
+

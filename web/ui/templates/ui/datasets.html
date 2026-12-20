@@ -34,7 +34,7 @@ already exists, such as one exported from the knowledge graph.</p>
   <h2 id="stored-title">Stored data</h2>
   {% if datasets %}
   <table class="table">
-    <thead><tr><th>Name</th><th>Kind</th><th>Items</th><th class="num">Size</th><th>Source</th><th>Uploaded</th></tr></thead>
+    <thead><tr><th>Name</th><th>Kind</th><th>Items</th><th class="num">Size</th><th>Source</th><th>Uploaded</th>{% if graph_connected %}<th></th>{% endif %}</tr></thead>
     <tbody>
       {% for d in datasets %}
       <tr>
@@ -42,8 +42,9 @@ already exists, such as one exported from the knowledge graph.</p>
         <td><span class="kind kind-{{ d.kind }}">{{ kind_labels|get:d.kind }}</span></td>
         <td>{{ d.items|item_list }}</td>
         <td class="num">{{ d.size }}{% if d.kind == 'responses' %} students{% elif d.kind == 'prerequisite_relation' %} links{% else %} states{% endif %}</td>
-        <td>{{ d.source }}</td>
+        <td>{% if graph_connected and d.source|slice:":6" == "graph:" %}<a href="{% url 'graph:structure' d.source|slice:'6:' %}">{{ d.source }}</a>{% else %}{{ d.source }}{% endif %}</td>
         <td>{{ d.uploaded_at|date:"j M Y, H:i" }}</td>
+        {% if graph_connected %}<td>{% if d.kind == 'responses' %}<a href="{% url 'graph:responses' d.pk %}">In the graph?</a>{% endif %}</td>{% endif %}
       </tr>
       {% endfor %}
     </tbody>
