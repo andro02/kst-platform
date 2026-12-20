@@ -1,0 +1,602 @@
+[
+  {
+    "name": "list_analyses",
+    "description": "Every analysis the platform offers, grouped by the question it answers (derive a structure, build a structure, check fit, assess respondents), with package, function, what it takes and what it gives. Each analysis also has its own tool, named like the analysis id with _ for . (daks.iita -> daks_iita).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "list_datasets",
+    "description": "The user's stored data: student responses and structures, with id, name, kind, items and size. Give a dataset's id to an analysis.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "upload_dataset",
+    "description": "Store data on the platform and get its id. Responses: CSV with a header row of item ids, then one row of 0 and 1 per student (1 = solved). A prerequisite relation: JSON {\"items\": [...], \"pairs\": [[\"a\", \"b\"], ...]} where [\"a\", \"b\"] means a is a prerequisite of b. A knowledge structure: JSON {\"items\": [...], \"states\": [[0, 1, ...], ...]} including the empty and the full state. The file is kept byte for byte.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "A name the user will recognise."
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "csv",
+            "json"
+          ],
+          "description": "csv for responses, json for a structure."
+        },
+        "content": {
+          "type": "string",
+          "description": "The file's text."
+        }
+      },
+      "required": [
+        "name",
+        "format",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "next_steps",
+    "description": "What can be added after the given steps: the analyses whose every input can come from the data or an earlier step, with the possible sources per input. Use it to build a pipeline step by step.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "description": "The pipeline's steps in order. Each step: id (a short name of your choice), analysis (an analysis id from list_analyses, e.g. daks.iita), inputs (for each input of the analysis: 'data.<name>' for a dataset given in `data`, or the id of an earlier step whose output to use), and optionally params.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "analysis": {
+                "type": "string"
+              },
+              "inputs": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "params": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "analysis",
+              "inputs"
+            ]
+          }
+        },
+        "data": {
+          "type": "object",
+          "description": "The data inputs: for each name used as 'data.<name>' in the steps, the id of a dataset (from list_datasets or upload_dataset).",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "check_pipeline",
+    "description": "Check a pipeline without running it and list every problem (unknown analysis, wrong parameter, an input of the wrong kind, a step used before it exists).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "description": "The pipeline's steps in order. Each step: id (a short name of your choice), analysis (an analysis id from list_analyses, e.g. daks.iita), inputs (for each input of the analysis: 'data.<name>' for a dataset given in `data`, or the id of an earlier step whose output to use), and optionally params.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "analysis": {
+                "type": "string"
+              },
+              "inputs": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "params": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "analysis",
+              "inputs"
+            ]
+          }
+        },
+        "data": {
+          "type": "object",
+          "description": "The data inputs: for each name used as 'data.<name>' in the steps, the id of a dataset (from list_datasets or upload_dataset).",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "steps",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "run_pipeline",
+    "description": "Run several analyses in order, where a step can use an earlier step's output (e.g. derive a relation with daks.iita, build its space with kst.space, check it with kst.validate). The pipeline is checked first; nothing runs if it has problems. Stored in the user's account.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "description": "The pipeline's steps in order. Each step: id (a short name of your choice), analysis (an analysis id from list_analyses, e.g. daks.iita), inputs (for each input of the analysis: 'data.<name>' for a dataset given in `data`, or the id of an earlier step whose output to use), and optionally params.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "analysis": {
+                "type": "string"
+              },
+              "inputs": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "params": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "analysis",
+              "inputs"
+            ]
+          }
+        },
+        "data": {
+          "type": "object",
+          "description": "The data inputs: for each name used as 'data.<name>' in the steps, the id of a dataset (from list_datasets or upload_dataset).",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "steps",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "list_runs",
+    "description": "The user's earlier runs: id, status, analyses and when.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "get_run",
+    "description": "One earlier run with every step's result and provenance (package versions, parameters, input hashes).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "list_saved_pipelines",
+    "description": "Pipelines the user saved under a name, with their steps and the data they need.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "run_saved_pipeline",
+    "description": "Run a saved pipeline on data chosen now.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pipeline_id": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "description": "The data inputs: for each name used as 'data.<name>' in the steps, the id of a dataset (from list_datasets or upload_dataset).",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "pipeline_id",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "daks_iita",
+    "description": "Inductive item tree analysis: derives a prerequisite relation from response data. It builds candidate relations from the data and selects the one whose expected number of counterexamples is closest to the observed one.\n\nPackage DAKS, function iita(); answers: derive a structure from response data.\n\nInputs:\n- responses: id of a dataset of kind responses. Binary response data: respondents x items, 1 = solved, 0 = not solved, with the item ids as column names.\n\nParameters:\n- version: Which IITA algorithm to use. Choices: 1 (minimized corrected IITA), 2 (corrected IITA), 3 (original IITA). Default: 2.\n\nReturns the prerequisite relation: Prerequisite relation between items: pairs (a, b) meaning a is a prerequisite of b (whoever masters b also masters a), with the list of all items. The run is stored in the user's account with its provenance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "responses": {
+          "type": "string",
+          "description": "Id of a dataset of kind responses."
+        },
+        "version": {
+          "type": "integer",
+          "description": "Which IITA algorithm to use. 1 = minimized corrected IITA; 2 = corrected IITA; 3 = original IITA.",
+          "default": 2,
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "required": [
+        "responses"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "learning_spaces_iita",
+    "description": "Inductive item tree analysis in Python (learning_spaces, a port of DAKS): derives a prerequisite relation from response data. Gives the same result as daks.iita.\n\nPackage learning_spaces, function iita(); answers: derive a structure from response data.\n\nInputs:\n- responses: id of a dataset of kind responses. Binary response data: respondents x items, 1 = solved, 0 = not solved, with the item ids as column names.\n\nParameters:\n- version: Which IITA algorithm to use. Choices: 1 (minimized corrected IITA), 2 (corrected IITA), 3 (original IITA). Default: 2.\n\nReturns the prerequisite relation: Prerequisite relation between items: pairs (a, b) meaning a is a prerequisite of b (whoever masters b also masters a), with the list of all items. The run is stored in the user's account with its provenance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "responses": {
+          "type": "string",
+          "description": "Id of a dataset of kind responses."
+        },
+        "version": {
+          "type": "integer",
+          "description": "Which IITA algorithm to use. 1 = minimized corrected IITA; 2 = corrected IITA; 3 = original IITA.",
+          "default": 2,
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "required": [
+        "responses"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "pks_ita",
+    "description": "Item tree analysis: derives a prerequisite relation from response data by counting counterexamples. A link a -> b is accepted when at most L respondents solved b without solving a. A different method from IITA: it does not model careless errors or lucky guesses, and the threshold L is chosen to fit the data.\n\nPackage pks, function ita(); answers: derive a structure from response data.\n\nInputs:\n- responses: id of a dataset of kind responses. Binary response data: respondents x items, 1 = solved, 0 = not solved, with the item ids as column names.\n\nParameters:\n- threshold: Threshold L: the most counterexamples a link may have. Leave it out to let the method choose L; a given L must give a transitive relation.\n- search: How L is chosen when no threshold is given. Choices: local (stop at the first L after which the fit gets worse), global (try every L that gives a transitive relation). Default: local.\n\nReturns the prerequisite relation: Prerequisite relation between items: pairs (a, b) meaning a is a prerequisite of b (whoever masters b also masters a), with the list of all items. The run is stored in the user's account with its provenance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "responses": {
+          "type": "string",
+          "description": "Id of a dataset of kind responses."
+        },
+        "threshold": {
+          "type": "integer",
+          "description": "Threshold L: the most counterexamples a link may have. Leave it out to let the method choose L; a given L must give a transitive relation.",
+          "minimum": 0
+        },
+        "search": {
+          "type": "string",
+          "description": "How L is chosen when no threshold is given. local = stop at the first L after which the fit gets worse; global = try every L that gives a transitive relation.",
+          "default": "local",
+          "enum": [
+            "local",
+            "global"
+          ]
+        }
+      },
+      "required": [
+        "responses"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "daks_relation",
+    "description": "Derives the prerequisite relation of a knowledge structure with DAKS: a is a prerequisite of b when every state that contains b also contains a. The reverse of building a space from a relation; for a structure from an expert or the knowledge graph, this gives a relation to compare or to analyse further.\n\nPackage DAKS, function state2imp(); answers: build or transform a structure.\n\nInputs:\n- structure: id of a dataset of kind knowledge structure. Knowledge structure: the admissible knowledge states, each a 0/1 row over the items; contains the empty and the full state.\n\nReturns the prerequisite relation: Prerequisite relation between items: pairs (a, b) meaning a is a prerequisite of b (whoever masters b also masters a), with the list of all items. The run is stored in the user's account with its provenance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "structure": {
+          "type": "string",
+          "description": "Id of a dataset of kind knowledge structure."
+        }
+      },
+      "required": [
+        "structure"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "daks_space",
+    "description": "Builds the knowledge space spanned by a prerequisite relation, with DAKS. Gives the same states as kst.space and learning_spaces.space.\n\nPackage DAKS, function imp2state(); answers: build or transform a structure.\n\nInputs:\n- relation: id of a dataset of kind prerequisite relation. Prerequisite relation between items: pairs (a, b) meaning a is a prerequisite of b (whoever masters b also masters a), with the list of all items.\n\nReturns the knowledge structure: Knowledge structure: the admissible knowledge states, each a 0/1 row over the items; contains the empty and the full state. The run is stored in the user's account with its provenance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "relation": {
+          "type": "string",
+          "description": "Id of a dataset of kind prerequisite relation."
+        }
+      },
+      "required": [
+        "relation"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "kst_relation",
+    "description": "Derives the prerequisite relation of a knowledge structure with kst: a is a prerequisite of b when every state that contains b also contains a. The reverse of building a space from a relation; for a structure from an expert or the knowledge graph, this gives a relation to compare or to analyse further.\n\nPackage kst, function as.relation(); answers: build or transform a structure.\n\nInputs:\n- structure: id of a dataset of kind knowledge structure. Knowledge structure: the admissible knowledge states, each a 0/1 row over the items; contains the empty and the full state.\n\nReturns the prerequisite relation: Prerequisite relation between items: pairs (a, b) meaning a is a prerequisite of b (whoever masters b also masters a), with the list of all items. The run is stored in the user's account with its provenance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "structure": {
+          "type": "string",
+          "description": "Id of a dataset of kind knowledge structure."
+        }
+      },
+      "required": [
+        "structure"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "kst_space",
+    "description": "Builds the knowledge space spanned by a prerequisite relation.\n\nPackage kst, function kspace(); answers: build or transform a structure.\n\nInputs:\n- relation: id of a dataset of kind prerequisite relation. Prerequisite relation between items: pairs (a, b) meaning a is a prerequisite of b (whoever masters b also masters a), with the list of all items.\n\nReturns the knowledge structure: Knowledge structure: the admissible knowledge states, each a 0/1 row over the items; contains the empty and the full state. The run is stored in the user's account with its provenance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "relation": {
+          "type": "string",
+          "description": "Id of a dataset of kind prerequisite relation."
+        }
+      },
+      "required": [
+        "relation"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "learning_spaces_space",
+    "description": "Builds the knowledge space spanned by a prerequisite relation, in Python (learning_spaces). Gives the same states as kst.space and daks.space.\n\nPackage learning_spaces, function imp2state(); answers: build or transform a structure.\n\nInputs:\n- relation: id of a dataset of kind prerequisite relation. Prerequisite relation between items: pairs (a, b) meaning a is a prerequisite of b (whoever masters b also masters a), with the list of all items.\n\nReturns the knowledge structure: Knowledge structure: the admissible knowledge states, each a 0/1 row over the items; contains the empty and the full state. The run is stored in the user's account with its provenance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "relation": {
+          "type": "string",
+          "description": "Id of a dataset of kind prerequisite relation."
+        }
+      },
+      "required": [
+        "relation"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "kst_validate",
+    "description": "How well a knowledge structure fits response data: gamma index and violational coefficient (for its prerequisite relation), discrepancy index and distance agreement.\n\nPackage kst, function kvalidate(); answers: check how well a structure fits response data.\n\nInputs:\n- structure: id of a dataset of kind knowledge structure. Knowledge structure: the admissible knowledge states, each a 0/1 row over the items; contains the empty and the full state.\n- responses: id of a dataset of kind responses. Binary response data: respondents x items, 1 = solved, 0 = not solved, with the item ids as column names.\n\nReturns the fit measures: How well a structure fits response data: gamma index, violational coefficient, discrepancy index and distance agreement. The run is stored in the user's account with its provenance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "structure": {
+          "type": "string",
+          "description": "Id of a dataset of kind knowledge structure."
+        },
+        "responses": {
+          "type": "string",
+          "description": "Id of a dataset of kind responses."
+        }
+      },
+      "required": [
+        "structure",
+        "responses"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "pks_blim",
+    "description": "Fits a basic local independence model: careless error and lucky guess probabilities per item, state probabilities, and model fit (G2, AIC, BIC).\n\nPackage pks, function blim(); answers: check how well a structure fits response data.\n\nInputs:\n- structure: id of a dataset of kind knowledge structure. Knowledge structure: the admissible knowledge states, each a 0/1 row over the items; contains the empty and the full state.\n- responses: id of a dataset of kind responses. Binary response data: respondents x items, 1 = solved, 0 = not solved, with the item ids as column names.\n\nParameters:\n- method: How the model parameters are estimated. Choices: ML (maximum likelihood (EM algorithm)), MD (minimum discrepancy: fewest expected careless errors and lucky guesses), MDML (minimum discrepancy maximum likelihood). Default: ML.\n\nReturns the BLIM fit: A fitted basic local independence model: careless error and lucky guess probability per item, state probabilities, likelihood, AIC and BIC. The run is stored in the user's account with its provenance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "structure": {
+          "type": "string",
+          "description": "Id of a dataset of kind knowledge structure."
+        },
+        "responses": {
+          "type": "string",
+          "description": "Id of a dataset of kind responses."
+        },
+        "method": {
+          "type": "string",
+          "description": "How the model parameters are estimated. ML = maximum likelihood (EM algorithm); MD = minimum discrepancy: fewest expected careless errors and lucky guesses; MDML = minimum discrepancy maximum likelihood.",
+          "default": "ML",
+          "enum": [
+            "ML",
+            "MD",
+            "MDML"
+          ]
+        }
+      },
+      "required": [
+        "structure",
+        "responses"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "kst_assess",
+    "description": "Deterministic assessment: assigns every respondent a knowledge state and lists what they can learn next (outer fringe) and what they learned last (inner fringe).\n\nPackage kst, function kassess(); answers: assess respondents.\n\nInputs:\n- structure: id of a dataset of kind knowledge structure. Knowledge structure: the admissible knowledge states, each a 0/1 row over the items; contains the empty and the full state.\n- responses: id of a dataset of kind responses. Binary response data: respondents x items, 1 = solved, 0 = not solved, with the item ids as column names.\n\nReturns the assessment: Assessment of every respondent: knowledge state, what they can learn next (outer fringe) and what they learned last (inner fringe). The run is stored in the user's account with its provenance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "structure": {
+          "type": "string",
+          "description": "Id of a dataset of kind knowledge structure."
+        },
+        "responses": {
+          "type": "string",
+          "description": "Id of a dataset of kind responses."
+        }
+      },
+      "required": [
+        "structure",
+        "responses"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "pks_assess",
+    "description": "Probabilistic assessment with a basic local independence model: assigns every respondent the most probable knowledge state, with its probability, and lists what they can learn next (outer fringe) and what they learned last (inner fringe).\n\nPackage pks, function predict.blim(); answers: assess respondents.\n\nInputs:\n- structure: id of a dataset of kind knowledge structure. Knowledge structure: the admissible knowledge states, each a 0/1 row over the items; contains the empty and the full state.\n- responses: id of a dataset of kind responses. Binary response data: respondents x items, 1 = solved, 0 = not solved, with the item ids as column names.\n\nParameters:\n- method: How the model parameters are estimated. Choices: ML (maximum likelihood (EM algorithm)), MD (minimum discrepancy: fewest expected careless errors and lucky guesses), MDML (minimum discrepancy maximum likelihood). Default: ML.\n\nReturns the assessment: Assessment of every respondent: knowledge state, what they can learn next (outer fringe) and what they learned last (inner fringe). The run is stored in the user's account with its provenance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "structure": {
+          "type": "string",
+          "description": "Id of a dataset of kind knowledge structure."
+        },
+        "responses": {
+          "type": "string",
+          "description": "Id of a dataset of kind responses."
+        },
+        "method": {
+          "type": "string",
+          "description": "How the model parameters are estimated. ML = maximum likelihood (EM algorithm); MD = minimum discrepancy: fewest expected careless errors and lucky guesses; MDML = minimum discrepancy maximum likelihood.",
+          "default": "ML",
+          "enum": [
+            "ML",
+            "MD",
+            "MDML"
+          ]
+        }
+      },
+      "required": [
+        "structure",
+        "responses"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  }
+]

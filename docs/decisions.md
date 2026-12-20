@@ -2,6 +2,23 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-20: MCP server on the HTTP API, tools generated from the catalogue
+
+- **The server works through the platform's API with a person's key**, not by
+  importing the core. Runs and data are then stored in that person's account
+  and visible on the web, the assistant's computer needs no R, and the API's
+  checks (ownership, pipeline validation) apply to assistants as to people.
+- **One tool per analysis, generated** from the same description as the
+  catalogue and the web forms (`Analysis.describe()`, now with the parameters'
+  JSON Schema). A new analysis becomes a tool without any change, and the tool
+  says which package and function it is, what each input and parameter means
+  and what it returns. Fixed tools cover data, pipelines and runs.
+- **Tools are separate from the MCP library** (`tools.py`), so their
+  descriptions are tested on their own; `server.py` only serves them. Written
+  for version 2 of the MCP Python SDK, pinned to it.
+- **`mcp-server/tools.json`** holds every tool as the server lists it, for
+  reading without starting anything; a test fails when it is out of date.
+
 ## 2026-12-20: The knowledge graph in the web interface, through the platform's server
 
 - **The server calls the graph, not the browser.** One place knows the graph's
