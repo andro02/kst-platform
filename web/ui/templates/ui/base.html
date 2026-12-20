@@ -18,6 +18,7 @@
       <a href="{% url 'ui:saved' %}" {% if page == 'saved' %}aria-current="page"{% endif %}>Saved pipelines</a>
       <a href="{% url 'ui:datasets' %}" {% if page == 'datasets' %}aria-current="page"{% endif %}>Data</a>
       <a href="{% url 'ui:runs' %}" {% if page == 'runs' %}aria-current="page"{% endif %}>Runs</a>
+      <a href="{% url 'literature:publications' %}" {% if page == 'literature' %}aria-current="page"{% endif %}>Literature</a>
       {% if graph_connected %}<a href="{% url 'graph:structures' %}" {% if page == 'graph' %}aria-current="page"{% endif %}>Knowledge graph</a>{% endif %}
     </nav>
     <div class="user">

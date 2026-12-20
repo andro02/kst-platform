@@ -174,6 +174,15 @@ FIXED_TOOLS = [
     Tool("get_run", "One earlier run with every step's result and provenance (package versions, parameters, "
          "input hashes).", {"type": "object", "properties": {"run_id": {"type": "string"}},
                             "required": ["run_id"], "additionalProperties": False}, read_only=True),
+    Tool("latest_publications", "The newest publications on knowledge space theory and related methods "
+         "(cognitive diagnosis, Q-matrices, item tree analysis...), fetched regularly from OpenAlex and arXiv, "
+         "newest first, with authors, venue, date, DOI link and abstract. Also lists the topics followed.",
+         {"type": "object", "properties": {
+             "topic": {"type": "string", "description": "Only this followed topic, by name."},
+             "q": {"type": "string", "description": "Words to find in the title or abstract."},
+             "days": {"type": "integer", "minimum": 1, "description": "Only publications from the last this many days."},
+             "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
+         }, "additionalProperties": False}, read_only=True),
     Tool("list_saved_pipelines", "Pipelines the user saved under a name, with their steps and the data they need.",
          NO_ARGUMENTS, read_only=True),
     Tool("run_saved_pipeline", "Run a saved pipeline on data chosen now.",
@@ -264,6 +273,9 @@ class Tools:
 
     def _get_run(self, run_id: str) -> dict:
         return self._report(self.platform.run(run_id))
+
+    def _latest_publications(self, topic: str = "", q: str = "", days: int | None = None, limit: int = 20) -> dict:
+        return self.platform.literature(topic=topic, q=q, days=days, limit=limit)
 
     def _list_saved_pipelines(self) -> dict:
         return {"pipelines": self.platform.saved_pipelines()}

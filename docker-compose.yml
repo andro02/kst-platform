@@ -45,5 +45,19 @@ services:
     volumes:
       - .:/app
 
+  # Fetches new publications for the literature page now and every 12 hours:
+  # docker compose up web literature
+  literature:
+    build: .
+    command: sh -c "python web/manage.py migrate && python web/manage.py fetch_literature --every 12"
+    environment:
+      DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
+      OPENALEX_API_KEY: ${OPENALEX_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/app
+
 volumes:
   db-data:

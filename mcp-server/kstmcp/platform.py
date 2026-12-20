@@ -96,6 +96,12 @@ class Platform:
     def saved_pipeline(self, pipeline_id: str) -> dict:
         return self._call("GET", f"/api/pipelines/saved/{pipeline_id}")
 
+    def literature(self, topic: str = "", q: str = "", days: int | None = None, limit: int = 20) -> dict:
+        from urllib.parse import urlencode
+
+        query = {k: v for k, v in {"topic": topic, "q": q, "days": days, "limit": limit}.items() if v}
+        return self._call("GET", "/api/literature?" + urlencode(query))
+
     # --- pipelines ---------------------------------------------------------------------------
     def options(self, steps: list, data: dict) -> list[dict]:
         return self._call("POST", "/api/pipelines/options", json_body={"steps": steps, "data": data})["options"]

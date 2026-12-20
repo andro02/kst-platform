@@ -218,3 +218,9 @@ def test_tools_json_is_up_to_date(capsys):
     current = json.loads(capsys.readouterr().out)
     stored = json.loads((Path(__file__).resolve().parents[1] / "mcp-server" / "tools.json").read_text())
     assert stored == current, "run: python -m kstmcp --describe --local > mcp-server/tools.json"
+
+
+@pytest.mark.django_db
+def test_latest_publications(tools):
+    answer = tools.call("latest_publications", {"limit": 5})
+    assert "Knowledge space theory" in [t["name"] for t in answer["topics"]] and answer["publications"] == []

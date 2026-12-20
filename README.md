@@ -18,12 +18,12 @@ in each package separately.
 | `examples/data/` | Example datasets: a simulated chain, PISA 2003 (`DAKS::pisa`) |
 | `examples/pipelines/` | Example pipelines |
 | `examples/graph-exports/` | Structures exported from the knowledge graph, with their provenance |
-| `web/` | Django: database and HTTP API (`runs/`), pages for people (`ui/`), the knowledge graph's pages (`graph/`) |
+| `web/` | Django: database and HTTP API (`runs/`), pages for people (`ui/`), the knowledge graph's pages (`graph/`), literature tracking (`literature/`) |
 | `mcp-server/` | MCP server: every analysis as a tool for AI assistants |
 | `docs/` | Design decisions and how-to guides |
 | `journal/` | Weekly work journal (in Serbian) |
 
-Planned: a literature tracking component and a usability evaluation.
+Planned: a usability evaluation.
 
 This repository is the SOTIS course project. The research group's knowledge
 graph project uses it through a JSON contract; see
@@ -181,6 +181,30 @@ depend on the graph.
 ```bash
 KG_API_URL=http://host.docker.internal:8001 docker compose up web     # graph API on this computer
 ```
+
+## Literature
+
+**Literature** shows the newest publications on knowledge space theory and
+related methods, fetched from [OpenAlex](https://openalex.org) (journals,
+conferences, books) and [arXiv](https://arxiv.org) (preprints) for the topics
+followed: knowledge space theory, competence-based KST, item tree analysis,
+cognitive diagnosis models and Q-matrices from the start; anyone signed in can
+follow more. A paper found in both sources, or under several topics, is kept
+once (by DOI or title). The page marks what is new since the person's last
+visit and filters by topic, source and words.
+
+Fetching runs by itself every 12 hours in the `literature` service, and on
+demand from the page:
+
+```bash
+docker compose up web literature                              # the site, and fetching every 12 hours
+docker compose run --rm web python web/manage.py fetch_literature   # once
+```
+
+Each source is one class in `web/literature/sources.py`; another source is one
+more class. An OpenAlex key (free, `OPENALEX_API_KEY`) raises its daily
+allowance but is not needed. `GET /api/literature` gives the same list as
+JSON, and the MCP server offers it as `latest_publications`.
 
 ## Web interface
 

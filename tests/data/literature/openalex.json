@@ -1,0 +1,38 @@
+{
+  "meta": {"count": 2, "page": 1, "per_page": 2},
+  "results": [
+    {
+      "id": "https://openalex.org/W1000000001",
+      "doi": "https://doi.org/10.1234/EXAMPLE.KST.1",
+      "display_name": "Example paper: adaptive assessment with knowledge spaces",
+      "publication_date": "2026-11-20",
+      "authorships": [
+        {"author": {"id": "https://openalex.org/A1", "display_name": "Ana Example"}},
+        {"author": {"id": "https://openalex.org/A2", "display_name": "Boris Sample"}}
+      ],
+      "primary_location": {
+        "landing_page_url": "https://example.org/paper-1",
+        "pdf_url": null,
+        "source": {"display_name": "Journal of Example Psychology"}
+      },
+      "abstract_inverted_index": {"We": [0], "study": [1], "knowledge": [2, 5], "spaces": [3], "and": [4], "states.": [6]},
+      "cited_by_count": 3
+    },
+    {
+      "id": "https://openalex.org/W1000000002",
+      "doi": null,
+      "display_name": "Example paper: a second method for prerequisite relations",
+      "publication_date": "2026-10-02",
+      "authorships": [],
+      "primary_location": null,
+      "abstract_inverted_index": null,
+      "cited_by_count": 0
+    },
+    {
+      "id": "https://openalex.org/W1000000003",
+      "doi": null,
+      "display_name": null,
+      "publication_date": "2026-10-01"
+    }
+  ]
+}

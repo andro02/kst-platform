@@ -247,6 +247,38 @@
     }
   },
   {
+    "name": "latest_publications",
+    "description": "The newest publications on knowledge space theory and related methods (cognitive diagnosis, Q-matrices, item tree analysis...), fetched regularly from OpenAlex and arXiv, newest first, with authors, venue, date, DOI link and abstract. Also lists the topics followed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string",
+          "description": "Only this followed topic, by name."
+        },
+        "q": {
+          "type": "string",
+          "description": "Words to find in the title or abstract."
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Only publications from the last this many days."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
     "name": "list_saved_pipelines",
     "description": "Pipelines the user saved under a name, with their steps and the data they need.",
     "inputSchema": {

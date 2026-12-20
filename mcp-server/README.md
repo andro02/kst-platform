@@ -20,6 +20,7 @@ added to the platform is a tool here with no change. Besides them:
 | `next_steps`, `check_pipeline`, `run_pipeline` | build a pipeline step by step, check it, run it |
 | `list_runs`, `get_run` | earlier runs with results and provenance |
 | `list_saved_pipelines`, `run_saved_pipeline` | pipelines saved on the web, run on data chosen now |
+| `latest_publications` | the newest publications on the followed topics, from the literature page |
 
 Every tool's full description and JSON Schema is in [`tools.json`](tools.json) (a test
 keeps it current). Tools that only read are marked `readOnlyHint`.

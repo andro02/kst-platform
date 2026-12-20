@@ -250,3 +250,27 @@ input[type="password"] { font: inherit; padding: .45em .6em; border: 1px solid #
 .form-row { display: flex; gap: 1rem; flex-wrap: wrap; }
 .form-row .field { flex: 1 1 14rem; }
 .form-row input { width: 100%; }
+
+/* literature */
+.literature-status { display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.literature-status p { margin: 0; }
+.literature-layout { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 2.5rem; margin-top: 1.5rem; }
+@media (max-width: 900px) { .literature-layout { grid-template-columns: 1fr; } }
+.papers { list-style: none; padding: 0; margin: 0; }
+.paper { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.paper h3 { margin: 0 0 .3rem; font-size: 1.05rem; line-height: 1.35; }
+.paper .meta { margin: 0 0 .4rem; color: var(--muted, #5b6772); }
+.paper details p { max-width: 70ch; }
+.new { display: inline-block; margin-left: .4rem; padding: 0 .45em; border-radius: var(--radius); background: var(--action); color: #fff; font-size: .75rem; vertical-align: middle; }
+.tag { display: inline-block; padding: 0 .45em; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: .8rem; }
+.tag.source { border-style: dashed; }
+.topics ul { list-style: none; padding: 0; }
+.topics li { margin-bottom: .6rem; }
+.topics li form { display: inline; }
+.add-topic { border-top: 1px solid var(--line); padding-top: 1rem; }
+.add-topic input { width: 100%; }
+.check { display: flex; gap: .35rem; align-items: center; }
+.pager { display: flex; gap: 1rem; justify-content: center; margin: 1rem 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+input[type="search"] { font: inherit; padding: .45em .6em; border: 1px solid #9aa7b3; border-radius: var(--radius); background: var(--surface); color: var(--ink); }
+button.link.small { font-size: .85rem; }

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <title type="html">ArXiv Query: search_query=all:"knowledge space theory"</title>
+  <id>http://arxiv.org/api/example</id>
+  <updated>2026-12-20T00:00:00-05:00</updated>
+  <opensearch:totalResults>3</opensearch:totalResults>
+  <entry>
+    <id>http://arxiv.org/abs/2612.00001v2</id>
+    <updated>2026-12-10T10:00:00Z</updated>
+    <published>2026-12-01T10:00:00Z</published>
+    <title>Example paper: learning
+      spaces from response data</title>
+    <summary>  An example abstract
+      over two lines.</summary>
+    <author><name>Milica Example</name></author>
+    <author><name>Stefan Sample</name></author>
+    <arxiv:doi>10.5555/example.arxiv.1</arxiv:doi>
+    <link href="http://arxiv.org/abs/2612.00001v2" rel="alternate" type="text/html"/>
+    <link title="pdf" href="http://arxiv.org/pdf/2612.00001v2" rel="related" type="application/pdf"/>
+    <arxiv:primary_category term="stat.ME" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.00002v1</id>
+    <published>2026-11-20T09:00:00Z</published>
+    <title>Example paper: adaptive assessment with knowledge spaces</title>
+    <summary>The same paper as in OpenAlex, by title.</summary>
+    <author><name>Ana Example</name></author>
+    <link title="pdf" href="http://arxiv.org/pdf/2611.00002v1" rel="related" type="application/pdf"/>
+    <arxiv:primary_category term="cs.CY" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2001.00003v1</id>
+    <published>2020-01-05T09:00:00Z</published>
+    <title>Example paper: an old one</title>
+    <summary>Older than any fetch looks.</summary>
+    <author><name>Old Example</name></author>
+  </entry>
+</feed>
