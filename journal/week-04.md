@@ -1,6 +1,6 @@
 # Nedelja 4 (30. 11.–6. 12. 2026.): poseban repozitorijum i novi zahtevi
 
-## Dogovori sa profesorom
+## Novi zahtevi
 
 - **Poseban repozitorijum** (30. 11.): sve u vezi sa ovim predmetom izdvaja se
   u zaseban repozitorijum, a projektu grafa znanja se isporučuje kao biblioteka
@@ -64,8 +64,9 @@ Graf trenutno prima `daks.iita` i `kst.space`; mere slaganja (`kst.validate`,
 - **Isporuka kao mikroservis** (Docker kontejner sa HTTP API-jem), a ne kao
   Python biblioteka: kao biblioteka bi svaki korisnik morao da instalira R i
   sve R pakete, a kontejner ih nosi u sebi.
-- **Projekat grafa uključuje ovaj repozitorijum kao git submodul** na putanji
-  `platform/`, koju njegovi alati već koriste, pa njegov kod ostaje isti.
+- **Predlog za projekat grafa:** da ovaj repozitorijum uključi kao git
+  submodul na putanji `platform/`, koju njegovi alati već koriste, pa njegov
+  kod ostaje isti.
 - **Jedan opis parametara** (tip, dozvoljene vrednosti, značenje) za svaku
   analizu koriste i provera pre pokretanja, i interfejs (forma za izbor
   koraka), i MCP.
