@@ -17,8 +17,8 @@ EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 PISA = EXAMPLES / "data" / "pisa.csv"
 
 
-def store(path: Path, name: str):
-    return services.store_dataset(name=name, raw=path.read_bytes(), filename=path.name)
+def store(owner, path: Path, name: str):
+    return services.store_dataset(owner=owner, name=name, raw=path.read_bytes(), filename=path.name)
 
 
 # --- diagrams ---------------------------------------------------------------------------
@@ -69,8 +69,8 @@ def test_a_bad_upload_says_what_is_wrong(client):
 
 
 @pytest.mark.django_db
-def test_builder_page_carries_the_catalogue_and_the_data(client):
-    store(PISA, "PISA")
+def test_builder_page_carries_the_catalogue_and_the_data(client, user):
+    store(user, PISA, "PISA")
     page = client.get("/pipelines/new").content.decode()
     config = json.loads(page.split('id="builder-config" type="application/json">')[1].split("</script>")[0])
     assert {a["id"] for g in config["catalogue"] for a in g["analyses"]} >= {"daks.iita", "kst.space"}
@@ -79,10 +79,10 @@ def test_builder_page_carries_the_catalogue_and_the_data(client):
 
 @requires_r
 @pytest.mark.django_db
-def test_run_page_shows_every_kind_of_result(client):
-    dataset = store(PISA, "PISA 2003")
+def test_run_page_shows_every_kind_of_result(client, user):
+    dataset = store(user, PISA, "PISA 2003")
     spec = json.loads((EXAMPLES / "pipelines" / "derive-check-assess.json").read_text())
-    pipeline_run = services.run(spec, {"responses": str(dataset.pk)})
+    pipeline_run = services.run(user, spec, {"responses": str(dataset.pk)})
     page = client.get(f"/runs/{pipeline_run.pk}").content.decode()
     assert page.count('class="hasse') == 2                      # relation and space drawn
     assert "Gamma index" in page and "Careless error" in page   # fit measures and BLIM
@@ -93,11 +93,11 @@ def test_run_page_shows_every_kind_of_result(client):
 
 @requires_r
 @pytest.mark.django_db
-def test_failed_run_page_explains_the_failure(client):
-    relation = store(EXAMPLES / "graph-exports" / "pr-pisa-iita-v2.json", "graph relation")
-    chain = store(EXAMPLES / "data" / "chain_example.csv", "chain")
+def test_failed_run_page_explains_the_failure(client, user):
+    relation = store(user, EXAMPLES / "graph-exports" / "pr-pisa-iita-v2.json", "graph relation")
+    chain = store(user, EXAMPLES / "data" / "chain_example.csv", "chain")
     spec = json.loads((EXAMPLES / "pipelines" / "from-graph.json").read_text())
-    pipeline_run = services.run(spec, {"relation": str(relation.pk), "responses": str(chain.pk)})
+    pipeline_run = services.run(user, spec, {"relation": str(relation.pk), "responses": str(chain.pk)})
     page = client.get(f"/runs/{pipeline_run.pk}").content.decode()
     assert "failed" in page and "same items" in page and "Not run, because an earlier step failed" in page
 
@@ -120,15 +120,22 @@ def _chromium_available() -> bool:
 @requires_r
 @pytest.mark.skipif(shutil.which("Rscript") is None or not _chromium_available(), reason="needs Playwright and Chromium")
 @pytest.mark.django_db(transaction=True)
-def test_build_and_run_a_pipeline_by_clicking(live_server):
+def test_build_and_run_a_pipeline_by_clicking(live_server, user):
     from playwright.sync_api import sync_playwright
 
+    from conftest import PASSWORD
+
     os.environ["DJANGO_ALLOW_ASYNC_UNSAFE"] = "true"  # Playwright's sync API runs an event loop
-    store(PISA, "PISA 2003")
+    store(user, PISA, "PISA 2003")
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page()
         page.goto(live_server.url + "/pipelines/new")
+        page.wait_for_url("**/account/sign-in**")
+        page.fill("input[name=username]", user.username)
+        page.fill("input[name=password]", PASSWORD)
+        page.click("button:has-text('Sign in')")
+        page.wait_for_url("**/pipelines/new")
         for function in ["iita", "kspace", "kvalidate"]:
             page.click(f".choice:has-text('{function}') >> nth=0")
             page.click("text=Add step")
@@ -140,4 +147,10 @@ def test_build_and_run_a_pipeline_by_clicking(live_server):
         page.wait_for_url("**/runs/*", timeout=120_000)
         assert page.locator("svg.hasse").count() == 2
         assert page.locator("text=Gamma index").count() == 1
+        page.fill("input[name=name]", "IITA, space, fit")
+        page.click("button:has-text('Save pipeline')")
+        page.wait_for_selector("text=Saved as")
+        page.goto(live_server.url + "/pipelines/saved")
+        page.click("text=IITA, space, fit >> nth=0")
+        page.wait_for_function("document.querySelectorAll('.step').length === 3")
         browser.close()

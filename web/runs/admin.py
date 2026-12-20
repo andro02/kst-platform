@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 
-from .models import Dataset, PipelineRun, StepRun
+from .models import ApiToken, Dataset, PipelineRun, SavedPipeline, StepRun
 
 
 class ReadOnly(admin.ModelAdmin):
@@ -15,7 +15,7 @@ class ReadOnly(admin.ModelAdmin):
 
 @admin.register(Dataset)
 class DatasetAdmin(ReadOnly):
-    list_display = ("name", "kind", "size", "source", "uploaded_at", "content_hash")
+    list_display = ("name", "owner", "kind", "size", "source", "uploaded_at", "content_hash")
     list_filter = ("kind", "source")
     exclude = ("content",)
 
@@ -30,6 +30,17 @@ class StepRunInline(admin.TabularInline):
 
 @admin.register(PipelineRun)
 class PipelineRunAdmin(ReadOnly):
-    list_display = ("created_at", "status", "failed_step")
+    list_display = ("created_at", "owner", "status", "failed_step")
     list_filter = ("status",)
     inlines = [StepRunInline]
+
+
+@admin.register(SavedPipeline)
+class SavedPipelineAdmin(ReadOnly):
+    list_display = ("name", "owner", "updated_at")
+
+
+@admin.register(ApiToken)
+class ApiTokenAdmin(ReadOnly):
+    list_display = ("user", "created_at")
+    exclude = ("key",)

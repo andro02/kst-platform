@@ -1,0 +1,26 @@
+{% extends "ui/base.html" %}
+{% block title %}Account · KST platform{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Account</h1>
+  <p class="lead">Signed in as <b>{{ user.username }}</b>.</p>
+
+  <section aria-labelledby="key-title">
+    <h2 id="key-title">Key for other services</h2>
+    <p>Services that use the platform without a browser, such as the knowledge graph or an AI
+      assistant over MCP, sign in with a key. They act as you and see only your data.</p>
+    {% if new_key %}
+    <div class="panel">
+      <p><b>Your new key</b>. Copy it now: it is not shown again.</p>
+      <p><code class="key">{{ new_key }}</code></p>
+      <p class="small muted">Send it in every request as the header <code>Authorization: Token {{ new_key|slice:":8" }}…</code></p>
+    </div>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="{% if has_token %}secondary{% else %}primary{% endif %}">{% if has_token %}Replace the key{% else %}Make a key{% endif %}</button>
+      {% if has_token %}<p class="small muted">Replacing the key stops the old one from working.</p>{% endif %}
+    </form>
+  </section>
+</div>
+{% endblock %}

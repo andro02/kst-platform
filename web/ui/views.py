@@ -7,13 +7,18 @@ exactly what the API allows.
 
 from __future__ import annotations
 
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import select_template
+from django.views.decorators.http import require_POST
 
 from ksplatform import CATEGORIES, catalogue
 from ksplatform.kinds import KINDS
 from runs import services
-from runs.models import Dataset, PipelineRun
+from runs.models import ApiToken, Dataset, PipelineRun, SavedPipeline
 
 from .diagrams import relation_diagram, state_label, structure_diagram
 
@@ -34,7 +39,12 @@ DATA_INPUT_NAMES = {
 }
 
 
+@login_required
 def builder(request):
+    datasets = Dataset.objects.filter(owner=request.user)
+    saved = None
+    if request.GET.get("saved"):
+        saved = SavedPipeline.objects.filter(owner=request.user, pk=request.GET["saved"]).first()
     return render(request, "ui/builder.html", {
         "page": "builder",
         "builder_config": {
@@ -42,12 +52,15 @@ def builder(request):
             "categories": CATEGORIES,
             "kinds": {kind: {"label": KIND_LABELS.get(kind, kind), "description": text} for kind, text in KINDS.items()},
             "data_input_names": DATA_INPUT_NAMES,
-            "datasets": [d.summary() for d in Dataset.objects.all()],
+            "datasets": [d.summary() for d in datasets],
+            "saved": saved.detail() if saved else None,
         },
-        "has_datasets": Dataset.objects.exists(),
+        "has_datasets": datasets.exists(),
+        "saved": saved,
     })
 
 
+@login_required
 def datasets(request):
     error = None
     if request.method == "POST":
@@ -57,6 +70,7 @@ def datasets(request):
         else:
             try:
                 services.store_dataset(
+                    owner=request.user,
                     name=request.POST.get("name", "").strip() or upload.name,
                     raw=upload.read(),
                     filename=upload.name,
@@ -67,14 +81,15 @@ def datasets(request):
                 error = f"{upload.name} could not be used: {problem}"
     return render(request, "ui/datasets.html", {
         "page": "datasets",
-        "datasets": Dataset.objects.all(),
+        "datasets": Dataset.objects.filter(owner=request.user),
         "kind_labels": KIND_LABELS,
         "error": error,
     })
 
 
+@login_required
 def runs(request):
-    return render(request, "ui/runs.html", {"page": "runs", "runs": PipelineRun.objects.all()})
+    return render(request, "ui/runs.html", {"page": "runs", "runs": PipelineRun.objects.filter(owner=request.user)})
 
 
 def _step_view(step, spec_step: dict, datasets: dict[str, Dataset], position: dict[str, int]) -> dict:
@@ -126,9 +141,11 @@ def _step_view(step, spec_step: dict, datasets: dict[str, Dataset], position: di
     }
 
 
+@login_required
 def run_detail(request, run_id):
-    pipeline_run = get_object_or_404(PipelineRun, pk=run_id)
-    datasets = {name: Dataset.objects.filter(pk=dataset_id).first() for name, dataset_id in pipeline_run.data.items()}
+    pipeline_run = get_object_or_404(PipelineRun, pk=run_id, owner=request.user)
+    datasets = {name: Dataset.objects.filter(pk=dataset_id, owner=request.user).first()
+                for name, dataset_id in pipeline_run.data.items()}
     spec_steps = {s["id"]: s for s in pipeline_run.spec["steps"]}
     position = {s["id"]: i for i, s in enumerate(pipeline_run.spec["steps"], start=1)}
     finished = [_step_view(step, spec_steps[step.step_id], datasets, position) for step in pipeline_run.step_runs.all()]
@@ -146,5 +163,56 @@ def run_detail(request, run_id):
     })
 
 
+@login_required
 def home(request):
-    return redirect("ui:builder" if Dataset.objects.exists() else "ui:datasets")
+    return redirect("ui:builder" if Dataset.objects.filter(owner=request.user).exists() else "ui:datasets")
+
+
+def register(request):
+    if request.user.is_authenticated:
+        return redirect("ui:home")
+    form = UserCreationForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        login(request, user)
+        return redirect("ui:datasets")
+    return render(request, "ui/register.html", {"form": form})
+
+
+@login_required
+def account(request):
+    if request.method == "POST":
+        token = ApiToken.issue(request.user)
+        messages.success(request, "A new key was made. Copy it now: it is shown only once.")
+        return render(request, "ui/account.html", {"page": "account", "new_key": token.key, "has_token": True})
+    has_token = ApiToken.objects.filter(user=request.user).exists()
+    return render(request, "ui/account.html", {"page": "account", "has_token": has_token})
+
+
+@login_required
+def saved_pipelines(request):
+    return render(request, "ui/saved.html", {
+        "page": "saved",
+        "pipelines": SavedPipeline.objects.filter(owner=request.user),
+    })
+
+
+@login_required
+@require_POST
+def delete_saved_pipeline(request, pipeline_id):
+    pipeline = get_object_or_404(SavedPipeline, pk=pipeline_id, owner=request.user)
+    messages.success(request, f"Deleted the pipeline “{pipeline.name}”.")
+    pipeline.delete()
+    return redirect("ui:saved")
+
+
+@login_required
+@require_POST
+def save_run_pipeline(request, run_id):
+    pipeline_run = get_object_or_404(PipelineRun, pk=run_id, owner=request.user)
+    try:
+        saved = services.save_pipeline(request.user, request.POST.get("name", ""), pipeline_run.spec)
+        messages.success(request, f"Saved as “{saved.name}”. Open it from Saved pipelines to run it on other data.")
+    except services.InvalidPipeline as problem:
+        messages.error(request, "Could not save: " + "; ".join(problem.problems))
+    return redirect("ui:run", run_id=run_id)

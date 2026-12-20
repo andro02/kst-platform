@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Build a pipeline · KST platform{% endblock %}
 {% block content %}
-<h1>Build a pipeline</h1>
+<h1>{% if saved %}{{ saved.name }}{% else %}Build a pipeline{% endif %}</h1>
 <p class="lead">Choose the data, then add the steps one by one: for every step, pick the package and
 function and set its parameters. Only steps that can use what came before are offered.
 Nothing runs until you run the whole pipeline.</p>
@@ -20,6 +20,13 @@ Nothing runs until you run the whole pipeline.</p>
       <button type="button" id="check" class="secondary">Check pipeline</button>
       <button type="button" id="run" class="primary">Run pipeline</button>
     </div>
+    <form id="save-form" class="save-form">
+      <label class="field">
+        <span>Save these steps as</span>
+        <input type="text" id="save-name" placeholder="e.g. IITA, then fit and assessment" value="{{ saved.name|default:'' }}" required>
+      </label>
+      <button type="submit" id="save" class="secondary">Save pipeline</button>
+    </form>
     <div id="messages" aria-live="polite"></div>
   </section>
 
@@ -30,6 +37,7 @@ Nothing runs until you run the whole pipeline.</p>
   </section>
 </div>
 {{ builder_config|json_script:"builder-config" }}
+{% csrf_token %}
 {% endif %}
 {% endblock %}
 {% block scripts %}{% if has_datasets %}<script src="{% static 'ui/builder.js' %}"></script>{% endif %}{% endblock %}

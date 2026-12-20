@@ -14,3 +14,28 @@ U ovoj nedelji se završava sav preostali rad na projektu:
 | **Evaluacija upotrebljivosti:** zadaci za korisnike, SUS upitnik, testiranje sa 3–5 osoba, rezultati i pravci unapređenja | drugi deo specifikacije projekta |
 
 ## Urađeno
+
+### Nalozi korisnika i sačuvani tokovi (20. 12.)
+
+- **Nalozi.** Registracija, prijava i odjava preko Djangovih ugrađenih naloga.
+  Sve stranice osim prijave i registracije traže prijavu. Podaci, pokretanja i
+  sačuvani tokovi imaju vlasnika, i svaki upit ide preko vlasnika: tuđi ID se
+  ponaša kao da ne postoji (404), a tok ne može da koristi tuđe podatke.
+- **API za druge servise.** Na stranici Account se pravi ključ, koji servis
+  šalje kao `Authorization: Token <ključ>` i radi u ime tog korisnika. Tako će
+  pristupati uvoz iz grafa znanja i MCP server. Ključ se prikazuje samo
+  jednom, a novi ključ poništava stari. Kad API koristi browser, za izmene se
+  traži i CSRF token (sastavljač ga šalje sam), da druga stranica ne bi mogla
+  da pokrene tok u ime korisnika. Katalog analiza ostaje javan.
+- **Sačuvani tokovi.** Tok se čuva pod imenom iz sastavljača ili sa stranice
+  pokretanja. Pri čuvanju se proverava sve što se može bez podataka (analize,
+  parametri, veze između koraka). Na stranici Saved pipelines tok se otvara u
+  sastavljaču sa najnovijim podacima odgovarajuće vrste, koji se mogu
+  promeniti pre pokretanja. Čuvanje pod istim imenom zamenjuje stari tok.
+- **Testovi.** 32 nova testa: ko sme da pristupi, razdvajanje podataka po
+  korisnicima, ključevi, CSRF, sačuvani tokovi. Postojeći testovi sada rade
+  kao prijavljen korisnik, a test u browseru se prvo prijavljuje, pa na kraju
+  čuva tok i ponovo ga otvara. Ukupno 218 testova.
+- Odluka je zapisana u `docs/decisions.md`, a način pristupa za graf u
+  `docs/graph-integration.md`.
+

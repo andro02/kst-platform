@@ -1,0 +1,28 @@
+{% extends "ui/base.html" %}
+{% block title %}Saved pipelines · KST platform{% endblock %}
+{% block content %}
+<h1>Saved pipelines</h1>
+<p class="lead">A saved pipeline keeps its steps, not its data: open it to choose the data and run it.</p>
+{% if pipelines %}
+<table class="table">
+  <thead><tr><th>Name</th><th>Steps</th><th>Needs</th><th>Saved</th><th></th></tr></thead>
+  <tbody>
+    {% for p in pipelines %}
+    <tr>
+      <td><a href="{% url 'ui:builder' %}?saved={{ p.id }}">{{ p.name }}</a></td>
+      <td>{% for step in p.spec.steps %}{{ step.analysis }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+      <td>{{ p.data_inputs|join:", " }}</td>
+      <td>{{ p.updated_at|date:"j M Y, H:i" }}</td>
+      <td class="row-actions">
+        <a class="button secondary small-button" href="{% url 'ui:builder' %}?saved={{ p.id }}">Open</a>
+        <form method="post" action="{% url 'ui:delete_saved' p.id %}">{% csrf_token %}<button type="submit" class="link">Delete</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No saved pipelines yet. Build one and save it, or save a run's pipeline from its results page.</p>
+{% endif %}
+<p><a class="button primary" href="{% url 'ui:builder' %}">Build a pipeline</a></p>
+{% endblock %}

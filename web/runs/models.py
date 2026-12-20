@@ -6,8 +6,10 @@ handed to the knowledge graph exactly as `AnalysisRun.to_dict()` gives it.
 """
 
 import json
+import secrets
 import uuid
 
+from django.conf import settings
 from django.db import models
 
 from ksplatform import KnowledgeStructure, PrerequisiteRelation, ResponseDataset
@@ -22,6 +24,8 @@ class Dataset(models.Model):
         KNOWLEDGE_STRUCTURE = "knowledge_structure"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    #: who uploaded it; only they see it (rows from before accounts have none)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE, related_name="datasets")
     name = models.CharField(max_length=200)
     kind = models.CharField(max_length=40, choices=Kind.choices)
     #: the file as uploaded, byte for byte: the hash of responses is the hash of these bytes
@@ -72,6 +76,7 @@ class PipelineRun(models.Model):
         FAILED = "failed"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE, related_name="runs")
     spec = models.JSONField()
     #: data input name -> dataset id, e.g. {"responses": "<uuid>"}
     data = models.JSONField()
@@ -139,3 +144,63 @@ class StepRun(models.Model):
     def run_dict(self) -> dict:
         """The same dict as the core's AnalysisRun.to_dict()."""
         return {name: getattr(self, name) for name in self.RUN_FIELDS}
+
+
+class SavedPipeline(models.Model):
+    """A pipeline kept under a name, to open again or run on other data.
+
+    Only the steps are kept; the data is chosen each time it is run, so the same
+    pipeline can be run on several datasets.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_pipelines")
+    name = models.CharField(max_length=200)
+    spec = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [models.UniqueConstraint(fields=["owner", "name"], name="unique_pipeline_name_per_owner")]
+
+    def __str__(self) -> str:
+        return self.name
+
+    def data_inputs(self) -> list[str]:
+        """The data inputs the steps read, e.g. ["responses"]."""
+        names = {source.removeprefix("data.") for step in self.spec.get("steps", [])
+                 for source in step.get("inputs", {}).values() if str(source).startswith("data.")}
+        return sorted(names)
+
+    def summary(self) -> dict:
+        return {
+            "id": str(self.id),
+            "name": self.name,
+            "steps": [step["analysis"] for step in self.spec.get("steps", [])],
+            "data_inputs": self.data_inputs(),
+            "updated_at": self.updated_at.isoformat(),
+        }
+
+    def detail(self) -> dict:
+        return {**self.summary(), "spec": self.spec}
+
+
+class ApiToken(models.Model):
+    """A key for services that call the API without a browser (the knowledge graph, MCP).
+
+    Sent as `Authorization: Token <key>`; it acts as its user.
+    """
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="api_token")
+    key = models.CharField(max_length=64, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"token of {self.user}"
+
+    @classmethod
+    def issue(cls, user) -> "ApiToken":
+        """A new key for `user`, replacing the old one."""
+        cls.objects.filter(user=user).delete()
+        return cls.objects.create(user=user, key=secrets.token_hex(32))

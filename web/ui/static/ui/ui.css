@@ -63,6 +63,12 @@ a { color: var(--action); }
 .topbar nav a:hover { color: #fff; }
 .topbar nav a[aria-current="page"] { color: #fff; border-bottom-color: #fff; }
 
+.user { margin-left: auto; display: flex; gap: 1rem; align-items: baseline; }
+.user a { color: #fff; }
+.user form { margin: 0; }
+button.link.light { color: #c9d4de; }
+button.link.light:hover { color: #fff; }
+
 .page { max-width: 1180px; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; }
 .lead { max-width: 68ch; color: var(--muted); font-size: 1.05rem; margin-bottom: 2rem; }
 section { margin-bottom: 2.5rem; }
@@ -208,3 +214,17 @@ legend { font-weight: 700; color: var(--muted); margin-bottom: .5rem; }
 .json { white-space: pre-wrap; font-size: .85rem; }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* accounts and saved pipelines */
+.narrow { max-width: 34rem; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
+.panel input[type="text"], .panel input[type="password"] { width: 100%; }
+input[type="password"] { font: inherit; padding: .45em .6em; border: 1px solid #9aa7b3; border-radius: var(--radius); background: var(--surface); color: var(--ink); }
+.field .error { color: var(--problem); }
+.key { display: block; word-break: break-all; background: var(--grid); padding: .5rem; border-radius: var(--radius); }
+.save-form { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.save-form .field { margin: 0; flex: 1 1 16rem; }
+.save-form input { width: 100%; }
+.row-actions { display: flex; gap: 1rem; align-items: center; justify-content: flex-end; }
+.row-actions form { margin: 0; }
+.small-button { padding: .25em .8em; font-size: .92rem; }

@@ -138,7 +138,8 @@ that each one goes into kst, DAKS and learning_spaces and comes back unchanged.
 
 ## Web interface
 
-`docker compose up web`, then open http://localhost:8000/:
+`docker compose up web`, then open http://localhost:8000/, create an account
+and sign in. Everyone sees only their own data, runs and saved pipelines.
 
 - **Data**: upload responses (`.csv`) or a structure (`.json`, e.g. from the
   knowledge graph), and see what is stored.
@@ -151,7 +152,12 @@ that each one goes into kst, DAKS and learning_spaces and comes back unchanged.
   Hasse diagrams, fit measures with how to read them, BLIM error rates, and
   every student's state with what they are ready to learn. Each step shows
   where its inputs came from and can be downloaded in the form the knowledge
-  graph reads.
+  graph reads. A run's steps can be saved as a pipeline from its page.
+- **Saved pipelines**: pipelines kept under a name. Opening one puts its
+  steps in the builder with the latest data of the right kind, which can be
+  changed before running, so the same analysis runs on new data in two clicks.
+  The builder saves too; saving under the same name replaces the old version.
+- **Account**: the key for services (see below).
 
 The builder uses the HTTP API below, so the page offers exactly what the API
 allows.
@@ -171,19 +177,34 @@ whole API is JSON:
 | `GET /api/datasets/<id>` and `/content` | one dataset, and the file as uploaded |
 | `POST /api/pipelines/options` | `{"steps", "data"}`: the steps that can come next |
 | `POST /api/pipelines/check` | `{"spec", "data"}`: every problem, without running |
+| `GET/POST /api/pipelines/saved` | list / save `{"name", "spec"}` (the same name replaces) |
+| `GET/DELETE /api/pipelines/saved/<id>` | one saved pipeline with its steps / delete it |
 | `GET/POST /api/runs` | list / check, run and store a pipeline |
 | `GET /api/runs/<id>` | a run with every step's result and provenance |
 | `GET /api/runs/<id>/steps/<step>` | one step as `AnalysisRun.to_dict()`, the form the knowledge graph reads |
 
 `data` maps a pipeline's data inputs to dataset ids, e.g. `{"responses": "<id>"}`.
 
+**Who is asking.** The catalogue and analysis descriptions are open. Every
+other endpoint answers for one person and sees only their datasets, runs and
+saved pipelines (someone else's id answers 404; no one signed in, 401):
+
+- a browser signed in to the platform; requests that change data must also
+  send the CSRF token in the `X-CSRFToken` header, as the builder does;
+- a service (the knowledge graph's import, the MCP server) with a key, made
+  on the Account page and sent as `Authorization: Token <key>`. The service
+  acts as that person. A new key stops the old one from working.
+
 ```bash
 docker compose up web     # API at http://localhost:8000/api/, admin at /admin/
-curl -F file=@examples/data/pisa.csv http://localhost:8000/api/datasets
+KEY=...                   # from http://localhost:8000/account
+curl -H "Authorization: Token $KEY" -F file=@examples/data/pisa.csv http://localhost:8000/api/datasets
 ```
 
 Stored data can also be browsed in Django's admin
 (`docker compose run --rm web python web/manage.py createsuperuser` first).
+Data and runs stored before accounts existed have no owner and are visible
+only there.
 
 ## Conventions
 
