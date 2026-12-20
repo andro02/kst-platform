@@ -59,6 +59,10 @@ python -m ksplatform catalogue --json   # for an interface or an MCP server
 
 Adding one: [docs/adding-an-analysis.md](docs/adding-an-analysis.md).
 
+How the packages, written independently and with different conventions, are
+combined into one platform, how that is checked, and what we learned:
+[docs/package-integration.md](docs/package-integration.md).
+
 ## Running
 
 With Docker (R, packages and Python included):

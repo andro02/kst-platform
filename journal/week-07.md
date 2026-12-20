@@ -39,6 +39,24 @@ U ovoj nedelji se završava sav preostali rad na projektu:
 - Odluka je zapisana u `docs/decisions.md`, a način pristupa za graf u
   `docs/graph-integration.md`.
 
+### Kako su paketi objedinjeni (20. 12.)
+
+- Napisan dokument `docs/package-integration.md`, odgovor na istraživačko
+  pitanje iz specifikacije: kako se heterogeni KST paketi mogu objediniti u
+  jednu celinu. Sadrži:
+  - po čemu se kst, DAKS, pks i learning_spaces razlikuju (jezik, način
+    označavanja stavki, predstavljanje relacija i struktura, prećutne
+    pretpostavke, ponašanje kod greške, dostupnost);
+  - kako ih platforma objedinjuje (zajednički oblik podataka i jedan adapter
+    po funkciji paketa, granica procesa sa fiksnim JSON omotačem, jedan opis
+    svake funkcije, vrste podataka kao tipovi između koraka, poreklo);
+  - kako je proverena ispravnost (paketi proveravaju jedni druge);
+  - šta smo naučili i koja su ograničenja.
+- Najvažniji nalaz: glavni rizik nisu greške, nego rezultati koji izgledaju ispravno, a
+  pogrešni su, i to bez ikakve poruke. Četiri takva slučaja su pronađena i
+  rešena u adapterima.
+- Izmereno vreme izvršavanja kroz platformu na PISA podacima: oko 0,6 s za
+  `daks.iita`, 0,5 s za `learning_spaces.iita`, 0,2 s za `pks.ita`.
 ### Graf znanja u interfejsu (20. 12.)
 
 - Nova stranica **Knowledge graph** (nova Django aplikacija `web/graph/`).
