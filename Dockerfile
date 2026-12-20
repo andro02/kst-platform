@@ -19,9 +19,11 @@ ENV PATH="/opt/venv/bin:$PATH"
 WORKDIR /app
 COPY pyproject.toml ./
 COPY core ./core
+COPY mcp-server ./mcp-server
 # "python": Python KST packages (learning_spaces, installed from GitHub, hence git above)
 # "web": Django and the PostgreSQL driver for the database and HTTP API (web/)
-RUN pip install --no-cache-dir -e ".[dev,python,web]"
+# "mcp": the MCP server (mcp-server/)
+RUN pip install --no-cache-dir -e ".[dev,python,web,mcp]"
 
 COPY . .
 

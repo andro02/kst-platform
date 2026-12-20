@@ -77,6 +77,7 @@ class Analysis:
             "inputs": [{"name": name, "kind": kind, "description": KINDS[kind]} for name, kind in self.inputs.items()],
             "output": {"kind": self.output_kind, "description": KINDS[self.output_kind]},
             "parameters": [p.describe() for p in self.parameters],
+            "parameters_schema": self.parameters_schema(),
         }
 
 

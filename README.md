@@ -18,12 +18,12 @@ in each package separately.
 | `examples/data/` | Example datasets: a simulated chain, PISA 2003 (`DAKS::pisa`) |
 | `examples/pipelines/` | Example pipelines |
 | `examples/graph-exports/` | Structures exported from the knowledge graph, with their provenance |
-| `web/` | Django: database and HTTP API (`runs/`), pages for people (`ui/`) |
+| `web/` | Django: database and HTTP API (`runs/`), pages for people (`ui/`), the knowledge graph's pages (`graph/`) |
+| `mcp-server/` | MCP server: every analysis as a tool for AI assistants |
 | `docs/` | Design decisions and how-to guides |
 | `journal/` | Weekly work journal (in Serbian) |
 
-Planned: an MCP server built on the analysis descriptions, a literature
-tracking component and a usability evaluation.
+Planned: a literature tracking component and a usability evaluation.
 
 This repository is the SOTIS course project. The research group's knowledge
 graph project uses it through a JSON contract; see
@@ -56,6 +56,10 @@ parameter:
 python -m ksplatform catalogue          # readable text
 python -m ksplatform catalogue --json   # for an interface or an MCP server
 ```
+
+The same descriptions make every analysis a tool for AI assistants: see
+[mcp-server/README.md](mcp-server/README.md) and the tools in
+[mcp-server/tools.json](mcp-server/tools.json).
 
 Adding one: [docs/adding-an-analysis.md](docs/adding-an-analysis.md).
 

@@ -83,3 +83,22 @@ U ovoj nedelji se završava sav preostali rad na projektu:
   sama predlaže relaciju poslatu iz istog pokretanja.
 - 17 novih testova, ukupno 235.
 
+### MCP server (20. 12.)
+
+- Napravljen MCP server (`mcp-server/`): AI asistent preko njega koristi
+  platformu, tj. čuva podatke, bira analize, pokreće ih pojedinačno ili kao
+  tok i čita rezultate sa poreklom.
+- Svaka analiza je poseban alat (npr. `daks_iita`), sa opisom koji se pravi
+  automatski iz kataloga: paket i funkcija, šta svaki ulaz i parametar znači
+  i šta vraća. Nova analiza na platformi automatski postaje novi alat. Pored
+  toga postoje alati za podatke, tokove, pokretanja i sačuvane tokove, ukupno
+  22 alata.
+- Server radi preko HTTP API-ja platforme sa ključem korisnika, pa se sve što
+  asistent pokrene čuva u nalogu tog korisnika i vidi se i na webu.
+- Svi opisi alata su u `mcp-server/tools.json`, da mogu da se pročitaju bez
+  pokretanja. Test proverava da je fajl ažuran.
+- Probano sa pravim MCP klijentom preko stdio-a: otpremanje PISA podataka i
+  tok `daks.iita` → `kst.space` → `pks.assess`. Greška u toku se vraća kao
+  jasna poruka.
+- 12 novih testova.
+

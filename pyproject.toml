@@ -13,6 +13,8 @@ dependencies = []
 dev = ["pytest>=8", "pytest-django>=4.9"]
 # The web layer: database and HTTP API (web/).
 web = ["django>=5.2,<6", "psycopg[binary]>=3.2"]
+# The MCP server (mcp-server/kstmcp), written for version 2 of the MCP Python SDK.
+mcp = ["mcp>=2.3,<3"]
 # Python KST packages. learning_spaces is not on PyPI; pinned to a commit.
 python = [
     "learning_spaces @ git+https://github.com/milansegedinac/kst@397aadeb02c67271e422d2a83bd8affdb7081a91",
@@ -21,9 +23,9 @@ python = [
 ]
 
 [tool.setuptools.packages.find]
-where = ["core"]
+where = ["core", "mcp-server"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["core", "web"]
+pythonpath = ["core", "web", "mcp-server"]
 DJANGO_SETTINGS_MODULE = "kstweb.settings"
