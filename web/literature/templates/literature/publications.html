@@ -1,0 +1,87 @@
+{% extends "ui/base.html" %}
+{% block title %}Literature · KST platform{% endblock %}
+{% block content %}
+<h1>Literature</h1>
+<p class="lead">The newest publications on knowledge space theory and related methods, fetched from
+{% for s in sources.values %}{{ s.label }}{% if not forloop.last %} and {% endif %}{% endfor %} on the topics below.</p>
+
+<div class="literature-status">
+  <p>
+    {% if last_checked %}Last checked {{ last_checked|date:"j M Y, H:i" }}; {{ total }} publication{{ total|pluralize }}.{% else %}Not checked yet.{% endif %}
+    {% if new_count %}<b>{{ new_count }} new since your last visit.</b>{% endif %}
+  </p>
+  <form method="post" action="{% url 'literature:check' %}">{% csrf_token %}
+    <button type="submit" class="secondary">Check for new publications</button>
+  </form>
+</div>
+<p class="small muted">The sources are checked by themselves every few hours; checking now takes up to a minute.</p>
+{% for f in errors %}<p class="problem" role="alert">{{ f.source }} did not answer for “{{ f.topic.name }}”: {{ f.error }}</p>{% endfor %}
+
+<div class="literature-layout">
+  <section aria-labelledby="list-title">
+    <h2 id="list-title" class="visually-hidden">Publications</h2>
+    <form method="get" class="filters">
+      <label class="field"><span>Topic</span>
+        <select name="topic"><option value="">Every topic</option>
+          {% for t in topics %}<option value="{{ t.id }}" {% if filters.topic == t.id|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+        </select></label>
+      <label class="field"><span>Source</span>
+        <select name="source"><option value="">Every source</option>
+          {% for name, s in sources.items %}<option value="{{ name }}" {% if filters.source == name %}selected{% endif %}>{{ s.label }}</option>{% endfor %}
+        </select></label>
+      <label class="field"><span>Words</span><input type="search" name="q" value="{{ filters.q }}" placeholder="in title or abstract"></label>
+      {% if seen_before %}<label class="check"><input type="checkbox" name="new" value="1" {% if filters.new %}checked{% endif %}> Only new</label>{% endif %}
+      <button type="submit" class="secondary">Show</button>
+    </form>
+
+    {% if publications %}
+    <ol class="papers">
+      {% for p in publications %}
+      <li class="paper">
+        <h3><a href="{{ p.link }}" rel="noopener" target="_blank">{{ p.title }}</a>
+          {% if seen_before and p.found_at > seen_before %}<span class="new">New</span>{% endif %}</h3>
+        <p class="meta">
+          {% if p.authors %}{% for a in p.authors|slice:":4" %}{{ a }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if p.authors|length > 4 %} and {{ p.authors|length|add:"-4" }} more{% endif %}<br>{% endif %}
+          {% if p.venue %}{{ p.venue }}{% if p.published %}, {% endif %}{% endif %}{% if p.published %}{{ p.published|date:"j M Y" }}{% endif %}
+        </p>
+        <p class="small">
+          {% for t in p.topics.all %}<span class="tag">{{ t.name }}</span> {% endfor %}
+          {% for s in p.sources %}<span class="tag source">{{ s }}</span> {% endfor %}
+          {% if p.cited_by %}<span class="muted">cited {{ p.cited_by }} time{{ p.cited_by|pluralize }}</span>{% endif %}
+          {% if p.pdf_url %}<a href="{{ p.pdf_url }}" rel="noopener" target="_blank">PDF</a>{% endif %}
+        </p>
+        {% if p.abstract %}<details><summary>Abstract</summary><p>{{ p.abstract }}</p></details>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% if publications.has_other_pages %}
+    <nav class="pager" aria-label="Pages">
+      {% if publications.has_previous %}<a href="?{{ query }}&page={{ publications.previous_page_number }}">Newer</a>{% endif %}
+      <span>Page {{ publications.number }} of {{ publications.paginator.num_pages }}</span>
+      {% if publications.has_next %}<a href="?{{ query }}&page={{ publications.next_page_number }}">Older</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <p class="empty">{% if total %}No publications match these filters.{% else %}No publications yet. Check for new publications to fetch the first ones.{% endif %}</p>
+    {% endif %}
+  </section>
+
+  <aside aria-labelledby="topics-title" class="topics">
+    <h2 id="topics-title">Topics followed</h2>
+    <ul>
+      {% for t in topics %}
+      <li class="{% if not t.active %}muted{% endif %}">
+        <b>{{ t.name }}</b> <span class="small muted">“{{ t.query }}”, {{ t.count }}</span>
+        <form method="post" action="{% url 'literature:toggle_topic' t.id %}">{% csrf_token %}
+          <button type="submit" class="link small">{% if t.active %}Stop following{% else %}Follow again{% endif %}</button></form>
+      </li>
+      {% endfor %}
+    </ul>
+    <form method="post" action="{% url 'literature:add_topic' %}" class="add-topic">{% csrf_token %}
+      <label class="field"><span>Follow a topic</span><input type="text" name="name" required placeholder="e.g. Learning spaces"></label>
+      <label class="field"><span>Phrase to search <i>(optional)</i></span><input type="text" name="query" placeholder="the name, if empty"></label>
+      <button type="submit" class="secondary">Follow</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

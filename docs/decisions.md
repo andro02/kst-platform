@@ -2,6 +2,27 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-20: Literature from OpenAlex and arXiv, fetched by a scheduled command
+
+- **Two open sources that complement each other.** OpenAlex covers journals,
+  conferences and books (with abstracts, DOIs and citation counts) and needs
+  no key; arXiv covers preprints, where new methods often appear first. Both
+  are free and documented. Google Scholar has no API; Semantic Scholar and
+  Crossref can be added as further classes.
+- **Topics are phrases searched in every source**, editable on the page, so
+  users decide what is followed. The first fetch of a topic looks a year back;
+  later ones look back from the last successful fetch with a week of overlap,
+  because sources add papers with earlier dates.
+- **Each paper is kept once**: by the source's id, then by DOI, then by a
+  normalised title (at least 20 letters, so short titles are not merged). A
+  paper found again fills in what the first source lacked (PDF, abstract).
+- **Fetching is a management command** run every 12 hours by a Compose
+  service, and from the page at most every 10 minutes. No task queue: a fetch
+  takes under a minute (arXiv asks for 3 s between calls). A source that fails
+  is recorded and shown, and the others go on.
+- **The parsers are tested on answers in the documented formats**; the sources
+  themselves are not called in tests.
+
 ## 2026-12-20: MCP server on the HTTP API, tools generated from the catalogue
 
 - **The server works through the platform's API with a person's key**, not by

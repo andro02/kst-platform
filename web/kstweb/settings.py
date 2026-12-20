@@ -8,6 +8,7 @@ and locally or in tests (SQLite):
   DEBUG            "1" (default) or "0"
   ALLOWED_HOSTS    comma-separated, default "*" while DEBUG is on
   KG_API_URL       the knowledge graph's API, e.g. http://localhost:8001; graph pages are off without it
+  OPENALEX_API_KEY optional free OpenAlex key, for a larger daily allowance when fetching literature
 """
 
 import os
@@ -32,6 +33,7 @@ INSTALLED_APPS = [
     "runs",
     "ui",
     "graph",
+    "literature",
 ]
 
 MIDDLEWARE = [
@@ -95,6 +97,8 @@ USE_TZ = True
 STATIC_URL = "static/"
 
 KG_API_URL = os.environ.get("KG_API_URL", "")
+OPENALEX_API_KEY = os.environ.get("OPENALEX_API_KEY", "")
+LITERATURE_FIRST_DAYS = 365   # how far back the first fetch of a topic looks
 
 LOGIN_URL = "ui:login"
 LOGIN_REDIRECT_URL = "ui:home"

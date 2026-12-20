@@ -102,3 +102,23 @@ U ovoj nedelji se završava sav preostali rad na projektu:
   jasna poruka.
 - 12 novih testova.
 
+### Praćenje literature (20. 12.)
+
+- Nova stranica **Literature** (Django aplikacija `web/literature/`):
+  najnoviji radovi iz teorije prostora znanja i srodnih oblasti, preuzeti sa
+  OpenAlex-a (časopisi, konferencije, knjige) i arXiv-a (preprinti).
+- Teme se prate kao fraze koje se traže u svakom izvoru. Od početka se prate
+  teorija prostora znanja, KST zasnovana na kompetencijama, item tree analiza,
+  kognitivno-dijagnostički modeli i Q-matrice, a korisnici mogu da dodaju
+  nove teme ili prestanu da prate postojeće.
+- Isti rad iz dva izvora ili pod više tema čuva se jednom (po DOI-ju ili po
+  naslovu). Stranica označava šta je novo od poslednje posete i ima filtere
+  po temi, izvoru i rečima.
+- **Automatsko preuzimanje:** servis `literature` u Docker Compose-u pokreće
+  preuzimanje odmah i zatim na svakih 12 sati. Može i dugmetom sa stranice.
+  Izvor koji ne odgovori se beleži i prikazuje, a ostali rade dalje.
+- Isti spisak je dostupan i kao `GET /api/literature`, a u MCP serveru kao
+  alat `latest_publications`.
+- Testovi rade nad primerima odgovora u formatu iz dokumentacije OpenAlex-a i
+  arXiv-a, ukupno 20 novih testova. Pravi izvori se ne pozivaju u testovima.
+
