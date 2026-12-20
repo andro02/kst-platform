@@ -1,0 +1,20 @@
+{% extends "ui/base.html" %}
+{% block title %}Create an account · KST platform{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Create an account</h1>
+  <p class="lead">Your data, runs and saved pipelines are kept under your account and only you see them.</p>
+  <form method="post" class="panel">
+    {% csrf_token %}
+    {% for field in form %}
+    <label class="field">
+      <span>{{ field.label }}</span>
+      {{ field }}
+      {% if field.errors %}<small class="error">{{ field.errors|join:" " }}</small>{% elif field.help_text %}<small>{{ field.help_text|striptags }}</small>{% endif %}
+    </label>
+    {% endfor %}
+    <button type="submit" class="primary">Create account</button>
+  </form>
+  <p>Already have one? <a href="{% url 'ui:login' %}">Sign in</a>.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "ui/base.html" %}
+{% block title %}Sign in · KST platform{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Sign in</h1>
+  <p class="lead">Analyse student responses with knowledge space theory, without writing code.</p>
+  {% if form.errors %}<p class="problem" role="alert">The username or password is not right. Try again.</p>{% endif %}
+  <form method="post" class="panel">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <label class="field"><span>Username</span><input type="text" name="username" autocomplete="username" required autofocus></label>
+    <label class="field"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
+    <button type="submit" class="primary">Sign in</button>
+  </form>
+  <p>No account yet? <a href="{% url 'ui:register' %}">Create one</a>.</p>
+</div>
+{% endblock %}

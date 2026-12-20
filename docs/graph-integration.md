@@ -27,6 +27,22 @@ them with the hash the graph computed, and that they go into kst, DAKS and
 learning_spaces and come back unchanged (task T11 of the graph project). A
 pipeline can start from an export: `examples/pipelines/from-graph.json`.
 
+## Reading runs over HTTP
+
+The graph's import (`ksgraph/platform_import.py`) reads runs and datasets from
+the platform's API (`GET /api/runs/<id>`, `/api/datasets/<id>` and
+`/content`). Since accounts were added, these answer only for the person who
+owns them, so the import sends that person's key:
+
+```
+Authorization: Token <key>
+```
+
+The key (64 hexadecimal characters) is made on the platform's Account page.
+Without it the API answers 401 with `{"error": ...}`; with a key, someone
+else's run answers 404. The responses themselves did not change.
+`GET /api/catalogue` and `/api/analyses/<id>` need no key.
+
 ## The contract: do not change without telling the graph side
 
 The graph project imports this code in a test

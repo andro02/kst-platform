@@ -11,6 +11,8 @@
   const datasetsById = Object.fromEntries(config.datasets.map((d) => [d.id, d]));
 
   const state = { data: {}, steps: [], selected: null };
+  const csrfToken = document.querySelector("input[name=csrfmiddlewaretoken]")?.value || "";
+  const kindOfDataInput = Object.fromEntries(Object.entries(config.data_input_names).map(([kind, name]) => [name, kind]));
 
   // Start with the most recent dataset of each kind that is responses; other kinds are opt-in.
   const latestResponses = config.datasets.find((d) => d.kind === "responses");
@@ -53,7 +55,8 @@
   async function api(url, body) {
     const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+      credentials: "same-origin",
       body: JSON.stringify(body),
     });
     let payload = {};
@@ -240,6 +243,34 @@
     button.disabled = false;
     button.textContent = "Run pipeline";
     showMessage("problem", "The pipeline cannot run:", payload.problems || [payload.error || "Unknown error"]);
+  });
+
+  // --- saved pipelines ------------------------------------------------------------------
+  // A saved pipeline brings its steps; its data inputs get the latest dataset of the right kind,
+  // which the user can change before running.
+  if (config.saved) {
+    state.steps = config.saved.spec.steps.map((s) => ({ ...s, params: s.params || {} }));
+    config.saved.data_inputs.forEach((name) => {
+      const kind = kindOfDataInput[name];
+      const latest = config.datasets.find((d) => d.kind === kind);
+      if (latest && !state.data[name]) state.data[name] = latest.id;
+    });
+  }
+
+  el("save-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!state.steps.length) {
+      showMessage("problem", "Add at least one step before saving.");
+      return;
+    }
+    const name = el("save-name").value.trim();
+    const { ok, payload } = await api("/api/pipelines/saved", { name, spec: { steps: specSteps() } });
+    if (ok) {
+      showMessage("ok", `Saved as “${payload.name}”. It is in Saved pipelines, ready to run on other data.`);
+      window.history.replaceState(null, "", `?saved=${payload.id}`);
+    } else {
+      showMessage("problem", "The pipeline could not be saved:", payload.problems || [payload.error || "Unknown error"]);
+    }
   });
 
   function refresh() {

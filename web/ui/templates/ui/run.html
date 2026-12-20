@@ -44,5 +44,11 @@
   </header>
 </section>
 {% endfor %}
+<form method="post" action="{% url 'ui:save_run' run.id %}" class="save-form">
+  {% csrf_token %}
+  <label class="field"><span>Save this run's steps as a pipeline</span>
+    <input type="text" name="name" placeholder="e.g. IITA, then fit and assessment" required></label>
+  <button type="submit" class="secondary">Save pipeline</button>
+</form>
 <p><a class="button secondary" href="{% url 'ui:builder' %}">Build another pipeline</a></p>
 {% endblock %}

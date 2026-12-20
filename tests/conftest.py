@@ -62,3 +62,35 @@ def reversed_structure():
 @pytest.fixture(scope="session")
 def chain_relation():
     return PrerequisiteRelation(["a", "b", "c", "d"], [("a", "b"), ("b", "c")])
+
+
+# --- web: every request comes from a signed-in person ------------------------------------
+
+PASSWORD = "learning-spaces-2026"
+
+
+@pytest.fixture
+def user(django_user_model):
+    return django_user_model.objects.create_user("ana", password=PASSWORD)
+
+
+@pytest.fixture
+def other_user(django_user_model):
+    return django_user_model.objects.create_user("boris", password=PASSWORD)
+
+
+@pytest.fixture
+def anonymous_client():
+    from django.test import Client
+
+    return Client()
+
+
+@pytest.fixture
+def client(user):
+    """pytest-django's client, signed in as `user` (pages and the API need a person)."""
+    from django.test import Client
+
+    signed_in = Client()
+    signed_in.force_login(user)
+    return signed_in

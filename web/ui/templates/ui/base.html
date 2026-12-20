@@ -12,13 +12,23 @@
 <body>
   <header class="topbar">
     <a class="brand" href="{% url 'ui:home' %}">KST platform</a>
+    {% if user.is_authenticated %}
     <nav aria-label="Main">
       <a href="{% url 'ui:builder' %}" {% if page == 'builder' %}aria-current="page"{% endif %}>Build a pipeline</a>
+      <a href="{% url 'ui:saved' %}" {% if page == 'saved' %}aria-current="page"{% endif %}>Saved pipelines</a>
       <a href="{% url 'ui:datasets' %}" {% if page == 'datasets' %}aria-current="page"{% endif %}>Data</a>
       <a href="{% url 'ui:runs' %}" {% if page == 'runs' %}aria-current="page"{% endif %}>Runs</a>
     </nav>
+    <div class="user">
+      <a href="{% url 'ui:account' %}" {% if page == 'account' %}aria-current="page"{% endif %}>{{ user.username }}</a>
+      <form method="post" action="{% url 'ui:logout' %}">{% csrf_token %}<button type="submit" class="link light">Sign out</button></form>
+    </div>
+    {% endif %}
   </header>
   <main class="page">
+    {% if messages %}{% for message in messages %}
+    <div class="{% if message.tags == 'error' %}problem{% else %}notice{% endif %}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}"><p>{{ message }}</p></div>
+    {% endfor %}{% endif %}
     {% block content %}{% endblock %}
   </main>
   {% block scripts %}{% endblock %}

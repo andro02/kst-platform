@@ -2,6 +2,30 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-20: Accounts, keys for services, saved pipelines
+
+- **Everything belongs to someone.** Datasets, runs and saved pipelines have
+  an owner, and every query is made through the owner, so someone else's id
+  is answered exactly like an id that does not exist (404). A pipeline cannot
+  use someone else's dataset either.
+- **Django's own accounts**, with its sign-in, sign-out and password
+  checks: nothing written by hand where security is concerned.
+- **Two ways to ask the API.** A browser uses its session; because a session
+  is sent by the browser on its own, changes also need the CSRF token. A
+  service (the knowledge graph's import, the MCP server) sends a key,
+  `Authorization: Token <key>`, which nothing sends on its own, so no CSRF
+  token is needed. One key per person, shown once; a new key replaces the old
+  one. A library for this (Django REST framework) was not added, because the
+  API is a dozen small views and this is about thirty lines.
+- **The catalogue stays open**: what the platform can do is no secret, and
+  the graph and the MCP server can describe the analyses without a key.
+- **A saved pipeline keeps steps, not data.** It is checked when saved (every
+  analysis, parameter and link between steps) and run on whatever data is
+  chosen later; the data are checked then, as for any pipeline. Names are
+  unique per person, and saving under a name replaces it.
+- Rows from before accounts have no owner; they stay in the database and are
+  visible only in the admin.
+
 ## 2026-12-16: Web interface on the API, with server-drawn diagrams
 
 - **The builder is a small script on the HTTP API** (`ui/static/ui/builder.js`,
