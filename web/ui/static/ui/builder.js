@@ -245,6 +245,12 @@
     showMessage("problem", "The pipeline cannot run:", payload.problems || [payload.error || "Unknown error"]);
   });
 
+  // A dataset chosen elsewhere (e.g. a structure taken from the knowledge graph) starts selected.
+  if (config.preselect && datasetsById[config.preselect]) {
+    const chosen = datasetsById[config.preselect];
+    state.data[config.data_input_names[chosen.kind]] = chosen.id;
+  }
+
   // --- saved pipelines ------------------------------------------------------------------
   // A saved pipeline brings its steps; its data inputs get the latest dataset of the right kind,
   // which the user can change before running.

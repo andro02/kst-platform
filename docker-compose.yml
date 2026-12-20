@@ -33,6 +33,10 @@ services:
     command: sh -c "python web/manage.py migrate && python web/manage.py runserver 0.0.0.0:8000"
     environment:
       DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
+      # the knowledge graph's API; e.g. KG_API_URL=http://host.docker.internal:8001 when it runs on this computer
+      KG_API_URL: ${KG_API_URL:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "8000:8000"
     depends_on:

@@ -7,6 +7,7 @@ and locally or in tests (SQLite):
   SECRET_KEY       required when DEBUG is off
   DEBUG            "1" (default) or "0"
   ALLOWED_HOSTS    comma-separated, default "*" while DEBUG is on
+  KG_API_URL       the knowledge graph's API, e.g. http://localhost:8001; graph pages are off without it
 """
 
 import os
@@ -30,6 +31,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "runs",
     "ui",
+    "graph",
 ]
 
 MIDDLEWARE = [
@@ -55,6 +57,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "graph.context.graph",
             ]
         },
     }
@@ -90,6 +93,8 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+
+KG_API_URL = os.environ.get("KG_API_URL", "")
 
 LOGIN_URL = "ui:login"
 LOGIN_REDIRECT_URL = "ui:home"

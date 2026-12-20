@@ -12,7 +12,7 @@
 {% endif %}
 
 {% for s in steps %}
-<section class="result" aria-labelledby="step-{{ s.number }}">
+<section class="result" id="step-{{ s.step.step_id }}" aria-labelledby="step-{{ s.number }}">
   <header class="result-head">
     <span class="step-number">{{ s.number }}</span>
     <div>
@@ -33,6 +33,7 @@
     </ul>
   </details>
   {% include s.result_template with result=s.step.result extra=s.extra %}
+  {% if graph_connected and s.step.analysis_id in graph_importable %}{% include "graph/_send_step.html" %}{% endif %}
 </section>
 {% endfor %}
 

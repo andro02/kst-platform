@@ -54,6 +54,7 @@ def builder(request):
             "data_input_names": DATA_INPUT_NAMES,
             "datasets": [d.summary() for d in datasets],
             "saved": saved.detail() if saved else None,
+            "preselect": request.GET.get("data", ""),
         },
         "has_datasets": datasets.exists(),
         "saved": saved,

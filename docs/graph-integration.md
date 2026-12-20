@@ -38,10 +38,23 @@ owns them, so the import sends that person's key:
 Authorization: Token <key>
 ```
 
-The key (64 hexadecimal characters) is made on the platform's Account page.
+The key (64 hexadecimal characters) belongs to a service account made with
+`python web/manage.py service_key`: it may read any run, step and dataset by
+id (permission `runs.read_all`), so the graph can import a step whoever sent
+it, and it can change nothing. A person's own key, from the Account page,
+also works, but only for that person's runs.
 Without it the API answers 401 with `{"error": ...}`; with a key, someone
 else's run answers 404. The responses themselves did not change.
 `GET /api/catalogue` and `/api/analyses/<id>` need no key.
+
+## The graph's pages on the platform
+
+The platform's web interface calls the graph's API from its server
+(`web/graph/`, setting `KG_API_URL`): `GET /api/structures`, `/structures/{id}`,
+`/content`, `/lineage`, `/export`, `/compare`, `/tests`, `/response-datasets`
+and `POST /api/imports/platform-step` (with `relation` for a knowledge space
+when the graph has several equal relations). These are the graph's contract
+towards the platform; `tests/test_web_graph.py` records the answers it relies on.
 
 ## The contract: do not change without telling the graph side
 

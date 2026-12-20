@@ -1,0 +1,78 @@
+{% extends "ui/base.html" %}
+{% load ui_extras %}
+{% block title %}{{ s.label|default:s.id }} · Knowledge graph{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'graph:structures' %}">Knowledge graph</a></p>
+<h1>{{ s.label|default:s.id }}</h1>
+<p class="meta">{% include "graph/_kind.html" with kind=s.kind label=s.kind_label %}
+  <code>{{ s.id }}</code>{% if s.test %}, test {{ s.test }}{% endif %}{% if s.activity_label %}, {{ s.activity_label }}{% endif %}</p>
+
+{% if s.usable %}
+<div class="actions">
+  {% if already %}
+  <a class="button primary" href="{% url 'ui:builder' %}?data={{ already.pk }}">Use in a pipeline</a>
+  <span class="small muted">Already in your data as “{{ already.name }}”.</span>
+  {% else %}
+  <form method="post" action="{% url 'graph:use' s.id %}">{% csrf_token %}
+    <button type="submit" class="primary">Use in a pipeline</button>
+  </form>
+  <span class="small muted">Copies it to your data, unchanged, and opens the builder with it.</span>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="graph-columns">
+  <section aria-labelledby="content-title">
+    <h2 id="content-title">What it says</h2>
+    {% if diagram %}
+      {{ diagram|safe }}
+      {% if s.kind == "prerequisite_relation" %}<p class="small muted">Each line goes up from a prerequisite to what builds on it; only direct links are drawn.</p>{% endif %}
+    {% elif s.kind == "knowledge_space" %}
+      <p>{{ content.states|length }} states: too many to draw.</p>
+    {% elif s.kind == "q_matrix" %}
+      <div class="scroll"><table class="table q-matrix">
+        <thead><tr><th>Item</th>{% for c in content.competencies %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for item, row in q_rows %}<tr><th>{{ item }}</th>{% for cell in row %}<td class="num">{% if cell is None %}?{% else %}{{ cell }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>
+    {% elif content.links %}
+      <ul class="links">{% for link in content.links %}<li>{% if link.from %}{{ link.from }} <i>{{ link.relation }}</i> {{ link.to }}{% else %}{{ link.competency }} <i>{{ link.match }}</i> {{ link.counterpart }}{% if link.status %} ({{ link.status }}){% endif %}{% endif %}</li>{% endfor %}</ul>
+    {% else %}
+      <pre class="small">{{ content }}</pre>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="provenance-title">
+    <h2 id="provenance-title">Where it came from</h2>
+    <dl class="facts">
+      {% if provenance.plan %}<dt>Method</dt><dd>{{ provenance.plan.label|default:provenance.plan.id }}{% if provenance.plan.text %}<br><span class="small muted">{{ provenance.plan.text }}</span>{% endif %}</dd>{% endif %}
+      {% if provenance.parameters %}<dt>Parameters</dt><dd>{% for k, v in provenance.parameters.items %}{{ k }} = {{ v }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+      {% if provenance.agents %}<dt>Software and people</dt><dd>{% for a in provenance.agents %}{{ a.name }}{% if a.version %} {{ a.version }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+      {% if provenance.inputs %}<dt>Inputs</dt><dd><ul>{% for i in provenance.inputs %}<li>{{ i.label|default:i.id }}{% if i.respondents %} ({{ i.respondents }} respondents){% endif %}{% if i.sha256 %} <span class="hash" title="{{ i.sha256 }}">{{ i.sha256|short_hash }}</span>{% endif %}</li>{% endfor %}</ul></dd>{% endif %}
+      {% if s.generated_at %}<dt>Made</dt><dd>{{ s.generated_at }}</dd>{% endif %}
+      {% if s.content_hash %}<dt>Content hash</dt><dd><span class="hash" title="{{ s.content_hash }}">{{ s.content_hash|short_hash }}</span></dd>{% endif %}
+    </dl>
+    {% if made_from %}
+    <h3>Made from</h3>
+    <ul class="lineage">
+      {% for e in made_from %}<li>{{ e.from.label }} ← {% if e.to_id %}<a href="{% url 'graph:structure' e.to_id %}">{{ e.to.label }}</a>{% else %}{{ e.to.label }}{% endif %}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+</div>
+
+<section aria-labelledby="compare-title">
+  <h2 id="compare-title">Compare</h2>
+  {% if candidates %}
+  <form method="get" action="{% url 'graph:compare' %}">
+    <input type="hidden" name="reference" value="{{ s.id }}">
+    <p>Compare this structure, as the reference, with:</p>
+    <ul class="checks">
+      {% for c in candidates %}<li><label><input type="checkbox" name="candidate" value="{{ c.id }}"> {{ c.label|default:c.id }} <span class="small muted">{{ c.activity_label }}</span></label></li>{% endfor %}
+    </ul>
+    <button type="submit" class="secondary">Compare</button>
+  </form>
+  {% else %}
+  <p class="empty">No other {{ s.kind_label|lower }} over the same test to compare with.</p>
+  {% endif %}
+</section>
+{% endblock %}

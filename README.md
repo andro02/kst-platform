@@ -140,6 +140,44 @@ python -m ksplatform run examples/pipelines/from-graph.json \
 Tests check that the platform reads them with the hash the graph computed and
 that each one goes into kst, DAKS and learning_spaces and comes back unchanged.
 
+## The knowledge graph in the web interface
+
+With the graph's API running (`python -m api` in knowledge-graph-storage) and
+`KG_API_URL` set to its address, the menu gets **Knowledge graph**:
+
+- every structure in the graph (relations, knowledge spaces, Q-matrices,
+  learning progressions, competency mappings), filtered by kind and test;
+- one structure: what it says (Hasse diagram, Q-matrix table or links), where
+  it came from (method, parameters, software and people, inputs, hash) and
+  what it was made from;
+- **compare** it with others of the same kind over the same test: precision,
+  recall, F1 and the links that differ;
+- **use in a pipeline**: a relation or knowledge space is copied, byte for
+  byte, to the user's data and the builder opens with it;
+- on **Data**, *In the graph?* finds by hash what the graph already knows about
+  an uploaded response file;
+- on a run's page, **send to the knowledge graph** a step of `daks.iita`,
+  `pks.ita` or `kst.space`. The graph then reads the run from the platform's
+  API; the platform remembers the id it got there and offers it as the relation
+  a knowledge space was built from.
+
+The platform's server makes every call to the graph (`web/graph/client.py`),
+so browsers need no access to it. For the graph to read runs that users send
+it, give it a service key (an account that may read any run by id, and change
+nothing):
+
+```bash
+docker compose run --rm web python web/manage.py service_key   # prints the key
+```
+
+The graph sends it as `Authorization: Token <key>`. Without `KG_API_URL` the
+graph pages only say how to connect it; the rest of the platform does not
+depend on the graph.
+
+```bash
+KG_API_URL=http://host.docker.internal:8001 docker compose up web     # graph API on this computer
+```
+
 ## Web interface
 
 `docker compose up web`, then open http://localhost:8000/, create an account
