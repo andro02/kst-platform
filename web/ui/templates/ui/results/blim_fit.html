@@ -1,0 +1,17 @@
+{% load ui_extras %}
+<div class="result-body single">
+  <table class="table">
+    <thead><tr><th>Item</th><th class="num">Careless error</th><th class="num">Lucky guess</th></tr></thead>
+    <tbody>{% for row in extra.item_rows %}<tr><td>{{ row.item }}</td><td class="num">{{ row.beta|percent }}</td><td class="num">{{ row.eta|percent }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="caption">Careless error: a student who knows the item still gets it wrong. Lucky guess: a student who does not know it gets it right.</p>
+  <table class="table measures">
+    <tbody>
+      <tr><td>Log-likelihood</td><td class="num">{{ result.loglik|number:2 }}</td></tr>
+      <tr><td>AIC / BIC</td><td class="num">{{ result.aic|number:2 }} / {{ result.bic|number:2 }}</td></tr>
+      <tr><td>G² (df {{ result.df|number:0 }})</td><td class="num">{{ result.g2|number:2 }}{% if result.df %}, p = {{ result.p_value|number }}{% endif %}</td></tr>
+      <tr><td>Estimation</td><td class="num">{{ result.method }}</td></tr>
+    </tbody>
+  </table>
+  {% if not result.df %}<p class="note">With as many parameters as free response frequencies the model fits any structure (df = 0), so the likelihood cannot compare structures here; the error rates still can.</p>{% endif %}
+</div>

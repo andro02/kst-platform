@@ -1,0 +1,16 @@
+{% load ui_extras %}
+<div class="result-body single">
+  <h3>Students per knowledge state</h3>
+  <table class="table compact">
+    <thead><tr><th>State</th><th class="num">Students</th></tr></thead>
+    <tbody>{% for label, count in extra.state_counts %}<tr><td>{{ label }}</td><td class="num">{{ count }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <h3>Every student</h3>
+  <div class="scroll">
+  <table class="table compact">
+    <thead><tr><th class="num">Student</th><th>Knows</th>{% if result.method != 'deterministic' %}<th class="num">Probability</th>{% endif %}<th>Ready to learn</th><th>Learned last</th></tr></thead>
+    <tbody>{% for r in extra.respondents %}<tr><td class="num">{{ forloop.counter }}</td><td>{{ r.label }}</td>{% if result.method != 'deterministic' %}<td class="num">{{ r.probability|percent }}</td>{% endif %}<td>{{ r.outer_fringe|item_list }}</td><td>{{ r.inner_fringe|item_list }}</td></tr>{% endfor %}</tbody>
+  </table>
+  </div>
+  {% if result.n_respondents > 200 %}<p class="caption">The first 200 of {{ result.n_respondents }} students; download the step for all.</p>{% endif %}
+</div>

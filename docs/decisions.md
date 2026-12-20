@@ -2,6 +2,30 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-16: Web interface on the API, with server-drawn diagrams
+
+- **The builder is a small script on the HTTP API** (`ui/static/ui/builder.js`,
+  no framework). It asks `/api/pipelines/options` what can come next after
+  every change, so the page offers only steps that can run and cannot drift
+  from what the API accepts. The result pages are rendered on the server from
+  the database.
+- **One colour per kind of data** (responses, relation, structure, results),
+  shown wherever data appears, so a user sees why a step can follow another:
+  its input has the colour of an earlier output.
+- **Results in the field's own pictures.** Relations and knowledge spaces are
+  drawn as Hasse diagrams (only direct links; equivalent items as one node;
+  spaces with more than 64 states are listed instead), as SVG generated on
+  the server, with no JavaScript library.
+- **Open for new result kinds.** Each output kind has its template
+  (`ui/templates/ui/results/<kind>.html`); a kind without one is shown as
+  JSON. A new analysis with a new output kind needs only a new template.
+- **Written for people, in plain words:** measures say how to read them
+  ("lower is better"), errors say what is wrong with which file, empty pages
+  say what to do next. The font is Atkinson Hyperlegible, made for
+  legibility, since the interface is the subject of a usability evaluation.
+- **Tested in a real browser:** a Playwright test builds and runs a pipeline
+  by clicking (skipped where no browser is installed, e.g. in Docker).
+
 ## 2026-12-15: Database and HTTP API in Django, around an unchanged core
 
 `web/` is a Django project; the core does not import it and did not change.

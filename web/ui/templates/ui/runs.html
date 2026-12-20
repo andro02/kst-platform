@@ -1,0 +1,21 @@
+{% extends "ui/base.html" %}
+{% block title %}Runs · KST platform{% endblock %}
+{% block content %}
+<h1>Runs</h1>
+{% if runs %}
+<table class="table">
+  <thead><tr><th>Started</th><th>Steps</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for run in runs %}
+    <tr>
+      <td><a href="{% url 'ui:run' run.id %}">{{ run.created_at|date:"j M Y, H:i:s" }}</a></td>
+      <td>{% for step in run.spec.steps %}{{ step.analysis }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+      <td><span class="status status-{{ run.status }}">{{ run.get_status_display|capfirst }}</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No runs yet. <a href="{% url 'ui:builder' %}">Build a pipeline</a> and run it.</p>
+{% endif %}
+{% endblock %}

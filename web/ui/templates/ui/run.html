@@ -1,0 +1,48 @@
+{% extends "ui/base.html" %}
+{% load ui_extras %}
+{% block title %}Run · KST platform{% endblock %}
+{% block content %}
+<h1>Run of {{ run.created_at|date:"j M Y, H:i" }}</h1>
+<p class="run-status">
+  <span class="status status-{{ run.status }}">{{ run.get_status_display|capfirst }}</span>
+  {% if datasets %}on {% for name, d in datasets.items %}<b>{{ d.name }}</b>{% if not forloop.last %} and {% endif %}{% endfor %}{% endif %}
+</p>
+{% if run.error %}
+<p class="problem" role="alert">Step {{ not_run.0.number }} ({{ not_run.0.analysis }}) failed: {{ run.error }}</p>
+{% endif %}
+
+{% for s in steps %}
+<section class="result" aria-labelledby="step-{{ s.number }}">
+  <header class="result-head">
+    <span class="step-number">{{ s.number }}</span>
+    <div>
+      <h2 id="step-{{ s.number }}">{{ s.step.analysis_id }}</h2>
+      <p class="meta">{{ s.step.package }}{% if s.package_version %} {{ s.package_version }}{% endif %},
+        function <code>{{ s.step.function }}</code>{% if s.step.params %}, with
+        {% for k, v in s.step.params.items %}{{ k }} = {{ v }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</p>
+    </div>
+    <span class="kind kind-{{ s.step.output_kind }}">{{ s.kind_label }}</span>
+  </header>
+  <details class="provenance">
+    <summary>Where this came from</summary>
+    <ul>
+      {% for i in s.inputs %}<li>{{ i.name }}: {{ i.origin }} <span class="hash" title="{{ i.hash }}">{{ i.hash|short_hash }}</span></li>{% endfor %}
+      <li>Ran in {{ s.runtime }}</li>
+      <li>{{ s.step.started_at }} to {{ s.step.finished_at }}</li>
+      <li><a href="/api/runs/{{ run.id }}/steps/{{ s.step.step_id }}">Download this step as JSON</a> (the form the knowledge graph reads)</li>
+    </ul>
+  </details>
+  {% include s.result_template with result=s.step.result extra=s.extra %}
+</section>
+{% endfor %}
+
+{% for s in not_run %}
+<section class="result not-run">
+  <header class="result-head">
+    <span class="step-number">{{ s.number }}</span>
+    <div><h2>{{ s.analysis }}</h2><p class="meta">{% if s.failed %}Failed, see above.{% else %}Not run, because an earlier step failed.{% endif %}</p></div>
+  </header>
+</section>
+{% endfor %}
+<p><a class="button secondary" href="{% url 'ui:builder' %}">Build another pipeline</a></p>
+{% endblock %}

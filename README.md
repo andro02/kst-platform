@@ -18,12 +18,11 @@ in each package separately.
 | `examples/data/` | Example datasets: a simulated chain, PISA 2003 (`DAKS::pisa`) |
 | `examples/pipelines/` | Example pipelines |
 | `examples/graph-exports/` | Structures exported from the knowledge graph, with their provenance |
-| `web/` | Django: database (datasets, pipeline runs) and HTTP API around the core |
+| `web/` | Django: database and HTTP API (`runs/`), pages for people (`ui/`) |
 | `docs/` | Design decisions and how-to guides |
 | `journal/` | Weekly work journal (in Serbian) |
 
-Planned: an MCP server built on the analysis descriptions, a web interface
-for choosing the steps of a pipeline and viewing results, a literature
+Planned: an MCP server built on the analysis descriptions, a literature
 tracking component and a usability evaluation.
 
 This repository is the SOTIS course project. The research group's knowledge
@@ -136,6 +135,26 @@ python -m ksplatform run examples/pipelines/from-graph.json \
 `examples/graph-exports/` holds real exports made with the graph's own tool.
 Tests check that the platform reads them with the hash the graph computed and
 that each one goes into kst, DAKS and learning_spaces and comes back unchanged.
+
+## Web interface
+
+`docker compose up web`, then open http://localhost:8000/:
+
+- **Data**: upload responses (`.csv`) or a structure (`.json`, e.g. from the
+  knowledge graph), and see what is stored.
+- **Build a pipeline**: choose the data, then add steps one by one. For each
+  step the page offers only the analyses that can use what came before,
+  grouped by the question they answer, with the package, a description and a
+  form for every parameter. Colours mark the kind of data each step takes and
+  gives. Check the pipeline, then run it.
+- **Runs**: every run with its results: relations and knowledge spaces as
+  Hasse diagrams, fit measures with how to read them, BLIM error rates, and
+  every student's state with what they are ready to learn. Each step shows
+  where its inputs came from and can be downloaded in the form the knowledge
+  graph reads.
+
+The builder uses the HTTP API below, so the page offers exactly what the API
+allows.
 
 ## Database and HTTP API
 
