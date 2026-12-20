@@ -1,0 +1,19 @@
+{% extends "ui/base.html" %}
+{% block title %}Knowledge graph · KST platform{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Knowledge graph</h1>
+  {% if connected %}
+  <p class="problem" role="alert">{{ error }}</p>
+  <p>Check that the graph's API is running (<code>python -m api</code> in the
+    knowledge-graph-storage project), then reload this page. Everything else on the platform
+    works without it.</p>
+  {% else %}
+  <p class="lead">The knowledge graph keeps structures from every source (data, experts, QUERY,
+    Learning Commons) with where each came from.</p>
+  <p>It is not connected to this platform. Start the graph's API and set
+    <code>KG_API_URL</code> to its address, e.g. <code>KG_API_URL=http://localhost:8001</code>,
+    then restart the platform.</p>
+  {% endif %}
+</div>
+{% endblock %}

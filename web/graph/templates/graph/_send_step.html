@@ -1,0 +1,32 @@
+{% load graph_extras %}
+{% sent_to_graph s.step as sent %}
+{% if sent %}
+<p class="send-to-graph small">In the knowledge graph as <a href="{% url 'graph:structure' sent %}">{{ sent }}</a>.</p>
+{% else %}
+{% relation_in_graph run s.step as relation %}
+<details class="send-to-graph">
+  <summary>Send to the knowledge graph</summary>
+  <form method="post" action="{% url 'graph:send_step' run.id s.step.step_id %}">
+    {% csrf_token %}
+    <p class="small muted">The graph reads this step from the platform, checks it and keeps it with where it came from.</p>
+    <div class="form-row">
+      <label class="field"><span>Id in the graph</span>
+        <input type="text" name="structure_id" required pattern="[A-Za-z0-9._\-]+"
+               value="{% if s.step.output_kind == 'prerequisite_relation' %}pr{% else %}ks{% endif %}-{{ s.step.analysis_id|dashed }}-{{ run.id|stringformat:'s'|slice:':8' }}"></label>
+      <label class="field"><span>Name <i>(optional)</i></span><input type="text" name="label" placeholder="e.g. IITA on the spring test"></label>
+    </div>
+    {% if s.step.output_kind == "knowledge_structure" %}
+    <div class="form-row">
+      <label class="field"><span>Built from the relation <i>(id in the graph)</i></span>
+        <input type="text" name="relation" value="{{ relation }}" pattern="[A-Za-z0-9._\-]*">
+        <small>{% if relation %}The step it was built from was sent as {{ relation }}.{% else %}Send the relation it was built from first, so the graph links them; needed when the graph has several equal relations.{% endif %}</small></label>
+    </div>
+    {% endif %}
+    <div class="form-row">
+      <label class="field"><span>Test id <i>(only if the graph does not know these responses)</i></span><input type="text" name="test_id" pattern="[A-Za-z0-9._\-]*"></label>
+      <label class="field"><span>Test name <i>(optional)</i></span><input type="text" name="test_label"></label>
+    </div>
+    <button type="submit" class="secondary">Send to the graph</button>
+  </form>
+</details>
+{% endif %}

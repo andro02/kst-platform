@@ -7,7 +7,10 @@ Who is asking: a browser signed in to the platform (session; changes also need
 the CSRF token, sent as the X-CSRFToken header), or a service with a key
 (`Authorization: Token <key>`, from the Account page). Everything except the
 catalogue needs one of them (401 otherwise), and everyone sees only their own
-datasets, runs and saved pipelines: someone else's id answers 404.
+datasets, runs and saved pipelines: someone else's id answers 404. A service
+account with the permission runs.read_all (made with
+`manage.py service_key`) can also read anyone's run, step and dataset by id:
+the knowledge graph uses one to import a step that someone sent it.
 
   GET    /api/catalogue                         analyses grouped by step, with descriptions
   GET    /api/analyses/<id>                     one analysis: inputs, output, parameters
@@ -142,14 +145,21 @@ def datasets(request):
     return JsonResponse(dataset.summary(), status=201)
 
 
+def _readable(model, user):
+    """What `user` may read by id: their own rows, or every row for a service with runs.read_all."""
+    if user.has_perm("runs.read_all"):
+        return model.objects.all()
+    return model.objects.filter(**({"pipeline__owner": user} if model is StepRun else {"owner": user}))
+
+
 @api("GET")
 def dataset_detail(request, dataset_id):
-    return JsonResponse(Dataset.objects.get(pk=dataset_id, owner=request.user).summary())
+    return JsonResponse(_readable(Dataset, request.user).get(pk=dataset_id).summary())
 
 
 @api("GET")
 def dataset_content(request, dataset_id):
-    dataset = Dataset.objects.get(pk=dataset_id, owner=request.user)
+    dataset = _readable(Dataset, request.user).get(pk=dataset_id)
     is_json = dataset.kind != Dataset.Kind.RESPONSES
     return HttpResponse(bytes(dataset.content), content_type="application/json" if is_json else "text/csv")
 
@@ -198,10 +208,10 @@ def runs(request):
 
 @api("GET")
 def run_detail(request, run_id):
-    return JsonResponse(PipelineRun.objects.get(pk=run_id, owner=request.user).detail())
+    return JsonResponse(_readable(PipelineRun, request.user).get(pk=run_id).detail())
 
 
 @api("GET")
 def step_detail(request, run_id, step_id):
-    step = StepRun.objects.get(pipeline_id=run_id, pipeline__owner=request.user, step_id=step_id)
+    step = _readable(StepRun, request.user).get(pipeline_id=run_id, step_id=step_id)
     return JsonResponse(step.run_dict())

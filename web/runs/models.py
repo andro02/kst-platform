@@ -87,6 +87,9 @@ class PipelineRun(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        permissions = [
+            ("read_all", "Can read every person's runs and datasets (for services such as the knowledge graph)"),
+        ]
 
     def __str__(self) -> str:
         steps = ", ".join(step["analysis"] for step in self.spec.get("steps", []))
