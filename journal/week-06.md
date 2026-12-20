@@ -2,13 +2,9 @@
 
 ## Plan za nedelju
 
-Do kraja projekta ostaju otprilike dve nedelje, pa je posao raspoređen gušće:
-
-| Nedelja | Plan |
-|---|---|
-| 6 (14–20. 12.) | druga metoda izvođenja strukture (pks `ita`); učitavanje struktura izvezenih iz grafa; Django: baza i HTTP API |
-| 7 (21–27. 12.) | interfejs (sastavljanje toka, prikaz rezultata); MCP server; praćenje literature |
-| 8 (28. 12.–3. 1.) | evaluacija upotrebljivosti; zajednički demo sa kolegama; dorade |
+Druga metoda izvođenja strukture (pks `ita`), učitavanje struktura izvezenih
+iz grafa, baza i HTTP API. Urađeno je i više od toga: i web interfejs, koji je
+bio planiran za kasnije. Sav preostali rad je raspoređen u nedelju 7.
 
 ## Stanje zajedničkog projekta
 

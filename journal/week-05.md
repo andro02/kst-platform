@@ -1,7 +1,6 @@
-# Nedelja 5 (7–13. 12. 2026.): analiza arhitekture i prikaz rada
+# Nedelja 5 (7–13. 12. 2026.): analiza arhitekture
 
-Nedelja bez novog koda: posvećena je razumevanju i opisu rešenja iz
-nedelje 4 i pripremi prikaza rada profesoru.
+Nedelja bez novog koda: posvećena je analizi i opisu rešenja iz nedelje 4.
 
 ## Analizirano
 
@@ -25,13 +24,6 @@ nedelje 4 i pripremi prikaza rada profesoru.
 - **Kada paket vraća nešto suštinski drugačije:** izlaz dobija novu vrstu
   podataka, pa mu se nude samo analize koje tu vrstu primaju, ili se dodaje
   analiza-pretvarač kao poseban korak.
-
-## Prikaz profesoru
-
-Pripremljen je pregled rada iz nedelje 4: poseban repozitorijum i dnevnik,
-procena učenika (dve metode), opisi funkcija i parametara, izbor svih koraka
-pre pokretanja i više paketa za svaki korak, uz objašnjenje principa
-povezivanja paketa preko zajedničkog oblika.
 
 ## Commitovi
 

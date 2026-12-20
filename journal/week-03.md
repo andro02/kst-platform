@@ -1,4 +1,4 @@
-# Nedelja 3 (23–29. 11. 2026.): dokumentovanje i izveštaj profesoru
+# Nedelja 3 (23–29. 11. 2026.): ulazi, izlazi i izbor paketa
 
 ## Urađeno
 
@@ -19,7 +19,6 @@
   Razlikuju se dva slučaja: isti posao sa istim rezultatom (npr. `imp2state`
   i `kspace`, gde je to i provera integracije) i isto pitanje sa različitim
   metodom (npr. IITA i ITA), gde poređenje rezultata ima vrednost samo po sebi.
-- Poslat je izveštaj profesoru o dosadašnjem radu (27. 11.).
 
 ## Commitovi
 
