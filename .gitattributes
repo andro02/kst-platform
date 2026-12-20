@@ -1,0 +1,4 @@
+# Response files are identified by the SHA-256 of their bytes, here and in the
+# knowledge graph. Git on Windows would otherwise turn line endings into CRLF on
+# checkout, so the same file would get another hash and not be recognised.
+examples/data/*.csv text eol=lf
