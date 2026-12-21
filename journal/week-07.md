@@ -121,4 +121,15 @@ U ovoj nedelji se završava sav preostali rad na projektu:
   alat `latest_publications`.
 - Testovi rade nad primerima odgovora u formatu iz dokumentacije OpenAlex-a i
   arXiv-a, ukupno 20 novih testova. Pravi izvori se ne pozivaju u testovima.
+- Provereno i sa pravim izvorima: prvo preuzimanje za pet tema dalo je 188
+  radova, a oba izvora su odgovorila za svaku temu.
+
+### README kao uputstvo (21. 12.)
+
+- README je preuređen tako da počinje onim što je potrebno novom korisniku:
+  šta platforma radi, pokretanje u jednoj komandi, obilazak kroz interfejs
+  od pet minuta na PISA podacima, podešavanja, Docker komande i rešavanje
+  čestih problema (WSL, zauzet port, ponovni build).
+- Tehnički delovi (analize, literatura, graf znanja, MCP, HTTP API, jezgro
+  bez weba) su ispod, kao referenca, sa spiskom sve dokumentacije.
 
