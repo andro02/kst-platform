@@ -121,4 +121,28 @@ U ovoj nedelji se završava sav preostali rad na projektu:
   alat `latest_publications`.
 - Testovi rade nad primerima odgovora u formatu iz dokumentacije OpenAlex-a i
   arXiv-a, ukupno 20 novih testova. Pravi izvori se ne pozivaju u testovima.
+- Provereno i sa pravim izvorima: prvo preuzimanje za pet tema dalo je 188
+  radova, a oba izvora su odgovorila za svaku temu.
 
+### README kao uputstvo (21. 12.)
+
+- README je preuređen tako da počinje onim što je potrebno novom korisniku:
+  šta platforma radi, pokretanje u jednoj komandi, obilazak kroz interfejs
+  od pet minuta na PISA podacima, podešavanja, Docker komande i rešavanje
+  čestih problema (WSL, zauzet port, ponovni build).
+- Tehnički delovi (analize, literatura, graf znanja, MCP, HTTP API, jezgro
+  bez weba) su ispod, kao referenca, sa spiskom sve dokumentacije.
+
+### Povezivanje sa grafom znanja (24. 12.)
+
+- Uvoz u grafu znanja sada šalje servisni ključ platforme
+  (`KG_PLATFORM_TOKEN`), pa radi i sa verzijom platforme koja ima naloge.
+  Izmena je pripremljena kao grana za zajednički repozitorijum, zajedno sa
+  pomeranjem submodula `platform/` na novu verziju.
+- Probano ceo krug, bez zamena u kodu: PISA odgovori → `daks.iita` i
+  `kst.space` na platformi → uvoz u graf, i preko API-ja i dugmetom u
+  interfejsu. Bez ključa ili sa pogrešnim ključem greška kaže šta nedostaje.
+- Provereno koje strukture iz grafa platforma može da analizira: 19 od 21
+  relacije i prostora znanja prolazi kroz kst. Dve relacije su između
+  kompetencija, a ne zadataka, i njih graf ne izvozi za platformu.
+- README dopunjen uputstvom za zajedničko pokretanje.

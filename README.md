@@ -1,186 +1,161 @@
 # KST Platform
 
-A platform that brings R and Python packages for knowledge space theory
-(`kst`, `pks`, `DAKS` in R, `learning_spaces` in Python) into one environment: users
-store response data, run analyses and review results without programming
-in each package separately.
+A web platform for analysing test and questionnaire data with **knowledge space
+theory** (KST) and related methods. It brings the R packages `kst`, `pks` and
+`DAKS` and the Python package `learning_spaces` into one environment: users
+store response data, choose and run analyses from any of the packages, and
+review the results, without programming in each package separately.
 
-## Layout
+What it does:
 
-| Folder | Contents |
-|---|---|
-| `core/ksplatform/` | Framework-independent core |
-| `core/ksplatform/analyses/` | One module per analysis, discovered automatically; parameter descriptions |
-| `core/ksplatform/runners/` | How analyses are executed: `Rscript`, in-process Python |
-| `core/ksplatform/pipelines.py` | Pipelines of several steps: check, next options, run |
-| `r/` | One R script per analysis, JSON in and out; shared helpers in `common.R` |
-| `tests/` | pytest suite |
-| `examples/data/` | Example datasets: a simulated chain, PISA 2003 (`DAKS::pisa`) |
-| `examples/pipelines/` | Example pipelines |
-| `examples/graph-exports/` | Structures exported from the knowledge graph, with their provenance |
-| `web/` | Django: database and HTTP API (`runs/`), pages for people (`ui/`), the knowledge graph's pages (`graph/`), literature tracking (`literature/`) |
-| `mcp-server/` | MCP server: every analysis as a tool for AI assistants |
-| `docs/` | Design decisions and how-to guides |
-| `journal/` | Weekly work journal (in Serbian) |
+- **Analyses from four packages, chosen step by step.** Find which items are
+  prerequisites of which (IITA, ITA), build the knowledge space, check how well
+  it fits the data, and assess each student's knowledge state and what they are
+  ready to learn next. For each step the user picks the package and function,
+  with a description of every option.
+- **Data, runs and results in a database**, per user, with the provenance of
+  every result (package versions, parameters, hashes of the inputs).
+- **Literature tracking**: the newest publications on KST and related methods,
+  fetched regularly from OpenAlex and arXiv.
+- **A connection to the research group's knowledge graph**: browse, compare and
+  use its structures, and send results to it.
+- **An MCP server**, so AI assistants can use every analysis as a tool.
 
-Planned: a usability evaluation.
-
-This repository is the SOTIS course project. The research group's knowledge
-graph project uses it through a JSON contract; see
+This repository is the SOTIS course project (Projekat 7). The research group's
+knowledge graph project uses it as a service; see
 [docs/graph-integration.md](docs/graph-integration.md).
+
+## Quick start
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+(on Windows with WSL 2) and Git. R, the packages, Python and PostgreSQL all
+run inside Docker.
+
+```bash
+git clone https://github.com/andro02/kst-platform.git
+cd kst-platform
+docker compose up web literature
+```
+
+The first start builds the image, which installs R and the packages and takes
+several minutes; later starts take seconds. When the log shows
+`Starting development server at http://0.0.0.0:8000/`, open
+**http://localhost:8000/** and create an account.
+
+`Ctrl+C` stops everything. `web` is the site; `literature` fetches new
+publications now and every 12 hours, and can be left out.
+
+## First steps
+
+A five-minute tour with the example data in `examples/data/` (PISA 2003: 340
+students, 5 items a–e, 1 = solved):
+
+1. **Data** → upload `examples/data/pisa.csv`.
+2. **Build a pipeline** → choose the PISA data, then add steps. Each time the
+   page offers only what can follow, grouped by question, with the package and
+   a description:
+   - *Derive a structure from response data*: `iita` from DAKS, the
+     prerequisite relation;
+   - *Build or transform a structure*: `kspace` from kst, the knowledge space;
+   - *Check how well a structure fits response data*: `kvalidate` from kst;
+   - *Assess respondents*: `predict.blim` from pks, each student's state.
+
+   **Run pipeline**.
+3. The run's page shows the relation and the space as Hasse diagrams (items
+   a, b and c are prerequisites of e; 7 knowledge states), the fit (gamma about
+   0.84, with how to read it) and every student's state with what they should
+   learn next. At the bottom, **Save pipeline** keeps its steps under a name.
+4. **Saved pipelines** → open it and run it on `examples/data/chain_example.csv`.
+5. **Literature** → the newest publications on the followed topics.
+
+## Configuration
+
+Settings come from environment variables; Docker Compose passes these on:
+
+| Variable | What it does | Default |
+|---|---|---|
+| `KG_API_URL` | the knowledge graph's API; adds the **Knowledge graph** pages | off |
+| `OPENALEX_API_KEY` | a free OpenAlex key, for a larger daily allowance | none needed |
+| `DATABASE_URL` | PostgreSQL in Docker; SQLite when not set (local runs, tests) | set by Compose |
+| `DEBUG`, `SECRET_KEY`, `ALLOWED_HOSTS` | Django's, for running outside development | development values |
+
+In PowerShell a variable is set for the next command like this:
+
+```powershell
+$env:KG_API_URL = "http://host.docker.internal:8001"; docker compose up web literature
+```
+
+## Docker services
+
+| Command | What |
+|---|---|
+| `docker compose up web literature` | the site at http://localhost:8000/ and literature fetching |
+| `docker compose run --rm app` | the test suite (about 270 tests, a minute) |
+| `docker compose run --rm web python web/manage.py fetch_literature` | fetch publications once |
+| `docker compose run --rm web python web/manage.py service_key` | a key for the knowledge graph (below) |
+| `docker compose run --rm web python web/manage.py createsuperuser` | an account for the admin at `/admin/` |
+| `docker compose build` | rebuild the image after `pyproject.toml` or the `Dockerfile` changed |
+| `docker compose down -v` | stop and **delete the database** (all accounts, data and runs) |
+
+## Troubleshooting
+
+- **Docker does not start on Windows** (WSL errors such as `0x800705aa`): run
+  `wsl --shutdown`, restart Docker Desktop, and check that virtualisation is
+  on in the BIOS.
+- **Port 8000 or 5432 is in use**: stop the other program, or change the
+  left-hand port under `ports:` in `docker-compose.yml`.
+- **A new feature's page gives an error after `git pull`**: run
+  `docker compose build`, then start again (migrations run on every start).
+- **Literature: "did not answer"**: the source was unreachable or busy; the
+  next fetch tries again, and the other source still works.
+- **No "Knowledge graph" in the menu**: `KG_API_URL` is not set, see above.
+
+## The web interface
+
+- **Data**: upload responses (`.csv`: a header row of item ids, one row of 0/1
+  per respondent) or a structure (`.json`, e.g. from the knowledge graph).
+- **Build a pipeline**: choose the data, then add steps one by one. For each
+  step the page offers only the analyses that can use what came before,
+  grouped by the question they answer, with the package, a description and a
+  form for every parameter. Colours mark the kind of data each step takes and
+  gives. Check the pipeline, then run it.
+- **Runs**: every run with its results: relations and knowledge spaces as
+  Hasse diagrams, fit measures with how to read them, BLIM error rates, and
+  every student's state with what they are ready to learn. Each step shows
+  where its inputs came from and can be downloaded in the form the knowledge
+  graph reads.
+- **Saved pipelines**: pipelines kept under a name. Opening one puts its
+  steps in the builder with the latest data of the right kind, which can be
+  changed before running. Saving under the same name replaces the old version.
+- **Literature**: see [Literature](#literature).
+- **Knowledge graph** (when connected): see [The knowledge graph](#the-knowledge-graph).
+- **Account** (your name, top right): the key for services such as the MCP server.
+
+Everyone sees only their own data, runs and saved pipelines.
 
 ## Available analyses
 
-Analyses are grouped by the question they answer (`category`), so several
-packages can offer the same kind of analysis.
+Analyses are grouped by the question they answer, so several packages can
+offer the same kind of analysis and the user chooses between them.
 
-| Category | Id | Package | Inputs | Output |
+| Question | Id | Package | Inputs | Output |
 |---|---|---|---|---|
-| derive_structure | `daks.iita` | DAKS | responses | prerequisite relation |
-| derive_structure | `learning_spaces.iita` | learning_spaces (Python) | responses | prerequisite relation (same as `daks.iita`) |
-| derive_structure | `pks.ita` | pks | responses | prerequisite relation (item tree analysis: a different method from IITA) |
-| build_structure | `kst.space` | kst | prerequisite relation | knowledge structure |
-| build_structure | `daks.space` | DAKS | prerequisite relation | knowledge structure (same as `kst.space`) |
-| build_structure | `learning_spaces.space` | learning_spaces (Python) | prerequisite relation | knowledge structure (same as `kst.space`) |
-| build_structure | `kst.relation` | kst | knowledge structure | prerequisite relation of the structure |
-| build_structure | `daks.relation` | DAKS | knowledge structure | prerequisite relation of the structure (same as `kst.relation`) |
-| data_fit | `kst.validate` | kst | knowledge structure, responses | gamma, VC, DI, DA |
-| data_fit | `pks.blim` | pks | knowledge structure, responses | BLIM parameters and fit |
-| assessment | `kst.assess` | kst | knowledge structure, responses | state of every respondent, outer and inner fringe |
-| assessment | `pks.assess` | pks | knowledge structure, responses | most probable state of every respondent with its probability, fringes |
+| Derive a structure | `daks.iita` | DAKS | responses | prerequisite relation (inductive item tree analysis) |
+| Derive a structure | `learning_spaces.iita` | learning_spaces (Python) | responses | prerequisite relation (same as `daks.iita`) |
+| Derive a structure | `pks.ita` | pks | responses | prerequisite relation (item tree analysis: a different method from IITA) |
+| Build a structure | `kst.space` | kst | prerequisite relation | knowledge structure |
+| Build a structure | `daks.space` | DAKS | prerequisite relation | knowledge structure (same as `kst.space`) |
+| Build a structure | `learning_spaces.space` | learning_spaces (Python) | prerequisite relation | knowledge structure (same as `kst.space`) |
+| Build a structure | `kst.relation` | kst | knowledge structure | prerequisite relation of the structure |
+| Build a structure | `daks.relation` | DAKS | knowledge structure | prerequisite relation of the structure (same as `kst.relation`) |
+| Check fit | `kst.validate` | kst | knowledge structure, responses | gamma, VC, DI, DA |
+| Check fit | `pks.blim` | pks | knowledge structure, responses | BLIM parameters and fit |
+| Assess respondents | `kst.assess` | kst | knowledge structure, responses | state of every respondent, outer and inner fringe |
+| Assess respondents | `pks.assess` | pks | knowledge structure, responses | most probable state of every respondent with its probability, fringes |
 
-The full list by step, with descriptions of inputs, output and every
-parameter:
-
-```bash
-python -m ksplatform catalogue          # readable text
-python -m ksplatform catalogue --json   # for an interface or an MCP server
-```
-
-The same descriptions make every analysis a tool for AI assistants: see
-[mcp-server/README.md](mcp-server/README.md) and the tools in
-[mcp-server/tools.json](mcp-server/tools.json).
-
-Adding one: [docs/adding-an-analysis.md](docs/adding-an-analysis.md).
-
-How the packages, written independently and with different conventions, are
-combined into one platform, how that is checked, and what we learned:
-[docs/package-integration.md](docs/package-integration.md).
-
-## Running
-
-With Docker (R, packages and Python included):
-
-```bash
-docker compose run --rm app
-```
-
-Any command runs the same way inside the container, e.g.:
-
-```bash
-docker compose run --rm app python -m ksplatform catalogue
-```
-
-Locally, with R and the packages `jsonlite`, `kst`, `pks` (0.7-0 or newer)
-and `DAKS` installed:
-
-```bash
-pip install -e ".[dev,python]"
-pytest
-```
-
-## Example
-
-```python
-from ksplatform import KnowledgeStructure, PrerequisiteRelation, ResponseDataset, run_analysis
-
-dataset = ResponseDataset.from_csv_file("examples/data/chain_example.csv")
-iita = run_analysis("daks.iita", {"responses": dataset}, {"version": 2})
-iita.result["pairs"]        # [["a", "b"], ["a", "c"], ["b", "c"]]
-iita.environment            # R and package versions
-iita.input_hashes           # which exact data it ran on
-
-relation = PrerequisiteRelation.from_payload(iita.result)
-space = run_analysis("kst.space", {"relation": relation})
-space.result["states"]      # one 0/1 row per knowledge state
-
-structure = KnowledgeStructure.from_payload(space.result)
-fit = run_analysis("kst.validate", {"structure": structure, "responses": dataset})
-fit.result["gamma"], fit.result["di"]
-```
-
-## Pipelines
-
-The user chooses every step before anything runs: which analysis (package
-and function) and with which parameters, and where each input comes from
-(a data input or the output of an earlier step). The whole pipeline is
-checked first; `next_options` lists only the analyses that can be added at
-a given point, so an interface never offers a combination that cannot run.
-
-```bash
-python -m ksplatform check examples/pipelines/derive-check-assess.json --data responses=examples/data/chain_example.csv
-python -m ksplatform run   examples/pipelines/derive-check-assess.json --data responses=examples/data/chain_example.csv --out run.json
-```
-
-```python
-from ksplatform.pipelines import next_options, run_pipeline, validate
-```
-
-Every step's run carries the hash of its inputs, so the output of one step
-is recorded as the input of the next.
-
-## Structures from the knowledge graph
-
-Relations and spaces exported from the group's knowledge graph are read
-directly as data inputs, so a pipeline can start from them:
-
-```bash
-python -m ksplatform run examples/pipelines/from-graph.json \
-    --data relation=examples/graph-exports/pr-pisa-iita-v2.json \
-    --data responses=examples/data/pisa.csv
-```
-
-`examples/graph-exports/` holds real exports made with the graph's own tool.
-Tests check that the platform reads them with the hash the graph computed and
-that each one goes into kst, DAKS and learning_spaces and comes back unchanged.
-
-## The knowledge graph in the web interface
-
-With the graph's API running (`python -m api` in knowledge-graph-storage) and
-`KG_API_URL` set to its address, the menu gets **Knowledge graph**:
-
-- every structure in the graph (relations, knowledge spaces, Q-matrices,
-  learning progressions, competency mappings), filtered by kind and test;
-- one structure: what it says (Hasse diagram, Q-matrix table or links), where
-  it came from (method, parameters, software and people, inputs, hash) and
-  what it was made from;
-- **compare** it with others of the same kind over the same test: precision,
-  recall, F1 and the links that differ;
-- **use in a pipeline**: a relation or knowledge space is copied, byte for
-  byte, to the user's data and the builder opens with it;
-- on **Data**, *In the graph?* finds by hash what the graph already knows about
-  an uploaded response file;
-- on a run's page, **send to the knowledge graph** a step of `daks.iita`,
-  `pks.ita` or `kst.space`. The graph then reads the run from the platform's
-  API; the platform remembers the id it got there and offers it as the relation
-  a knowledge space was built from.
-
-The platform's server makes every call to the graph (`web/graph/client.py`),
-so browsers need no access to it. For the graph to read runs that users send
-it, give it a service key (an account that may read any run by id, and change
-nothing):
-
-```bash
-docker compose run --rm web python web/manage.py service_key   # prints the key
-```
-
-The graph sends it as `Authorization: Token <key>`. Without `KG_API_URL` the
-graph pages only say how to connect it; the rest of the platform does not
-depend on the graph.
-
-```bash
-KG_API_URL=http://host.docker.internal:8001 docker compose up web     # graph API on this computer
-```
+How these independently written packages are combined, how that is checked,
+and what we learned: [docs/package-integration.md](docs/package-integration.md).
+Adding an analysis: [docs/adding-an-analysis.md](docs/adding-an-analysis.md).
 
 ## Literature
 
@@ -193,51 +168,87 @@ follow more. A paper found in both sources, or under several topics, is kept
 once (by DOI or title). The page marks what is new since the person's last
 visit and filters by topic, source and words.
 
-Fetching runs by itself every 12 hours in the `literature` service, and on
-demand from the page:
+Fetching runs every 12 hours in the `literature` service, and on demand from
+the page. Each source is one class in `web/literature/sources.py`; another
+source is one more class. `GET /api/literature` gives the same list as JSON,
+and the MCP server offers it as `latest_publications`.
 
-```bash
-docker compose up web literature                              # the site, and fetching every 12 hours
-docker compose run --rm web python web/manage.py fetch_literature   # once
+## The knowledge graph
+
+The graph keeps structures from every source the group uses (data, experts,
+language models, QUERY, Learning Commons) with where each came from. The
+platform computes; the graph keeps and compares.
+
+To use both on one computer, make the graph's key once, here:
+
+```powershell
+docker compose run --rm web python web/manage.py service_key
 ```
 
-Each source is one class in `web/literature/sources.py`; another source is one
-more class. An OpenAlex key (free, `OPENALEX_API_KEY`) raises its daily
-allowance but is not needed. `GET /api/literature` gives the same list as
-JSON, and the MCP server offers it as `latest_publications`.
+and write it in the group's knowledge-graph-storage repository, in
+`infra/.env`, as `KG_PLATFORM_TOKEN=<the key>`. Then start the graph's API
+there (it needs Python 3.11 or newer):
 
-## Web interface
+```powershell
+py -3.13 -m venv .venv
+.venv\Scripts\python -m pip install -r api/requirements.txt
+.venv\Scripts\python -m api --files --platform http://localhost:8000
+```
 
-`docker compose up web`, then open http://localhost:8000/, create an account
-and sign in. Everyone sees only their own data, runs and saved pipelines.
+and the platform here, in another terminal:
 
-- **Data**: upload responses (`.csv`) or a structure (`.json`, e.g. from the
-  knowledge graph), and see what is stored.
-- **Build a pipeline**: choose the data, then add steps one by one. For each
-  step the page offers only the analyses that can use what came before,
-  grouped by the question they answer, with the package, a description and a
-  form for every parameter. Colours mark the kind of data each step takes and
-  gives. Check the pipeline, then run it.
-- **Runs**: every run with its results: relations and knowledge spaces as
-  Hasse diagrams, fit measures with how to read them, BLIM error rates, and
-  every student's state with what they are ready to learn. Each step shows
-  where its inputs came from and can be downloaded in the form the knowledge
-  graph reads. A run's steps can be saved as a pipeline from its page.
-- **Saved pipelines**: pipelines kept under a name. Opening one puts its
-  steps in the builder with the latest data of the right kind, which can be
-  changed before running, so the same analysis runs on new data in two clicks.
-  The builder saves too; saving under the same name replaces the old version.
-- **Account**: the key for services (see below).
+```powershell
+$env:KG_API_URL = "http://host.docker.internal:8001"
+docker compose up web literature
+```
 
-The builder uses the HTTP API below, so the page offers exactly what the API
-allows.
+The menu now has **Knowledge graph**:
 
-## Database and HTTP API
+- every structure in the graph (relations, knowledge spaces, Q-matrices,
+  learning progressions, competency mappings), filtered by kind and test;
+- one structure: what it says (Hasse diagram, Q-matrix table or links), where
+  it came from (method, parameters, software and people, inputs, hash) and
+  what it was made from;
+- **compare** it with others of the same kind over the same test: precision,
+  recall, F1 and the links that differ;
+- **use in a pipeline**: a relation or knowledge space over test items is
+  copied, byte for byte, to the user's data and the builder opens with it.
+  Relations between competencies, Q-matrices, progressions and mappings can be
+  viewed but not analysed yet. Checking fit and assessing students also needs
+  the responses to the same test, which the graph does not hold;
+- on **Data**, *In the graph?* finds by hash what the graph already knows about
+  an uploaded response file;
+- on a run's page, under a step's result, **send to the knowledge graph** a step of `daks.iita`,
+  `pks.ita` or `kst.space`. The graph then reads the run from the platform's
+  API; the platform remembers the id it got there and offers it as the relation
+  a knowledge space was built from.
 
-`web/` is a Django project around the core: it stores the data users bring
-(responses, relations, structures, byte for byte, with their hash) and every
-pipeline run with each step's result and provenance, in PostgreSQL. The
-whole API is JSON:
+The platform's server makes every call to the graph (`web/graph/client.py`),
+so browsers need no access to it. The service key belongs to an account that
+may read any run by its id, so the graph can read the runs users send it, but
+cannot change other people's data. The graph sends it as
+`Authorization: Token <key>`; making a new key stops the old one. Without `KG_API_URL` the rest of the platform
+works the same.
+
+Structures exported from the graph can also be used without it:
+`examples/graph-exports/` holds real exports, and tests check that the
+platform reads them with the hash the graph computed and that each one goes
+into kst, DAKS and learning_spaces and comes back unchanged.
+
+## MCP server for AI assistants
+
+`mcp-server/` lets an assistant that speaks the Model Context Protocol use the
+platform: upload data, run any analysis (each is a tool, described from the
+catalogue) or a whole pipeline, read results, and see the newest literature.
+It works through the HTTP API with a person's key from the Account page, so
+everything it runs is in that person's account. Setup and the list of tools:
+[mcp-server/README.md](mcp-server/README.md); every tool's description:
+[mcp-server/tools.json](mcp-server/tools.json).
+
+## HTTP API
+
+The web interface, the knowledge graph and the MCP server all use the same
+JSON API:
 
 | Endpoint | What |
 |---|---|
@@ -252,6 +263,7 @@ whole API is JSON:
 | `GET/POST /api/runs` | list / check, run and store a pipeline |
 | `GET /api/runs/<id>` | a run with every step's result and provenance |
 | `GET /api/runs/<id>/steps/<step>` | one step as `AnalysisRun.to_dict()`, the form the knowledge graph reads |
+| `GET /api/literature` | the newest publications (`topic`, `q`, `days`, `limit`) |
 
 `data` maps a pipeline's data inputs to dataset ids, e.g. `{"responses": "<id>"}`.
 
@@ -261,23 +273,79 @@ saved pipelines (someone else's id answers 404; no one signed in, 401):
 
 - a browser signed in to the platform; requests that change data must also
   send the CSRF token in the `X-CSRFToken` header, as the builder does;
-- a service (the knowledge graph's import, the MCP server) with a key, made
-  on the Account page and sent as `Authorization: Token <key>`. The service
-  acts as that person. A new key stops the old one from working.
+- a service with a key, made on the Account page and sent as
+  `Authorization: Token <key>`. The service acts as that person. A new key
+  stops the old one from working.
 
 ```bash
-docker compose up web     # API at http://localhost:8000/api/, admin at /admin/
-KEY=...                   # from http://localhost:8000/account
+KEY=...    # from http://localhost:8000/account
 curl -H "Authorization: Token $KEY" -F file=@examples/data/pisa.csv http://localhost:8000/api/datasets
 ```
 
-Stored data can also be browsed in Django's admin
-(`docker compose run --rm web python web/manage.py createsuperuser` first).
-Data and runs stored before accounts existed have no owner and are visible
-only there.
+## The core without the web
+
+`core/ksplatform` is independent of Django and can be used from Python or the
+command line, inside Docker or locally (with R and the packages `jsonlite`,
+`kst`, `pks` 0.7-0 or newer and `DAKS` installed, then `pip install -e ".[dev,python]"`).
+
+```bash
+docker compose run --rm app python -m ksplatform catalogue          # every analysis, readable
+docker compose run --rm app python -m ksplatform catalogue --json   # the same, for programs
+docker compose run --rm app python -m ksplatform run examples/pipelines/derive-check-assess.json \
+    --data responses=examples/data/chain_example.csv --out run.json
+```
+
+```python
+from ksplatform import KnowledgeStructure, PrerequisiteRelation, ResponseDataset, run_analysis
+
+dataset = ResponseDataset.from_csv_file("examples/data/chain_example.csv")
+iita = run_analysis("daks.iita", {"responses": dataset}, {"version": 2})
+iita.result["pairs"]        # [["a", "b"], ["a", "c"], ["b", "c"]]
+iita.environment            # R and package versions
+iita.input_hashes           # which exact data it ran on
+
+relation = PrerequisiteRelation.from_payload(iita.result)
+space = run_analysis("kst.space", {"relation": relation})
+
+structure = KnowledgeStructure.from_payload(space.result)
+fit = run_analysis("kst.validate", {"structure": structure, "responses": dataset})
+fit.result["gamma"], fit.result["di"]
+```
+
+**Pipelines.** The user chooses every step before anything runs: which
+analysis (package and function), with which parameters, and where each input
+comes from (a data input or an earlier step's output). The whole pipeline is
+checked first, and `next_options` lists only the analyses that can be added at
+a given point (`ksplatform.pipelines`: `next_options`, `validate`,
+`run_pipeline`). Every step records the hash of its inputs, so the output of
+one step is recorded as the input of the next.
+
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| `core/ksplatform/` | the core: data kinds, analyses (one module each, found automatically), runners (`Rscript`, Python), pipelines |
+| `r/` | one R script per analysis, JSON in and out; shared helpers in `common.R` |
+| `web/` | Django: database and HTTP API (`runs/`), pages (`ui/`), knowledge graph pages (`graph/`), literature (`literature/`) |
+| `mcp-server/` | MCP server: every analysis as a tool for AI assistants |
+| `examples/` | example data, pipelines and structures exported from the knowledge graph |
+| `tests/` | pytest suite |
+| `docs/` | design decisions and guides |
+| `journal/` | weekly work journal (in Serbian) |
+
+## Documentation
+
+| Document | About |
+|---|---|
+| [docs/package-integration.md](docs/package-integration.md) | how the packages differ, how they are combined, how it is checked, what we learned |
+| [docs/decisions.md](docs/decisions.md) | every design decision, with its date and reasons |
+| [docs/adding-an-analysis.md](docs/adding-an-analysis.md) | adding a package function as an analysis |
+| [docs/graph-integration.md](docs/graph-integration.md) | the contract with the knowledge graph |
+| [mcp-server/README.md](mcp-server/README.md) | the MCP server |
+| [journal/](journal/) | what was done each week |
 
 ## Conventions
 
 - A pair `(a, b)` means *a is a prerequisite of b*: whoever masters b also masters a.
 - Structures always carry the full list of items, so isolated items are not lost.
-- Code, names and comments are in English.
+- Code, names and comments are in English; the journal is in Serbian.
