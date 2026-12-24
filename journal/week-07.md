@@ -133,3 +133,16 @@ U ovoj nedelji se završava sav preostali rad na projektu:
 - Tehnički delovi (analize, literatura, graf znanja, MCP, HTTP API, jezgro
   bez weba) su ispod, kao referenca, sa spiskom sve dokumentacije.
 
+### Povezivanje sa grafom znanja (24. 12.)
+
+- Uvoz u grafu znanja sada šalje servisni ključ platforme
+  (`KG_PLATFORM_TOKEN`), pa radi i sa verzijom platforme koja ima naloge.
+  Izmena je pripremljena kao grana za zajednički repozitorijum, zajedno sa
+  pomeranjem submodula `platform/` na novu verziju.
+- Probano ceo krug, bez zamena u kodu: PISA odgovori → `daks.iita` i
+  `kst.space` na platformi → uvoz u graf, i preko API-ja i dugmetom u
+  interfejsu. Bez ključa ili sa pogrešnim ključem greška kaže šta nedostaje.
+- Provereno koje strukture iz grafa platforma može da analizira: 19 od 21
+  relacije i prostora znanja prolazi kroz kst. Dve relacije su između
+  kompetencija, a ne zadataka, i njih graf ne izvozi za platformu.
+- README dopunjen uputstvom za zajedničko pokretanje.

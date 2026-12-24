@@ -175,9 +175,34 @@ and the MCP server offers it as `latest_publications`.
 
 ## The knowledge graph
 
-With the graph's API running (`python -m api` in the group's
-knowledge-graph-storage repository) and `KG_API_URL` set to its address, the
-menu gets **Knowledge graph**:
+The graph keeps structures from every source the group uses (data, experts,
+language models, QUERY, Learning Commons) with where each came from. The
+platform computes; the graph keeps and compares.
+
+To use both on one computer, make the graph's key once, here:
+
+```powershell
+docker compose run --rm web python web/manage.py service_key
+```
+
+and write it in the group's knowledge-graph-storage repository, in
+`infra/.env`, as `KG_PLATFORM_TOKEN=<the key>`. Then start the graph's API
+there (it needs Python 3.11 or newer):
+
+```powershell
+py -3.13 -m venv .venv
+.venv\Scripts\python -m pip install -r api/requirements.txt
+.venv\Scripts\python -m api --files --platform http://localhost:8000
+```
+
+and the platform here, in another terminal:
+
+```powershell
+$env:KG_API_URL = "http://host.docker.internal:8001"
+docker compose up web literature
+```
+
+The menu now has **Knowledge graph**:
 
 - every structure in the graph (relations, knowledge spaces, Q-matrices,
   learning progressions, competency mappings), filtered by kind and test;
@@ -186,20 +211,23 @@ menu gets **Knowledge graph**:
   what it was made from;
 - **compare** it with others of the same kind over the same test: precision,
   recall, F1 and the links that differ;
-- **use in a pipeline**: a relation or knowledge space is copied, byte for
-  byte, to the user's data and the builder opens with it;
+- **use in a pipeline**: a relation or knowledge space over test items is
+  copied, byte for byte, to the user's data and the builder opens with it.
+  Relations between competencies, Q-matrices, progressions and mappings can be
+  viewed but not analysed yet. Checking fit and assessing students also needs
+  the responses to the same test, which the graph does not hold;
 - on **Data**, *In the graph?* finds by hash what the graph already knows about
   an uploaded response file;
-- on a run's page, **send to the knowledge graph** a step of `daks.iita`,
+- on a run's page, under a step's result, **send to the knowledge graph** a step of `daks.iita`,
   `pks.ita` or `kst.space`. The graph then reads the run from the platform's
   API; the platform remembers the id it got there and offers it as the relation
   a knowledge space was built from.
 
 The platform's server makes every call to the graph (`web/graph/client.py`),
-so browsers need no access to it. For the graph to read runs that users send
-it, give it a service key: an account that may read any run by id and change
-nothing (`manage.py service_key`, above). The graph sends it as
-`Authorization: Token <key>`. Without `KG_API_URL` the rest of the platform
+so browsers need no access to it. The service key belongs to an account that
+may read any run by its id, so the graph can read the runs users send it, but
+cannot change other people's data. The graph sends it as
+`Authorization: Token <key>`; making a new key stops the old one. Without `KG_API_URL` the rest of the platform
 works the same.
 
 Structures exported from the graph can also be used without it:
