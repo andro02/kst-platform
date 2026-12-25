@@ -30,3 +30,16 @@ def relation_in_graph(run, step):
         return ""
     found = SentStep.objects.filter(step__pipeline=run, step__step_id=source).first()
     return found.structure_id if found else ""
+
+
+@register.filter
+def plain_math(value) -> str:
+    from graph.reading import plain_math as to_text
+
+    return to_text(value)
+
+
+@register.filter
+def web_url(value) -> str:
+    """An address from the graph's data, only if a browser may safely follow it."""
+    return value if str(value or "").startswith(("https://", "http://")) else ""

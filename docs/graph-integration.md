@@ -51,7 +51,8 @@ else's run answers 404. The responses themselves did not change.
 
 The platform's web interface calls the graph's API from its server
 (`web/graph/`, setting `KG_API_URL`): `GET /api/structures`, `/structures/{id}`,
-`/content`, `/lineage`, `/export`, `/compare`, `/tests`, `/response-datasets`
+`/content`, `/lineage`, `/export`, `/provenance`, `/compare`, `/tests`,
+`/tests/{id}`, `/schemes/{id}`, `/schemes/{id}/counterparts`, `/response-datasets`
 and `POST /api/imports/platform-step` (with `relation` for a knowledge space
 when the graph has several equal relations). These are the graph's contract
 towards the platform; `tests/test_web_graph.py` records the answers it relies on.

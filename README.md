@@ -42,7 +42,7 @@ several minutes; later starts take seconds. When the log shows
 `Starting development server at http://0.0.0.0:8000/`, open
 **http://localhost:8000/** and create an account.
 
-`Ctrl+C` stops everything. `web` is the site; `literature` fetches new
+`Ctrl+C` stops the site; `docker compose stop` then stops the database too (nothing is deleted). `web` is the site; `literature` fetches new
 publications now and every 12 hours, and can be left out.
 
 ## First steps
@@ -209,8 +209,14 @@ The menu now has **Knowledge graph**:
 - one structure: what it says (Hasse diagram, Q-matrix table or links), where
   it came from (method, parameters, software and people, inputs, hash) and
   what it was made from;
-- **compare** it with others of the same kind over the same test: precision,
-  recall, F1 and the links that differ;
+- **compare** it with others of the same kind over the same test: relations and
+  knowledge spaces by precision, recall and the links or states that differ,
+  Q-matrices by the share of equal cells, Cohen's kappa and the cells that
+  differ, with the texts of the items and competencies;
+- **competencies and standards**: each competency with the Learning Commons
+  standard it matches, and the standards that come before and after it;
+- **download** the structure for the R and Python packages (a Q-matrix as CSV,
+  a relation or knowledge space as JSON) and its provenance (Turtle);
 - **use in a pipeline**: a relation or knowledge space over test items is
   copied, byte for byte, to the user's data and the builder opens with it.
   Relations between competencies, Q-matrices, progressions and mappings can be

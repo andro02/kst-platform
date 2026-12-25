@@ -33,6 +33,7 @@ services:
     build: .
     command: python web/manage.py migrate
     environment:
+      PYTHONUNBUFFERED: "1"   # show log lines at once
       DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
     depends_on:
       db:
@@ -46,6 +47,7 @@ services:
     build: .
     command: python web/manage.py runserver 0.0.0.0:8000
     environment:
+      PYTHONUNBUFFERED: "1"   # show log lines at once
       DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
       # the knowledge graph's API; e.g. KG_API_URL=http://host.docker.internal:8001 when it runs on this computer
       KG_API_URL: ${KG_API_URL:-}
@@ -67,6 +69,7 @@ services:
     build: .
     command: python web/manage.py fetch_literature --every 12
     environment:
+      PYTHONUNBUFFERED: "1"   # show log lines at once
       DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
       OPENALEX_API_KEY: ${OPENALEX_API_KEY:-}
     depends_on:

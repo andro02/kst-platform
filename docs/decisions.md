@@ -2,6 +2,23 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-25: The graph's pages show words, and measures by kind
+
+- **Each kind of structure has its own measures.** The graph compares
+  Q-matrices by cells (accuracy, Cohen's kappa) and knowledge spaces by states;
+  the page assumed the measures of relations and failed on the others. The
+  measures are now a table by kind (`web/graph/reading.py`). A kind it does not
+  know shows the numbers the graph gave, and a missing measure is a dash.
+- **Texts instead of ids.** Items and competencies are shown with the text or
+  label the graph has; the id stays next to it, because files use ids.
+- **Only structures over a test can start a pipeline.** A relation between
+  competencies has no test, so there are no responses to use it with, and the
+  graph does not export it.
+- **Unknown cells of a Q-matrix are written as NA** when it is downloaded, and
+  the page says so; the graph refuses to guess them.
+- **Fractions from Learning Commons are LaTeX**; the few commands it uses are
+  turned into plain text, so no formula library is needed.
+
 ## 2026-12-20: Literature from OpenAlex and arXiv, fetched by a scheduled command
 
 - **Two open sources that complement each other.** OpenAlex covers journals,
