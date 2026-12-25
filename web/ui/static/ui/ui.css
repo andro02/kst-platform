@@ -274,3 +274,20 @@ input[type="password"] { font: inherit; padding: .45em .6em; border: 1px solid #
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 input[type="search"] { font: inherit; padding: .45em .6em; border: 1px solid #9aa7b3; border-radius: var(--radius); background: var(--surface); color: var(--ink); }
 button.link.small { font-size: .85rem; }
+
+/* readable graph pages */
+.legend { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .8rem; margin: .75rem 0; }
+.legend dt { font-weight: 600; }
+.legend dd { margin: 0; }
+.downloads { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.graph-columns.wide { grid-template-columns: 1fr; }
+.graph-columns > section { min-width: 0; }
+.scroll { overflow-x: auto; }
+.competency { padding: 1.25rem 0; border-top: 1px solid var(--line); max-width: 52rem; }
+.competency h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+.competency h4 { margin: .9rem 0 .3rem; }
+.competency li { margin-bottom: .5rem; }
+.standard { padding-left: 1rem; border-left: 3px solid var(--line); }
+.standard h3 { margin: .2rem 0; }
+.nowrap { white-space: nowrap; }
+.legend + section { margin-top: 2rem; }

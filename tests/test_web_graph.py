@@ -33,8 +33,28 @@ STRUCTURES = [
     entry("pr-pisa-iita-v2", label="IITA, v = 2", content_hash="4758c49c8ab943466532820880489a96675929b48391f5fe5f837bd7c5c5bafe"),
     entry("pr-pisa-ita", label="ITA"),
     entry("ks-pisa-iita-v2", kind="knowledge_space", label="Space of IITA v = 2"),
-    entry("qm-T1", kind="q_matrix", test="T1", label="Q-matrix for T1"),
+    entry("ks-pisa-other", kind="knowledge_space", label="Another space"),
+    entry("qm-T1", kind="q_matrix", test="T1", scheme="K", label="Q-matrix for T1"),
+    entry("qm-T1-llm", kind="q_matrix", test="T1", scheme="K", label="Q-matrix from a model"),
+    entry("pr-K", test=None, scheme="K", label="Order of competencies"),
+    entry("cm-K", kind="competency_mapping", test=None, from_scheme="K", to_scheme="LC", label="K to standards"),
 ]
+TESTS = {"pisa-2003-daks": [{"id": "a", "text": None}],
+         "T1": [{"id": "i1", "text": "2/5 + 12/8 = ?"}, {"id": "i2", "text": None}]}
+SCHEMES = {"K": [{"id": "c1", "label": "Common denominator"}, {"id": "c2", "label": "Reducing"}],
+           "LC": [{"id": "uuid-1", "label": "5.NF.A.1"}]}
+COUNTERPARTS = {"scheme": "K", "label": None, "competencies": [
+    {"id": "c1", "label": "Common denominator", "definition": None, "url": None, "counterparts": [{
+        "mapping": "cm-K", "scheme": "LC", "match": "broadMatch", "status": "proposed", "rationale": "Same skill.",
+        "counterpart": {"id": "uuid-1", "label": "5.NF.A.1", "url": "https://standards.test/1",
+                        "definition": "Add fractions, e.g. $\\frac{2}{3} + \\frac{5}{4}$."},
+        "links": [
+            {"relation": "buildsOn", "mapped_from": ["c2"], "structure": "lp",
+             "competency": {"id": "uuid-2", "label": "4.NF.A.1", "definition": "Equivalent fractions.",
+                            "url": "javascript:alert(1)"}},
+            {"relation": "buildsTowards", "mapped_from": [], "structure": "lp",
+             "competency": {"id": "uuid-3", "label": "6.NS.A.1", "definition": "Divide.", "url": None}}]}]},
+    {"id": "c2", "label": "Reducing", "definition": None, "url": None, "counterparts": []}]}
 
 
 class FakeGraph:
@@ -52,6 +72,14 @@ class FakeGraph:
                                    and (not query.get("test") or s["test"] == query["test"])]}
         if path == "tests":
             return {"tests": [{"id": "pisa-2003-daks", "label": "PISA 2003", "items": 5}]}
+        if path.startswith("tests/"):
+            return {"id": path[6:], "label": None, "items": TESTS[path[6:]]}
+        if path == "schemes/K/counterparts":
+            return json.loads(json.dumps(COUNTERPARTS))
+        if path.startswith("schemes/"):
+            if path.split("/")[1] not in SCHEMES:
+                raise client.GraphError("no such scheme", 404)
+            return {"id": path[8:], "label": None, "competencies": SCHEMES[path[8:]]}
         if path.startswith("structures/"):
             parts = path.split("/")
             found = next((s for s in STRUCTURES if s["id"] == parts[1]), None)
@@ -69,6 +97,12 @@ class FakeGraph:
                 if found["kind"] == "q_matrix":
                     return {"id": found["id"], "kind": "q_matrix", "items": ["i1", "i2"],
                             "competencies": ["c1"], "cells": [[1], [None]]}
+                if found["kind"] == "competency_mapping":
+                    return {"id": found["id"], "kind": found["kind"], "links": [
+                        {"competency": "c1", "match": "broadMatch", "counterpart": "uuid-1", "status": "proposed"}]}
+                if not found["test"]:
+                    return {"id": found["id"], "kind": found["kind"], "level": "competency", "nodes": ["c1", "c2"],
+                            "pairs": [["c1", "c2"]], "direct": [["c1", "c2"]]}
                 return {"id": found["id"], "kind": found["kind"], "level": "item", "nodes": ["a", "b", "c"],
                         "pairs": [["a", "b"], ["b", "c"], ["a", "c"]], "direct": [["a", "b"], ["b", "c"]]}
             if parts[2] == "lineage":
@@ -76,11 +110,32 @@ class FakeGraph:
                     {"node": f"structure/{found['id']}", "kind": found["kind"], "label": None},
                     {"node": "source/responses-pisa", "kind": "response_dataset", "label": "PISA responses"}],
                     "edges": [{"from": f"structure/{found['id']}", "to": "source/responses-pisa"}]}
+            if parts[2] == "provenance":
+                return b"@prefix prov: <http://www.w3.org/ns/prov#> ."
             if parts[2] == "export":
+                if not found["test"]:
+                    raise client.GraphError("no relation with covered items in the store", 400)
+                if found["kind"] == "q_matrix":
+                    if not query.get("unknown"):
+                        raise client.GraphError("unknown cells i2 / c1", 400)
+                    return b"item,c1\ni1,1\ni2,NA\n"
                 return RELATION_EXPORT
         if path == "compare":
-            if query["reference"] == "qm-T1":
+            if query["reference"] == "qm-T1" and "pr-pisa-ita" in query["candidate"]:
                 raise client.GraphError("structures over different tests", 400)
+            if query["reference"] == "qm-T1":
+                return {"reference": "qm-T1", "kind": "q_matrix", "mode": None, "results": [{
+                    "candidate": "qm-T1-llm",
+                    "measures": {"cells": 4, "unknown": 1, "tp": 1, "tn": 1, "fp": 1, "fn": 0, "accuracy": 0.75,
+                                 "hamming": 1, "tpr": 1.0, "tnr": 0.5, "kappa": None},
+                    "differences": {"cells": [{"item": "i1", "competency": "c1", "reference": 0, "candidate": 1}]}}]}
+            if query["reference"] == "ks-pisa-iita-v2":
+                return {"reference": query["reference"], "kind": "knowledge_space", "mode": None, "results": [{
+                    "candidate": "ks-pisa-other",
+                    "measures": {"common": 6, "only_reference": 2, "only_candidate": 0, "precision": 1.0,
+                                 "recall": 0.75, "symmetric_difference": 2, "distance_candidate_to_reference": 0.0,
+                                 "distance_reference_to_candidate": 0.5},
+                    "differences": {"only_reference": [["a", "b", "c"], ["a", "b"]], "only_candidate": [[]]}}]}
             return {"reference": query["reference"], "kind": "prerequisite_relation", "mode": "closure",
                     "results": [{"candidate": c, "measures": {"precision": 1.0, "recall": 0.5, "f1": 0.667, "shd": 4},
                                  "differences": {"only_reference": [["a", "b"]], "only_candidate": []}}
@@ -160,6 +215,7 @@ def test_other_kinds_are_shown_but_not_offered_as_data(client, graph):
     page = client.get("/graph/structures/qm-T1").content.decode()
     assert "q-matrix" in page and "?" in page
     assert "Use in a pipeline" not in page
+    assert "2/5 + 12/8 = ?" in page and "Common denominator" in page           # texts, not only ids
     space = client.get("/graph/structures/ks-pisa-iita-v2").content.decode()
     assert 'class="hasse' in space and "Use in a pipeline" in space
 
@@ -182,6 +238,90 @@ def test_compare_explains_a_refusal(client, graph):
     assert "cannot be compared" in response.content.decode()
     response = client.get("/graph/compare?reference=pr-pisa-iita-v1", follow=True)
     assert "Choose at least one" in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_compare_q_matrices_with_their_own_measures(client, graph):
+    page = client.get("/graph/compare?reference=qm-T1&candidate=qm-T1-llm").content.decode()
+    assert "75.0 %" in page and "Same cells" in page and "Cohen&#x27;s kappa" in page
+    assert "Precision" not in page
+    assert '<td class="num">–</td>' in page                                    # kappa the graph could not compute
+    assert "2/5 + 12/8 = ?" in page and "c1: Common denominator" in page       # what differs, in words
+    assert '<td class="nowrap">not required</td><td class="nowrap">required</td>' in page
+
+
+@pytest.mark.django_db
+def test_compare_knowledge_spaces_by_their_states(client, graph):
+    page = client.get("/graph/compare?reference=ks-pisa-iita-v2&candidate=ks-pisa-other").content.decode()
+    assert "Shared states" in page and "F1" not in page and "before" not in page
+    assert "<li>{a, b}</li>" in page and "<li>{a, b, c}</li>" in page and "{} (nothing mastered)" in page
+
+
+def test_a_kind_this_page_does_not_know_shows_what_the_graph_gave():
+    from graph import reading
+
+    [measure] = reading.measures_of("something_new", [{"measures": {"new_measure": 0.5, "note": "x"}}])
+    assert measure.title == "New measure" and reading.show(0.5, measure.form) == "0.50"
+    assert reading.show("", "percent") == reading.show(None, "count") == "–"
+
+
+# --- competencies, standards and files ------------------------------------------------------
+
+
+@pytest.mark.django_db
+def test_competencies_with_their_standards(client, graph):
+    assert 'href="/graph/competencies/K"' in client.get("/graph/").content.decode()
+    assert 'href="/graph/competencies/K"' in client.get("/graph/structures/cm-K").content.decode()
+    page = client.get("/graph/competencies/K").content.decode()
+    assert "1 of 2 have a match" in page and "No matching standard was found" in page
+    assert "Is part of the broader" in page and "proposed, not reviewed yet" in page
+    assert 'href="https://standards.test/1"' in page and "2/3 + 5/4" in page
+    assert "5.NF.A.1 builds on" in page and "5.NF.A.1 builds towards" in page
+    assert "Our competencies matched to it: c2 (Reducing)" in page
+    assert "javascript:" not in page                                          # an address from the data
+    assert client.get("/graph/competencies/nope").status_code == 404
+
+
+@pytest.mark.django_db
+def test_links_between_competencies_are_named(client, graph):
+    page = client.get("/graph/structures/cm-K").content.decode()
+    assert "Common denominator <i>part of the broader</i> 5.NF.A.1" in page and "uuid-1" not in page
+
+
+@pytest.mark.django_db
+def test_download_a_structure_and_its_provenance(client, graph):
+    relation = client.get("/graph/structures/pr-pisa-iita-v2/export")
+    assert relation.content == RELATION_EXPORT
+    assert relation["Content-Disposition"] == 'attachment; filename="pr-pisa-iita-v2.json"'
+    matrix = client.get("/graph/structures/qm-T1/export")                     # has an unknown cell
+    assert b"i2,NA" in matrix.content and "qm-T1.csv" in matrix["Content-Disposition"]
+    provenance = client.get("/graph/structures/qm-T1/provenance")
+    assert provenance["Content-Type"].startswith("text/turtle") and b"prov#" in provenance.content
+    assert client.get("/graph/structures/nope/export").status_code == 404
+
+
+@pytest.mark.django_db
+def test_a_relation_between_competencies_is_not_offered_as_data_or_file(client, user, graph):
+    page = client.get("/graph/structures/pr-K").content.decode()
+    assert "Use in a pipeline" not in page and "Download as" not in page and "Download provenance" in page
+    assert "<dt>c1</dt><dd>Common denominator</dd>" in page
+    refused = client.post("/graph/structures/pr-K/use", follow=True).content.decode()
+    assert "can start a pipeline" in refused and not Dataset.objects.filter(owner=user).exists()
+    assert "cannot give this file" in client.get("/graph/structures/pr-K/export", follow=True).content.decode()
+
+
+@pytest.mark.parametrize("latex, text", [
+    ("$\\frac{a}{b}$ is", "a/b is"),
+    ("$\\frac{(n \\times a)}{(n \\times b)}$", "(n × a)/(n × b)"),
+    ("$\\frac{a+b}{c}$", "(a+b)/c"),
+    ("*For example, 1/2*", "For example, 1/2"),
+    ("costs $5 or $6", "costs $5 or $6"),
+    (None, ""),
+])
+def test_fractions_are_shown_as_text(latex, text):
+    from graph.reading import plain_math
+
+    assert plain_math(latex) == text
 
 
 # --- a structure from the graph as data -----------------------------------------------------

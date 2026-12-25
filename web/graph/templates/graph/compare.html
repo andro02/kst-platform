@@ -9,21 +9,18 @@
 {% if result.mode == "closure" %}Relations are compared with everything they imply (their transitive closure), so the same order written differently counts as the same.{% endif %}</p>
 
 <table class="table">
-  <thead><tr><th>Structure</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">Differences</th></tr></thead>
+  <thead><tr><th>Structure</th>{% for m in measures %}<th class="num">{{ m.title }}</th>{% endfor %}</tr></thead>
   <tbody>
     {% for r in rows %}
     <tr>
       <td><a href="{% url 'graph:structure' r.candidate %}">{{ r.structure.label|default:r.candidate }}</a></td>
-      <td class="num">{{ r.measures.precision|percent }}</td>
-      <td class="num">{{ r.measures.recall|percent }}</td>
-      <td class="num">{{ r.measures.f1|percent }}</td>
-      <td class="num">{% firstof r.measures.shd r.measures.hamming "–" %}</td>
+      {% for value in r.values %}<td class="num">{{ value }}</td>{% endfor %}
     </tr>
     {% endfor %}
   </tbody>
 </table>
-<p class="small muted">Precision: how much of what the structure states the reference also states. Recall: how much of
-the reference the structure finds. Differences: how many links (or cells) would have to change to make them equal.</p>
+<dl class="legend small">{% for m in measures %}{% if m.meaning %}<dt>{{ m.title }}</dt><dd>{{ m.meaning }}</dd>{% endif %}{% endfor %}</dl>
+{% include "graph/_legend.html" %}
 
 {% for r in rows %}
 <section aria-labelledby="diff-{{ forloop.counter }}">
@@ -31,11 +28,11 @@ the reference the structure finds. Differences: how many links (or cells) would 
   {% with d=r.differences %}
   {% if d.cells %}
     <table class="table"><thead><tr><th>Item</th><th>Competency</th><th>Reference</th><th>This one</th></tr></thead>
-    <tbody>{% for c in d.cells %}<tr><td>{{ c.item }}</td><td>{{ c.competency }}</td><td>{{ c.reference|default_if_none:"?" }}</td><td>{{ c.candidate|default_if_none:"?" }}</td></tr>{% endfor %}</tbody></table>
+    <tbody>{% for c in d.cells %}<tr><td>{% if c.item_text %}{{ c.item_text }} <small class="muted">{{ c.item }}</small>{% else %}{{ c.item }}{% endif %}</td><td>{{ c.competency }}{% if c.competency_text %}: {{ c.competency_text }}{% endif %}</td><td class="nowrap">{{ c.reference }}</td><td class="nowrap">{{ c.candidate }}</td></tr>{% endfor %}</tbody></table>
   {% elif d.only_reference or d.only_candidate %}
     <div class="graph-columns">
-      <div><h3>Only in the reference</h3>{% if d.only_reference %}<ul>{% for p in d.only_reference %}<li>{{ p.0 }} before {{ p.1 }}</li>{% endfor %}</ul>{% else %}<p class="muted">Nothing.</p>{% endif %}</div>
-      <div><h3>Only in this one</h3>{% if d.only_candidate %}<ul>{% for p in d.only_candidate %}<li>{{ p.0 }} before {{ p.1 }}</li>{% endfor %}</ul>{% else %}<p class="muted">Nothing.</p>{% endif %}</div>
+      <div><h3>Only in the reference</h3>{% if d.only_reference %}<ul>{% for p in d.only_reference %}<li>{{ p }}</li>{% endfor %}</ul>{% else %}<p class="muted">Nothing.</p>{% endif %}</div>
+      <div><h3>Only in this one</h3>{% if d.only_candidate %}<ul>{% for p in d.only_candidate %}<li>{{ p }}</li>{% endfor %}</ul>{% else %}<p class="muted">Nothing.</p>{% endif %}</div>
     </div>
   {% else %}
     <p>The same as the reference.</p>

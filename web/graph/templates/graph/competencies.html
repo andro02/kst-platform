@@ -1,0 +1,38 @@
+{% extends "ui/base.html" %}
+{% load graph_extras %}
+{% block title %}Competencies and standards · Knowledge graph{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'graph:structures' %}">Knowledge graph</a></p>
+<h1>Competencies and standards</h1>
+<p class="lead">The competencies of <b>{{ scheme.label|default:scheme.scheme }}</b>, the standard each one matches in
+Learning Commons, and the standards that come before and after it. {{ matched }} of {{ scheme.competencies|length }} have a match.</p>
+
+{% for c in scheme.competencies %}
+<section class="competency" aria-labelledby="competency-{{ forloop.counter }}">
+  <h2 id="competency-{{ forloop.counter }}"><span class="tag">{{ c.id }}</span> {{ c.label|default:c.id }}</h2>
+  {% if c.definition %}<p>{{ c.definition|plain_math }}</p>{% endif %}
+  {% for m in c.counterparts %}
+  <div class="standard">
+    <p class="muted">Is {{ m.match_label }}{% if m.status == "proposed" %} <span class="tag">proposed, not reviewed yet</span>{% elif m.status %} <span class="tag">{{ m.status }}</span>{% endif %}</p>
+    <h3>{% if m.counterpart.url|web_url %}<a href="{{ m.counterpart.url }}" rel="noopener" target="_blank">{{ m.counterpart.label|default:m.counterpart.id }}</a>{% else %}{{ m.counterpart.label|default:m.counterpart.id }}{% endif %}</h3>
+    {% if m.counterpart.definition %}<p>{{ m.counterpart.definition|plain_math }}</p>{% endif %}
+    {% if m.rationale %}<details><summary>Why they match</summary><p>{{ m.rationale }}</p></details>{% endif %}
+    {% for relation, links in m.groups %}
+    <h4>{{ m.counterpart.label|default:"This standard" }} {{ relation }}</h4>
+    <ul>
+      {% for link in links %}
+      <li><b>{% if link.competency.url|web_url %}<a href="{{ link.competency.url }}" rel="noopener" target="_blank">{{ link.competency.label|default:link.competency.id }}</a>{% else %}{{ link.competency.label|default:link.competency.id }}{% endif %}</b>
+        {{ link.competency.definition|plain_math }}
+        {% if link.ours %}<br><span class="small muted">Our competencies matched to it: {% for id, label in link.ours %}{{ id }} ({{ label }}){% if not forloop.last %}; {% endif %}{% endfor %}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+  </div>
+  {% empty %}
+  <p class="empty">No matching standard was found.</p>
+  {% endfor %}
+</section>
+{% empty %}
+<p class="empty">This scheme has no competencies.</p>
+{% endfor %}
+{% endblock %}

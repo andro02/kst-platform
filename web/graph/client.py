@@ -87,9 +87,16 @@ def lineage(structure_id: str) -> dict:
     return _request("GET", f"structures/{quote(structure_id, safe='')}/lineage")
 
 
-def export(structure_id: str) -> bytes:
-    """The structure as a file the platform (and the R and Python packages) read unchanged."""
-    return _request("GET", f"structures/{quote(structure_id, safe='')}/export", raw=True)
+def export(structure_id: str, unknown: str = "") -> bytes:
+    """The structure as a file the platform (and the R and Python packages) read unchanged.
+
+    A Q-matrix with unknown cells is refused unless `unknown` says how to write them (NA)."""
+    return _request("GET", f"structures/{quote(structure_id, safe='')}/export", query={"unknown": unknown}, raw=True)
+
+
+def provenance_file(structure_id: str) -> bytes:
+    """Where the structure came from, as a Turtle file (PROV-O)."""
+    return _request("GET", f"structures/{quote(structure_id, safe='')}/provenance", raw=True)
 
 
 def compare(reference: str, candidates: list[str]) -> dict:
@@ -98,6 +105,21 @@ def compare(reference: str, candidates: list[str]) -> dict:
 
 def tests() -> list[dict]:
     return _request("GET", "tests")["tests"]
+
+
+def test(test_id: str) -> dict:
+    """A test with the texts of its items."""
+    return _request("GET", f"tests/{quote(test_id, safe='')}")
+
+
+def scheme(scheme_id: str) -> dict:
+    """A competency scheme with its competencies."""
+    return _request("GET", f"schemes/{quote(scheme_id, safe='')}")
+
+
+def counterparts(scheme_id: str) -> dict:
+    """The scheme's competencies with what they match in other schemes, and how those are linked."""
+    return _request("GET", f"schemes/{quote(scheme_id, safe='')}/counterparts")
 
 
 def response_datasets(sha256: str) -> list[dict]:

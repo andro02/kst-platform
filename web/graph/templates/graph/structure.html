@@ -21,21 +21,32 @@
 </div>
 {% endif %}
 
-<div class="graph-columns">
+<p class="downloads">
+  {% if s.exportable %}<a class="button secondary small-button" href="{% url 'graph:download' s.id %}">Download as {% if s.kind == "q_matrix" %}CSV{% else %}JSON{% endif %}</a>{% endif %}
+  <a class="button secondary small-button" href="{% url 'graph:provenance' s.id %}">Download provenance</a>
+  {% if unknown_cells %}<span class="small muted">Unknown cells are written as NA.</span>{% endif %}
+</p>
+{% if s.from_scheme %}<p><a href="{% url 'graph:competencies' s.from_scheme %}">See each competency with its standard</a></p>{% endif %}
+
+<div class="graph-columns{% if s.kind == 'q_matrix' %} wide{% endif %}">
   <section aria-labelledby="content-title">
     <h2 id="content-title">What it says</h2>
     {% if diagram %}
       {{ diagram|safe }}
       {% if s.kind == "prerequisite_relation" %}<p class="small muted">Each line goes up from a prerequisite to what builds on it; only direct links are drawn.</p>{% endif %}
+      {% include "graph/_legend.html" %}
     {% elif s.kind == "knowledge_space" %}
       <p>{{ content.states|length }} states: too many to draw.</p>
+      {% include "graph/_legend.html" %}
     {% elif s.kind == "q_matrix" %}
       <div class="scroll"><table class="table q-matrix">
-        <thead><tr><th>Item</th>{% for c in content.competencies %}<th>{{ c }}</th>{% endfor %}</tr></thead>
-        <tbody>{% for item, row in q_rows %}<tr><th>{{ item }}</th>{% for cell in row %}<td class="num">{% if cell is None %}?{% else %}{{ cell }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        <thead><tr><th>Item</th>{% for c, text in q_columns %}<th class="num"{% if text %} title="{{ text }}"{% endif %}>{{ c }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for item, text, row in q_rows %}<tr><th>{% if text %}{{ text }} <small class="muted">{{ item }}</small>{% else %}{{ item }}{% endif %}</th>{% for cell in row %}<td class="num">{% if cell is None %}?{% else %}{{ cell }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
       </table></div>
-    {% elif content.links %}
-      <ul class="links">{% for link in content.links %}<li>{% if link.from %}{{ link.from }} <i>{{ link.relation }}</i> {{ link.to }}{% else %}{{ link.competency }} <i>{{ link.match }}</i> {{ link.counterpart }}{% if link.status %} ({{ link.status }}){% endif %}{% endif %}</li>{% endfor %}</ul>
+      <p class="small muted">1: solving the item requires the competency. 0: it does not.{% if unknown_cells %} ?: unknown.{% endif %}</p>
+      <dl class="legend">{% for c, text in q_columns %}{% if text %}<dt>{{ c }}</dt><dd>{{ text }}</dd>{% endif %}{% endfor %}</dl>
+    {% elif links %}
+      <ul class="links">{% for link in links %}<li>{{ link.from }} <i>{{ link.relation }}</i> {{ link.to }}{% if link.status %} <span class="small muted">({{ link.status }})</span>{% endif %}</li>{% endfor %}</ul>
     {% else %}
       <pre class="small">{{ content }}</pre>
     {% endif %}

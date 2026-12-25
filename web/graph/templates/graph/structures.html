@@ -6,6 +6,11 @@
 Relations and knowledge spaces can start a pipeline here; any two structures of one kind over the
 same test can be compared.</p>
 
+{% if mapped_schemes %}
+<p>Competencies matched to Learning Commons standards:
+  {% for scheme in mapped_schemes %}<a href="{% url 'graph:competencies' scheme %}">{{ scheme }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+{% endif %}
+
 <form method="get" class="filters">
   <label class="field"><span>Kind</span>
     <select name="kind">
@@ -30,7 +35,7 @@ same test can be compared.</p>
     <tr>
       <td><a href="{% url 'graph:structure' s.id %}">{{ s.label|default:s.id }}</a><br><code class="small muted">{{ s.id }}</code></td>
       <td>{% include "graph/_kind.html" with kind=s.kind label=s.kind_label %}</td>
-      <td>{{ s.test|default:"–" }}</td>
+      <td>{{ s.test_label|default:"–"|truncatechars:60 }}</td>
       <td>{{ s.activity_label|default:"–" }}</td>
       <td>{{ s.made_by|default:"–" }}</td>
     </tr>

@@ -152,3 +152,19 @@ U ovoj nedelji se završava sav preostali rad na projektu:
 - Nađena greška: na praznoj bazi su sajt i servis za literaturu istovremeno
   pravili tabele, pa je jedan od njih padao. Sada to radi poseban servis
   `migrate`, a ostali ga čekaju.
+
+### Stranice grafa: poređenje, standardi i preuzimanje (25. 12.)
+
+- Ispravljeno poređenje: stranica je radila samo za relacije preduslova, a za
+  Q-matrice i prostore znanja je pucala. Sada svaka vrsta ima svoje mere
+  (za Q-matrice udeo istih polja i Cohenova kapa, za prostore zajednička i
+  različita stanja).
+- Nova stranica **Competencies and standards**: svaka veština sa standardom iz
+  Learning Commons-a kom odgovara i standardima koji dolaze pre i posle njega.
+- Preuzimanje strukture za R i Python pakete (CSV ili JSON) i njenog porekla
+  (Turtle).
+- Umesto oznaka se prikazuju tekstovi zadataka i nazivi veština.
+- „Use in a pipeline“ se više ne nudi za relacije između kompetencija.
+- Ispis servera se u Dockeru vidi odmah.
+- Provereno nad pravim API-jem grafa: otvoreno je svih 219 stranica (sve
+  strukture, preuzimanja i sva moguća poređenja), bez greške.
