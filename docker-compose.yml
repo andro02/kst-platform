@@ -26,11 +26,25 @@ services:
     volumes:
       - .:/app
 
+  # Creates or updates the database tables once, before anything that uses them starts.
+  # The site and the literature service both wait for it: two migrations at the same
+  # time on an empty database fail.
+  migrate:
+    build: .
+    command: python web/manage.py migrate
+    environment:
+      DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/app
+
   # The site at http://localhost:8000/ (API at /api/, admin at /admin/):
   # docker compose up web
   web:
     build: .
-    command: sh -c "python web/manage.py migrate && python web/manage.py runserver 0.0.0.0:8000"
+    command: python web/manage.py runserver 0.0.0.0:8000
     environment:
       DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
       # the knowledge graph's API; e.g. KG_API_URL=http://host.docker.internal:8001 when it runs on this computer
@@ -42,6 +56,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     volumes:
       - .:/app
 
@@ -49,13 +65,15 @@ services:
   # docker compose up web literature
   literature:
     build: .
-    command: sh -c "python web/manage.py migrate && python web/manage.py fetch_literature --every 12"
+    command: python web/manage.py fetch_literature --every 12
     environment:
       DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
       OPENALEX_API_KEY: ${OPENALEX_API_KEY:-}
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     volumes:
       - .:/app
 

@@ -146,3 +146,9 @@ U ovoj nedelji se završava sav preostali rad na projektu:
   relacije i prostora znanja prolazi kroz kst. Dve relacije su između
   kompetencija, a ne zadataka, i njih graf ne izvozi za platformu.
 - README dopunjen uputstvom za zajedničko pokretanje.
+
+### Prvo pokretanje na praznoj bazi (25. 12.)
+
+- Nađena greška: na praznoj bazi su sajt i servis za literaturu istovremeno
+  pravili tabele, pa je jedan od njih padao. Sada to radi poseban servis
+  `migrate`, a ostali ga čekaju.
