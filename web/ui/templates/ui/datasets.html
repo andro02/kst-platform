@@ -13,9 +13,10 @@ already exists, such as one exported from the knowledge graph.</p>
     {% csrf_token %}
     <label class="field">
       <span>File</span>
-      <input type="file" name="file" accept=".csv,.json" required>
-      <small>A <b>.csv</b> of responses: a header row with the item ids, then one row of 0 and 1
-        per student. Or a <b>.json</b> relation (<code>items</code>, <code>pairs</code>) or knowledge
+      <input type="file" name="file" accept=".csv,.tsv,.txt,.xlsx,.json" required>
+      <small>Responses as <b>.csv</b> or <b>.xlsx</b>: a header row with the item ids, then one row of 0 and 1
+        per student. The first column may name the students; codes are better than names, since this says
+        what a person can and cannot do. Only you see them. Or a <b>.json</b> relation (<code>items</code>, <code>pairs</code>) or knowledge
         structure (<code>items</code>, <code>states</code>).</small>
     </label>
     <label class="field">
@@ -38,7 +39,7 @@ already exists, such as one exported from the knowledge graph.</p>
     <tbody>
       {% for d in datasets %}
       <tr>
-        <td>{{ d.name }}</td>
+        <td><a href="{% url 'ui:dataset' d.pk %}">{{ d.name }}</a></td>
         <td><span class="kind kind-{{ d.kind }}">{{ kind_labels|get:d.kind }}</span></td>
         <td>{{ d.items|item_list }}</td>
         <td class="num">{{ d.size }}{% if d.kind == 'responses' %} students{% elif d.kind == 'prerequisite_relation' %} links{% else %} states{% endif %}</td>

@@ -20,6 +20,9 @@ USABLE_KINDS = {"prerequisite_relation": "prerequisite_relation", "knowledge_spa
 # Steps the graph can import (its POST /api/imports/platform-step).
 IMPORTABLE_ANALYSES = {"daks.iita", "pks.ita", "kst.space"}
 
+# For an analysis the graph does not take, the one that gives the same result and that it does take.
+SAME_RESULT = {"learning_spaces.iita": "daks.iita", "daks.space": "kst.space", "learning_spaces.space": "kst.space"}
+
 KIND_LABELS = {
     "prerequisite_relation": "Prerequisite relation",
     "knowledge_space": "Knowledge space",

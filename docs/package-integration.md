@@ -206,6 +206,10 @@ Because the main risk is a plausible wrong result, correctness is checked by
    likelihood is the same for any structure; the interface explains how to read
    fit measures, and `kst.validate` is preferable for comparing structures on
    few items.
+9. **A clear error can still be a wrong one.** DAKS's IITA and its Python port
+   refuse some small, orderly classes with "each item must be solved at least
+   once" although every item was solved; the real reason is an item without
+   counterexamples. An adapter has to translate errors too, not only results.
 
 ## 6. Limits and next steps
 

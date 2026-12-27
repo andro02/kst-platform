@@ -1,7 +1,7 @@
 import pytest
 
 from conftest import requires_r
-from ksplatform import ParameterError, ResponseDataset, run_analysis
+from ksplatform import AnalysisError, ParameterError, ResponseDataset, run_analysis
 
 pytestmark = requires_r
 
@@ -34,3 +34,14 @@ def test_invalid_version_is_reported():
     dataset = ResponseDataset.from_csv_bytes(b"a,b\n1,0\n1,1\n0,0\n")
     with pytest.raises(ParameterError, match="version"):
         run_analysis("daks.iita", {"responses": dataset}, {"version": 7})
+
+
+@requires_r
+@pytest.mark.parametrize("analysis", ["daks.iita", "learning_spaces.iita"])
+@pytest.mark.parametrize("data, message", [
+    (b"a,b\n1,0\n1,1\n0,0\n", "everyone who solved b solved all the other items"),     # the packages say "each item must be solved"
+    (b"a,b,c\n1,0,0\n0,1,0\n", "nobody solved c"),
+])
+def test_a_refusal_says_what_is_wrong_with_the_responses(analysis, data, message):
+    with pytest.raises(AnalysisError, match=message):
+        run_analysis(analysis, {"responses": ResponseDataset.from_csv_bytes(data)})

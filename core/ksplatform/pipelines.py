@@ -21,6 +21,7 @@ an MCP client:
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 
 from .analyses import AnalysisRun, ParameterError, get_analysis, list_analyses, run_analysis
@@ -126,6 +127,31 @@ def validate(spec: dict, data_kinds: dict[str, str]) -> list[str]:
 
         available[step_id] = analysis.output_kind
     return problems
+
+
+def repeated_steps(spec: dict) -> list[str]:
+    """Steps that only repeat an earlier one: the same analysis, parameters and inputs.
+
+    They do no harm, so they are not problems; the result is simply the same. A step
+    on the output of a repeated step repeats too. For pipelines that `validate` accepts.
+    """
+    warnings: list[str] = []
+    first: dict[str, tuple[int, str]] = {}        # what a step does -> the first step that does it
+    same_as: dict[str, str] = {}                  # step id -> id of the first step like it
+    for position, step in enumerate(spec.get("steps") or [], start=1):
+        try:
+            params = resolve(get_analysis(step["analysis"]).parameters, step.get("params"))
+        except (KeyError, ValueError):            # not valid; validate() says why
+            continue
+        inputs = {name: same_as.get(source, source) for name, source in (step.get("inputs") or {}).items()}
+        does = json.dumps([step["analysis"], params, inputs], sort_keys=True, default=str)
+        if does in first:
+            earlier, same_as[step["id"]] = first[does]
+            warnings.append(f"Steps {earlier} and {position} are the same: {step['analysis']} with the same inputs and "
+                            "parameters, so they give the same result.")
+        else:
+            first[does] = (position, step["id"])
+    return warnings
 
 
 def next_options(steps: list[dict], data_kinds: dict[str, str]) -> list[dict]:

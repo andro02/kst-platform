@@ -25,7 +25,7 @@
   },
   {
     "name": "upload_dataset",
-    "description": "Store data on the platform and get its id. Responses: CSV with a header row of item ids, then one row of 0 and 1 per student (1 = solved). A prerequisite relation: JSON {\"items\": [...], \"pairs\": [[\"a\", \"b\"], ...]} where [\"a\", \"b\"] means a is a prerequisite of b. A knowledge structure: JSON {\"items\": [...], \"states\": [[0, 1, ...], ...]} including the empty and the full state. The file is kept byte for byte.",
+    "description": "Store data on the platform and get its id. Responses: CSV with a header row of item ids, then one row of 0 and 1 per student (1 = solved). A prerequisite relation: JSON {\"items\": [...], \"pairs\": [[\"a\", \"b\"], ...]} where [\"a\", \"b\"] means a is a prerequisite of b. A knowledge structure: JSON {\"items\": [...], \"states\": [[0, 1, ...], ...]} including the empty and the full state. Leave out names of students: send only the items.",
     "inputSchema": {
       "type": "object",
       "properties": {

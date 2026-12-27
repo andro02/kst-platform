@@ -12,13 +12,16 @@ from ksplatform import (
     DatasetError,
     KnowledgeStructure,
     PrerequisiteRelation,
-    ResponseDataset,
     StructureError,
     get_analysis,
+    import_responses,
 )
 from ksplatform.pipelines import PipelineError, PipelineStepError, next_options, run_pipeline, validate
 
 from .models import Dataset, PipelineRun, SavedPipeline, StepRun
+
+
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 
 
 class InvalidUpload(ValueError):
@@ -34,13 +37,20 @@ class InvalidPipeline(ValueError):
 def store_dataset(owner, name: str, raw: bytes, filename: str = "", source: str = "upload") -> Dataset:
     """Check an uploaded file and store it.
 
-    A .csv file is response data; a .json file is a relation (`items`, `pairs`)
-    or a knowledge structure (`items`, `states`), e.g. exported from the graph.
+    A .json file is a relation (`items`, `pairs`) or a knowledge structure (`items`,
+    `states`), e.g. exported from the graph. Anything else is response data: a CSV or
+    an Excel file, with student names or codes in the first column if there are any.
     """
+    if len(raw) > MAX_UPLOAD_BYTES:
+        raise InvalidUpload(f"The file is larger than {MAX_UPLOAD_BYTES // 1024 // 1024} MB.")
+    extra = {}
     try:
-        if filename.lower().endswith(".csv") or not filename.lower().endswith(".json"):
-            value = ResponseDataset.from_csv_bytes(raw, source_name=name)
+        if not filename.lower().endswith(".json"):
+            imported = import_responses(raw, source_name=name)
+            value, raw = imported.dataset, imported.content
             kind, size = Dataset.Kind.RESPONSES, value.n_respondents
+            extra = {"respondent_labels": imported.labels, "label_heading": imported.label_heading[:100],
+                     "notes": imported.notes}
         else:
             payload = json.loads(raw.decode("utf-8"))
             if not isinstance(payload, dict) or "items" not in payload:
@@ -67,6 +77,7 @@ def store_dataset(owner, name: str, raw: bytes, filename: str = "", source: str 
         items=list(value.items),
         size=size,
         source=source,
+        **extra,
     )
 
 

@@ -168,3 +168,20 @@ U ovoj nedelji se završava sav preostali rad na projektu:
 - Ispis servera se u Dockeru vidi odmah.
 - Provereno nad pravim API-jem grafa: otvoreno je svih 219 stranica (sve
   strukture, preuzimanja i sva moguća poređenja), bez greške.
+
+### Uvoz podataka i oznake učenika (27. 12.)
+
+- Odgovori mogu da se otpreme kao CSV sa zarezom, tačka-zarezom ili tabom i
+  kao Excel fajl (`.xlsx`). Ako fajl nije ispravan, poruka kaže red, kolonu i
+  šta je u ćeliji.
+- Prva kolona može da sadrži šifre ili imena učenika. Rezultati se tada
+  prikazuju po tim oznakama, ali samo vlasniku podataka. Oznake se čuvaju
+  odvojeno od odgovora i ne šalju se kroz API, grafu znanja ni preko MCP-a.
+- Otpremljeni podaci mogu da se pregledaju i preuzmu, a procena svih učenika
+  da se preuzme kao CSV.
+- Upozorenje kad su dva koraka u toku ista i objašnjenje kod koraka koje graf
+  znanja ne prima.
+- Nalaz o paketima: DAKS i learning_spaces za neke male grupe javljaju da
+  zadatak nije rešen iako jeste. Pravi razlog je zadatak bez kontraprimera, pa
+  adapteri sada daju tačno objašnjenje.
+- Sajt i baza su dostupni samo sa računara na kom rade.

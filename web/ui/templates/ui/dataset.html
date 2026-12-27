@@ -1,0 +1,38 @@
+{% extends "ui/base.html" %}
+{% load ui_extras %}
+{% block title %}{{ d.name }} · KST platform{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'ui:datasets' %}">Data</a></p>
+<h1>{{ d.name }}</h1>
+<p class="meta"><span class="kind kind-{{ d.kind }}">{{ kind_label }}</span>
+  {{ d.size }}{% if d.kind == 'responses' %} student{{ d.size|pluralize }}, {{ d.items|length }} item{{ d.items|length|pluralize }}{% elif d.kind == 'prerequisite_relation' %} link{{ d.size|pluralize }}{% else %} state{{ d.size|pluralize }}{% endif %},
+  uploaded {{ d.uploaded_at|date:"j M Y, H:i" }}, source: {{ d.source }}
+  <span class="hash" title="{{ d.content_hash }}">{{ d.content_hash|short_hash }}</span></p>
+{% if d.notes %}
+<div class="notice"><p><b>How the file was read</b></p><ul>{% for note in d.notes %}<li>{{ note }}</li>{% endfor %}</ul></div>
+{% endif %}
+<p class="downloads">
+  <a class="button primary small-button" href="{% url 'ui:builder' %}?data={{ d.pk }}">Use in a pipeline</a>
+  <a class="button secondary small-button" href="{% url 'ui:dataset_file' d.pk %}">Download</a>
+  {% if d.respondent_labels %}<a class="button secondary small-button" href="{% url 'ui:dataset_file' d.pk %}?labels=1">Download with student labels</a>{% endif %}
+</p>
+{% if d.respondent_labels %}
+<form method="post" action="{% url 'ui:remove_labels' d.pk %}">{% csrf_token %}
+  <p class="small muted">Student labels{% if d.label_heading %} from the column “{{ d.label_heading }}”{% endif %} are visible only to you.
+    <button type="submit" class="link">Delete the labels</button></p></form>
+{% endif %}
+{% if d.kind == 'responses' %}
+<h2>Items</h2>
+<div class="scroll"><table class="table compact">
+  <thead><tr><th>Item</th><th class="num">Solved by</th></tr></thead>
+  <tbody>{% for item, share in solved %}<tr><td>{{ item }}</td><td class="num">{{ share|percent }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<h2>Responses</h2>
+<div class="scroll"><table class="table compact">
+  <thead><tr><th>Student</th>{% for item in d.items %}<th class="num">{{ item }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in rows %}<tr><td>{{ r.student }}</td>{% for v in r.values %}<td class="num">{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+<p class="caption">1: solved, 0: not solved.{% if d.size > shown_rows %} The first {{ shown_rows }} of {{ d.size }} students; download the file for all.{% endif %}</p>
+{% elif diagram %}{{ diagram|safe }}
+{% else %}<p>Too many states to draw; download the file to see them.</p>{% endif %}
+{% endblock %}

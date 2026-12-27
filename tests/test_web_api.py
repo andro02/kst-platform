@@ -116,7 +116,7 @@ def test_check_lists_problems_without_running(client):
     body = post_json(client, "/api/pipelines/check", {"spec": spec, "data": {"responses": dataset}}).json()
     assert body["ok"] is False and "needs prerequisite_relation" in body["problems"][0]
     ok = post_json(client, "/api/pipelines/check", {"spec": chain_pipeline(), "data": {"responses": dataset}})
-    assert ok.json() == {"ok": True, "problems": []}
+    assert ok.json() == {"ok": True, "problems": [], "warnings": []}
 
 
 def test_an_invalid_pipeline_runs_nothing_and_stores_nothing(client):

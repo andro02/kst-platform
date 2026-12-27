@@ -7,16 +7,22 @@ exactly what the API allows.
 
 from __future__ import annotations
 
+import csv
+import io
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import select_template
+from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_POST
 
 from ksplatform import CATEGORIES, catalogue
 from ksplatform.kinds import KINDS
+from ksplatform.pipelines import repeated_steps
 from runs import services
 from runs.models import ApiToken, Dataset, PipelineRun, SavedPipeline
 
@@ -70,14 +76,15 @@ def datasets(request):
             error = "Choose a file to upload."
         else:
             try:
-                services.store_dataset(
+                stored = services.store_dataset(
                     owner=request.user,
                     name=request.POST.get("name", "").strip() or upload.name,
                     raw=upload.read(),
                     filename=upload.name,
                     source=request.POST.get("source", "").strip() or "upload",
                 )
-                return redirect("ui:datasets")
+                messages.success(request, f"Stored “{stored.name}”. This is how it was read.")
+                return redirect("ui:dataset", dataset_id=stored.pk)
             except services.InvalidUpload as problem:
                 error = f"{upload.name} could not be used: {problem}"
     return render(request, "ui/datasets.html", {
@@ -88,9 +95,77 @@ def datasets(request):
     })
 
 
+SHOWN_ROWS = 100
+
+
+@login_required
+def dataset_detail(request, dataset_id):
+    """What a stored file holds."""
+    dataset = get_object_or_404(Dataset, pk=dataset_id, owner=request.user)
+    value, extra = dataset.to_input(), {}
+    if dataset.kind == Dataset.Kind.RESPONSES:
+        labels = dataset.respondent_labels
+        extra["rows"] = [{"student": (labels[i] if labels else "") or i + 1, "values": row}
+                         for i, row in enumerate(value.responses[:SHOWN_ROWS])]
+        extra["solved"] = [(item, sum(column) / len(column))
+                           for item, column in zip(value.items, zip(*value.responses))]
+        extra["shown_rows"] = SHOWN_ROWS
+    elif dataset.kind == Dataset.Kind.PREREQUISITE_RELATION:
+        extra["diagram"] = relation_diagram(value.items, value.pairs)
+    else:
+        extra["diagram"] = structure_diagram(value.items, value.states)
+    return render(request, "ui/dataset.html", {
+        "page": "datasets", "d": dataset, "kind_label": KIND_LABELS[dataset.kind], **extra,
+    })
+
+
+def _csv_file(name: str, rows) -> HttpResponse:
+    """A CSV Excel opens with the right letters."""
+    out = io.StringIO()
+    csv.writer(out).writerows(rows)
+    return HttpResponse("\ufeff" + out.getvalue(), content_type="text/csv; charset=utf-8",
+                        headers={"Content-Disposition": content_disposition_header(True, name)})
+
+
+@login_required
+def dataset_file(request, dataset_id):
+    """The stored file; with ?labels=1, responses with the students' names or codes put back."""
+    dataset = get_object_or_404(Dataset, pk=dataset_id, owner=request.user)
+    if request.GET.get("labels") and dataset.respondent_labels:
+        value = dataset.to_input()
+        return _csv_file(f"{dataset.name}.csv", [
+            [dataset.label_heading or "student", *value.items],
+            *([label, *row] for label, row in zip(dataset.respondent_labels, value.responses))])
+    responses = dataset.kind == Dataset.Kind.RESPONSES
+    extension = ".csv" if responses else ".json"
+    return HttpResponse(bytes(dataset.content), content_type="text/csv; charset=utf-8" if responses else "application/json",
+                        headers={"Content-Disposition": content_disposition_header(
+                            True, dataset.name.removesuffix(extension) + extension)})
+
+
+@login_required
+@require_POST
+def remove_labels(request, dataset_id):
+    dataset = get_object_or_404(Dataset, pk=dataset_id, owner=request.user)
+    dataset.respondent_labels, dataset.label_heading, dataset.notes = [], "", []
+    dataset.save(update_fields=["respondent_labels", "label_heading", "notes"])
+    messages.success(request, "The student labels were deleted. Students are now shown by their row number.")
+    return redirect("ui:dataset", dataset_id=dataset.pk)
+
+
 @login_required
 def runs(request):
     return render(request, "ui/runs.html", {"page": "runs", "runs": PipelineRun.objects.filter(owner=request.user)})
+
+
+def _student_names(step, spec_step: dict, datasets: dict[str, Dataset]) -> list:
+    """The assessed students in order: their labels where the owner's file had them, else row numbers."""
+    dataset = datasets.get(spec_step["inputs"].get("responses", "").removeprefix("data."))
+    labels = dataset.respondent_labels if dataset else []
+    count = len(step.result["respondents"])
+    if len(labels) != count:
+        labels = [""] * count
+    return [label or number for number, label in enumerate(labels, start=1)]
 
 
 def _step_view(step, spec_step: dict, datasets: dict[str, Dataset], position: dict[str, int]) -> dict:
@@ -118,7 +193,8 @@ def _step_view(step, spec_step: dict, datasets: dict[str, Dataset], position: di
             counts[label] = counts.get(label, 0) + 1
         extra["state_counts"] = sorted(counts.items(), key=lambda kv: -kv[1])
         extra["respondents"] = [
-            {**r, "label": state_label(r["state"], result["items"])} for r in result["respondents"][:200]
+            {**r, "student": student, "label": state_label(r["state"], result["items"])}
+            for student, r in zip(_student_names(step, spec_step, datasets), result["respondents"][:200])
         ]
     elif step.output_kind == "blim_fit":
         extra["item_rows"] = [
@@ -142,11 +218,31 @@ def _step_view(step, spec_step: dict, datasets: dict[str, Dataset], position: di
     }
 
 
+def _run_datasets(pipeline_run) -> dict:
+    return {name: Dataset.objects.filter(pk=dataset_id, owner=pipeline_run.owner).first()
+            for name, dataset_id in pipeline_run.data.items()}
+
+
+@login_required
+def students_file(request, run_id, step_id):
+    """Every assessed student as a CSV, with their label: what they know and what comes next."""
+    pipeline_run = get_object_or_404(PipelineRun, pk=run_id, owner=request.user)
+    step = get_object_or_404(pipeline_run.step_runs, step_id=step_id)
+    if step.output_kind != "assessment":
+        raise Http404("This step does not assess students.")
+    spec_step = next(s for s in pipeline_run.spec["steps"] if s["id"] == step_id)
+    names = _student_names(step, spec_step, _run_datasets(pipeline_run))
+    items = step.result["items"]
+    return _csv_file(f"students-{step_id}.csv", [["student", "knows", "probability", "ready to learn", "learned last"], *(
+        [name, " ".join(i for i, knows in zip(items, r["state"]) if knows), r.get("probability", ""),
+         " ".join(r["outer_fringe"]), " ".join(r["inner_fringe"])]
+        for name, r in zip(names, step.result["respondents"]))])
+
+
 @login_required
 def run_detail(request, run_id):
     pipeline_run = get_object_or_404(PipelineRun, pk=run_id, owner=request.user)
-    datasets = {name: Dataset.objects.filter(pk=dataset_id, owner=request.user).first()
-                for name, dataset_id in pipeline_run.data.items()}
+    datasets = _run_datasets(pipeline_run)
     spec_steps = {s["id"]: s for s in pipeline_run.spec["steps"]}
     position = {s["id"]: i for i, s in enumerate(pipeline_run.spec["steps"], start=1)}
     finished = [_step_view(step, spec_steps[step.step_id], datasets, position) for step in pipeline_run.step_runs.all()]
@@ -161,6 +257,7 @@ def run_detail(request, run_id):
         "datasets": {name: d for name, d in datasets.items() if d},
         "steps": finished,
         "not_run": not_run,
+        "warnings": repeated_steps(pipeline_run.spec),
     })
 
 

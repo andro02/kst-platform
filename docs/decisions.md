@@ -2,6 +2,32 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-27: Files as people have them, and labels of students kept apart
+
+- **Reading is separate from the data itself** (`ksplatform/importing.py`).
+  `ResponseDataset` stays strict; the importer turns semicolons, tabs, Excel
+  files and other encodings into the plain CSV it reads. A file that is already
+  plain is kept byte for byte, so its hash still matches the knowledge graph's.
+  Otherwise the hash is that of the plain CSV, so the same responses saved by
+  Excel or by R are recognised as the same.
+- **Labels of students never enter the responses.** They are taken out while
+  reading and stored in their own field, which only the owner's pages read. The
+  API, the graph and MCP get the plain CSV, so there is nothing to filter and
+  nothing to forget; a test looks for labels in every answer of the API.
+- **A first column counts as labels only if its heading says so or every value
+  differs.** Otherwise it is an item with a mistake, and the message names the
+  line and column.
+- **An empty cell is refused, not guessed.** Whether it means "not solved"
+  depends on the test, so the person decides.
+- **IITA's refusal is explained.** DAKS and learning_spaces say "each item must
+  be solved at least once" also when every item was solved but one has no
+  counterexamples (whoever solved it solved everything else), which a small
+  class easily has. The adapters say which case it is.
+- **Repeated steps are a warning, not an error**: the result is right, only
+  computed twice. Steps are the same when analysis, parameters (with defaults)
+  and inputs are, also through an earlier repeated step.
+- **The site and the database listen on this computer only** (`127.0.0.1`).
+
 ## 2026-12-25: The graph's pages show words, and measures by kind
 
 - **Each kind of structure has its own measures.** The graph compares
