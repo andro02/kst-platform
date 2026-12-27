@@ -184,4 +184,5 @@ U ovoj nedelji se završava sav preostali rad na projektu:
 - Nalaz o paketima: DAKS i learning_spaces za neke male grupe javljaju da
   zadatak nije rešen iako jeste. Pravi razlog je zadatak bez kontraprimera, pa
   adapteri sada daju tačno objašnjenje.
-- Sajt i baza su dostupni samo sa računara na kom rade.
+- Sajt je dostupan samo sa računara na kom radi, a baza samo platformi unutar
+  Dockera.

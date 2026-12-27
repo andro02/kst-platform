@@ -102,7 +102,7 @@ $env:KG_API_URL = "http://host.docker.internal:8001"; docker compose up web lite
 - **Docker does not start on Windows** (WSL errors such as `0x800705aa`): run
   `wsl --shutdown`, restart Docker Desktop, and check that virtualisation is
   on in the BIOS.
-- **Port 8000 or 5432 is in use**: stop the other program, or change the
+- **Port 8000 is in use**: stop the other program, or change the
   left-hand port under `ports:` in `docker-compose.yml`.
 - **A new feature's page gives an error after `git pull`**: run
   `docker compose build`, then start again (migrations run on every start).

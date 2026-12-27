@@ -26,7 +26,9 @@ Short records of decisions and why they were made. Newest first.
 - **Repeated steps are a warning, not an error**: the result is right, only
   computed twice. Steps are the same when analysis, parameters (with defaults)
   and inputs are, also through an earlier repeated step.
-- **The site and the database listen on this computer only** (`127.0.0.1`).
+- **The site listens on this computer only** (`127.0.0.1`), and the database has no
+  port outside Docker: only the platform uses it, and a PostgreSQL installed on
+  Windows would be in its way.
 
 ## 2026-12-25: The graph's pages show words, and measures by kind
 
