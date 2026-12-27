@@ -17,6 +17,7 @@ from .analyses import (
     run_analysis,
 )
 from .datasets import DatasetError, ResponseDataset
+from .importing import ImportedResponses, import_responses
 from .runners import AnalysisError
 from .structures import KnowledgeStructure, PrerequisiteRelation, StructureError
 
@@ -27,6 +28,7 @@ __all__ = [
     "AnalysisRun",
     "Choice",
     "DatasetError",
+    "ImportedResponses",
     "KnowledgeStructure",
     "Parameter",
     "ParameterError",
@@ -35,6 +37,7 @@ __all__ = [
     "StructureError",
     "catalogue",
     "get_analysis",
+    "import_responses",
     "list_analyses",
     "run_analysis",
 ]

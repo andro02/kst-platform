@@ -11,6 +11,8 @@
 <p class="problem" role="alert">Step {{ not_run.0.number }} ({{ not_run.0.analysis }}) failed: {{ run.error }}</p>
 {% endif %}
 
+{% if warnings %}<div class="notice"><ul>{% for warning in warnings %}<li>{{ warning }}</li>{% endfor %}</ul></div>{% endif %}
+
 {% for s in steps %}
 <section class="result" id="step-{{ s.step.step_id }}" aria-labelledby="step-{{ s.number }}">
   <header class="result-head">
@@ -33,7 +35,8 @@
     </ul>
   </details>
   {% include s.result_template with result=s.step.result extra=s.extra %}
-  {% if graph_connected and s.step.analysis_id in graph_importable %}{% include "graph/_send_step.html" %}{% endif %}
+  {% if graph_connected and s.step.analysis_id in graph_importable %}{% include "graph/_send_step.html" %}
+  {% elif graph_connected and s.step.output_kind in graph_kinds %}<p class="send-to-graph small muted">The knowledge graph does not take results of {{ s.step.analysis_id }}.{% with same=graph_same|get:s.step.analysis_id %}{% if same %} {{ same }} gives the same result and can be sent.{% endif %}{% endwith %}</p>{% endif %}
 </section>
 {% endfor %}
 

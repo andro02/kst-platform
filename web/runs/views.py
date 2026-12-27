@@ -17,9 +17,9 @@ the knowledge graph uses one to import a step that someone sent it.
   GET    /api/datasets                          your datasets
   POST   /api/datasets                          upload: form field "file" (+ "name", "source")
   GET    /api/datasets/<id>                     one dataset
-  GET    /api/datasets/<id>/content             the file as uploaded
+  GET    /api/datasets/<id>/content             the data as a file, without names or codes of students
   POST   /api/pipelines/options                 {"steps": [...], "data": {...}} -> what can come next
-  POST   /api/pipelines/check                   {"spec": {...}, "data": {...}} -> problems
+  POST   /api/pipelines/check                   {"spec": {...}, "data": {...}} -> problems, and warnings (steps that repeat)
   GET    /api/pipelines/saved                   your saved pipelines
   POST   /api/pipelines/saved                   {"name": "...", "spec": {...}} -> save (same name replaces)
   GET    /api/pipelines/saved/<id>              one saved pipeline with its steps
@@ -44,6 +44,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from ksplatform import catalogue as core_catalogue
 from ksplatform import get_analysis
+from ksplatform.pipelines import repeated_steps
 
 from . import services
 from .models import ApiToken, Dataset, PipelineRun, SavedPipeline, StepRun
@@ -175,7 +176,8 @@ def pipeline_options(request):
 def pipeline_check(request):
     body = _body(request)
     problems = services.check(request.user, body.get("spec") or {}, body.get("data") or {})
-    return JsonResponse({"ok": not problems, "problems": problems})
+    warnings = [] if problems else repeated_steps(body["spec"])
+    return JsonResponse({"ok": not problems, "problems": problems, "warnings": warnings})
 
 
 @api("GET", "POST")

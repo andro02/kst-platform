@@ -291,3 +291,4 @@ button.link.small { font-size: .85rem; }
 .standard h3 { margin: .2rem 0; }
 .nowrap { white-space: nowrap; }
 .legend + section { margin-top: 2rem; }
+.scroll + h2 { margin-top: 1.75rem; }

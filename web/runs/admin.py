@@ -15,6 +15,7 @@ class ReadOnly(admin.ModelAdmin):
 
 @admin.register(Dataset)
 class DatasetAdmin(ReadOnly):
+    exclude = ("content", "respondent_labels")        # students' names are for the owner only
     list_display = ("name", "owner", "kind", "size", "source", "uploaded_at", "content_hash")
     list_filter = ("kind", "source")
     exclude = ("content",)

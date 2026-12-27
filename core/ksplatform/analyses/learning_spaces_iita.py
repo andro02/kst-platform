@@ -20,7 +20,10 @@ def learning_spaces_iita(payload: dict) -> dict:
         raise ValueError("IITA needs at least two items.")
     frame = pd.DataFrame(payload["responses"]["matrix"], columns=items)
 
-    fit = iita(frame, v=payload["params"]["version"])
+    try:
+        fit = iita(frame, v=payload["params"]["version"])
+    except SystemExit as refusal:
+        raise ValueError(_explained(str(refusal), frame)) from refusal
     pairs = sorted((int(i), int(j)) for i, j in fit["implications"] if i != j)
     return {
         "items": items,
@@ -31,6 +34,19 @@ def learning_spaces_iita(payload: dict) -> dict:
         # learning_spaces counts from 0; reported from 1 like DAKS, so both compare directly
         "selection_set_index": int(fit["selection.set.index"]) + 1,
     }
+
+
+def _explained(refusal: str, frame) -> str:
+    """What the package's refusal really means (the same as DAKS's, see r/daks_iita.R)."""
+    if "solved at least once" not in refusal:
+        return refusal
+    unsolved = [item for item in frame if not frame[item].any()]
+    if unsolved:
+        return f"IITA needs every item solved at least once; nobody solved {', '.join(unsolved)}."
+    all_others = [item for item in frame if (frame[frame[item] == 1] == 1).all(axis=None)]
+    return (f"IITA cannot use these responses: everyone who solved {', '.join(all_others)} solved all the other items "
+            "too, so there are no exceptions to estimate errors from. More students, or item tree analysis (pks.ita), "
+            "can help.")
 
 
 ANALYSIS = Analysis(

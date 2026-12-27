@@ -226,7 +226,7 @@
   // --- check and run -------------------------------------------------------------------
   el("check").addEventListener("click", async () => {
     const { payload } = await api("/api/pipelines/check", { spec: { steps: specSteps() }, data: state.data });
-    if (payload.ok) showMessage("ok", `Ready to run: ${state.steps.length} step${state.steps.length > 1 ? "s" : ""}.`);
+    if (payload.ok) showMessage("ok", `Ready to run: ${state.steps.length} step${state.steps.length > 1 ? "s" : ""}.`, payload.warnings);
     else showMessage("problem", "The pipeline cannot run yet:", payload.problems || [payload.error]);
   });
 

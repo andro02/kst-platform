@@ -147,7 +147,7 @@ FIXED_TOOLS = [
          "ids, then one row of 0 and 1 per student (1 = solved). A prerequisite relation: JSON "
          '{"items": [...], "pairs": [["a", "b"], ...]} where ["a", "b"] means a is a prerequisite of b. '
          'A knowledge structure: JSON {"items": [...], "states": [[0, 1, ...], ...]} including the empty and '
-         "the full state. The file is kept byte for byte.", {
+         "the full state. Leave out names of students: send only the items.", {
              "type": "object",
              "properties": {
                  "name": {"type": "string", "description": "A name the user will recognise."},

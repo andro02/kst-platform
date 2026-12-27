@@ -28,7 +28,8 @@ class Dataset(models.Model):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE, related_name="datasets")
     name = models.CharField(max_length=200)
     kind = models.CharField(max_length=40, choices=Kind.choices)
-    #: the file as uploaded, byte for byte: the hash of responses is the hash of these bytes
+    #: the data as a file: the uploaded bytes when they were already a plain CSV or JSON, otherwise
+    #: a plain CSV made from them. The hash of responses is the hash of these bytes
     content = models.BinaryField()
     #: the platform's content hash (what runs record as their input hash)
     content_hash = models.CharField(max_length=64, db_index=True)
@@ -38,6 +39,12 @@ class Dataset(models.Model):
     #: where it came from, e.g. "upload" or "knowledge graph"
     source = models.CharField(max_length=200, blank=True, default="upload")
     uploaded_at = models.DateTimeField(auto_now_add=True)
+    #: names or codes of the students, one per row; shown to the owner on the pages and never
+    #: part of `content`, the API or anything sent to another service
+    respondent_labels = models.JSONField(default=list, blank=True)
+    label_heading = models.CharField(max_length=100, blank=True, default="")
+    #: how the uploaded file was read, when it was not already a plain CSV
+    notes = models.JSONField(default=list, blank=True)
 
     class Meta:
         ordering = ["-uploaded_at"]

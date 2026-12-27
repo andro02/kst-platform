@@ -102,7 +102,7 @@ $env:KG_API_URL = "http://host.docker.internal:8001"; docker compose up web lite
 - **Docker does not start on Windows** (WSL errors such as `0x800705aa`): run
   `wsl --shutdown`, restart Docker Desktop, and check that virtualisation is
   on in the BIOS.
-- **Port 8000 or 5432 is in use**: stop the other program, or change the
+- **Port 8000 is in use**: stop the other program, or change the
   left-hand port under `ports:` in `docker-compose.yml`.
 - **A new feature's page gives an error after `git pull`**: run
   `docker compose build`, then start again (migrations run on every start).
@@ -112,8 +112,15 @@ $env:KG_API_URL = "http://host.docker.internal:8001"; docker compose up web lite
 
 ## The web interface
 
-- **Data**: upload responses (`.csv`: a header row of item ids, one row of 0/1
-  per respondent) or a structure (`.json`, e.g. from the knowledge graph).
+- **Data**: upload responses (`.csv` with commas, semicolons or tabs, or `.xlsx`:
+  a header row of item ids, one row of 0/1 per respondent) or a structure
+  (`.json`, e.g. from the knowledge graph). A stored file can be opened, looked
+  through and downloaded. The first column may name the students (a heading
+  such as `code`, `id`, `ime` or `šifra`, or a different value in every row):
+  results are then shown by those labels, only to the owner. The labels are
+  stored apart from the responses and are never part of the API, the knowledge
+  graph or MCP. Prefer codes to names, and delete the labels when they are no
+  longer needed.
 - **Build a pipeline**: choose the data, then add steps one by one. For each
   step the page offers only the analyses that can use what came before,
   grouped by the question they answer, with the package, a description and a
