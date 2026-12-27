@@ -16,7 +16,11 @@ from urllib.request import Request, urlopen
 from django.conf import settings
 
 # Structures the platform can use as data: their export is a relation or a knowledge structure.
-USABLE_KINDS = {"prerequisite_relation": "prerequisite_relation", "knowledge_space": "knowledge_structure"}
+USABLE_KINDS = {
+    "prerequisite_relation": "prerequisite_relation",
+    "knowledge_space": "knowledge_structure",
+    "q_matrix": "q_matrix",
+}
 # Steps the graph can import (its POST /api/imports/platform-step).
 IMPORTABLE_ANALYSES = {"daks.iita", "pks.ita", "kst.space"}
 

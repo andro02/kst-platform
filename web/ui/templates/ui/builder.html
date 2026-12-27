@@ -7,6 +7,7 @@
 function and set its parameters. Only steps that can use what came before are offered.
 Nothing runs until you run the whole pipeline.</p>
 
+{% if tool_problems %}<div class="problem" role="alert"><p>Some analyses are not available right now:</p><ul>{% for p in tool_problems %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}
 {% if not has_datasets %}
 <p class="empty">There is no data to start from yet. <a href="{% url 'ui:datasets' %}">Upload a file</a> first.</p>
 {% else %}

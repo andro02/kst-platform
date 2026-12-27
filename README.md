@@ -1,17 +1,17 @@
 # KST Platform
 
 A web platform for analysing test and questionnaire data with **knowledge space
-theory** (KST) and related methods. It brings the R packages `kst`, `pks` and
-`DAKS` and the Python package `learning_spaces` into one environment: users
+theory** (KST) and related methods. It brings the R packages `kst`, `pks`,
+`DAKS` and `CDM` and the Python package `learning_spaces` into one environment: users
 store response data, choose and run analyses from any of the packages, and
 review the results, without programming in each package separately.
 
 What it does:
 
-- **Analyses from four packages, chosen step by step.** Find which items are
+- **Analyses from five packages, chosen step by step.** Find which items are
   prerequisites of which (IITA, ITA), build the knowledge space, check how well
-  it fits the data, and assess each student's knowledge state and what they are
-  ready to learn next. For each step the user picks the package and function,
+  it fits the data, and assess each student's knowledge state, what they are
+  ready to learn next, and which competencies they have mastered (DINA). For each step the user picks the package and function,
   with a description of every option.
 - **Data, runs and results in a database**, per user, with the provenance of
   every result (package versions, parameters, hashes of the inputs).
@@ -90,7 +90,7 @@ $env:KG_API_URL = "http://host.docker.internal:8001"; docker compose up web lite
 | Command | What |
 |---|---|
 | `docker compose up web literature` | the site at http://localhost:8000/ and literature fetching |
-| `docker compose run --rm app` | the test suite (about 270 tests, a minute) |
+| `docker compose run --rm app` | the test suite (about 340 tests, a minute or two) |
 | `docker compose run --rm web python web/manage.py fetch_literature` | fetch publications once |
 | `docker compose run --rm web python web/manage.py service_key` | a key for the knowledge graph (below) |
 | `docker compose run --rm web python web/manage.py createsuperuser` | an account for the admin at `/admin/` |
@@ -159,10 +159,19 @@ offer the same kind of analysis and the user chooses between them.
 | Check fit | `pks.blim` | pks | knowledge structure, responses | BLIM parameters and fit |
 | Assess respondents | `kst.assess` | kst | knowledge structure, responses | state of every respondent, outer and inner fringe |
 | Assess respondents | `pks.assess` | pks | knowledge structure, responses | most probable state of every respondent with its probability, fringes |
+| Assess respondents | `cdm.din` | CDM (a [tool](tools/README.md)) | Q-matrix, responses | which competencies every respondent mastered, with probabilities (DINA or DINO model); guessing and slipping per item |
 
 How these independently written packages are combined, how that is checked,
 and what we learned: [docs/package-integration.md](docs/package-integration.md).
-Adding an analysis: [docs/adding-an-analysis.md](docs/adding-an-analysis.md).
+Adding an analysis: in a container of its own, without changing the platform
+([tools/README.md](tools/README.md)), or as part of the platform
+([docs/adding-an-analysis.md](docs/adding-an-analysis.md)).
+
+`cdm.din` needs responses and a **Q-matrix**: a CSV or Excel table with the
+heading `item`, then the competencies, and a row per item with 1 for every
+competency it requires. Upload it on **Data**, or take one from the knowledge
+graph. To try it, use `examples/data/fraction_subtraction.csv` and
+`fraction_subtraction_q.csv` ([about the data](examples/data/README.md)).
 
 ## Literature
 
@@ -224,9 +233,10 @@ The menu now has **Knowledge graph**:
   standard it matches, and the standards that come before and after it;
 - **download** the structure for the R and Python packages (a Q-matrix as CSV,
   a relation or knowledge space as JSON) and its provenance (Turtle);
-- **use in a pipeline**: a relation or knowledge space over test items is
-  copied, byte for byte, to the user's data and the builder opens with it.
-  Relations between competencies, Q-matrices, progressions and mappings can be
+- **use in a pipeline**: a relation, knowledge space or Q-matrix over test
+  items is copied to the user's data and the builder opens with it (a Q-matrix
+  only when it has no unknown cells).
+  Relations between competencies, progressions and mappings can be
   viewed but not analysed yet. Checking fit and assessing students also needs
   the responses to the same test, which the graph does not hold;
 - on **Data**, *In the graph?* finds by hash what the graph already knows about
@@ -338,6 +348,7 @@ one step is recorded as the input of the next.
 | Folder | Contents |
 |---|---|
 | `core/ksplatform/` | the core: data kinds, analyses (one module each, found automatically), runners (`Rscript`, Python), pipelines |
+| `tools/` | analyses in containers of their own: `cdm/`, templates for new ones, `serve.py` |
 | `r/` | one R script per analysis, JSON in and out; shared helpers in `common.R` |
 | `web/` | Django: database and HTTP API (`runs/`), pages (`ui/`), knowledge graph pages (`graph/`), literature (`literature/`) |
 | `mcp-server/` | MCP server: every analysis as a tool for AI assistants |
@@ -352,7 +363,8 @@ one step is recorded as the input of the next.
 |---|---|
 | [docs/package-integration.md](docs/package-integration.md) | how the packages differ, how they are combined, how it is checked, what we learned |
 | [docs/decisions.md](docs/decisions.md) | every design decision, with its date and reasons |
-| [docs/adding-an-analysis.md](docs/adding-an-analysis.md) | adding a package function as an analysis |
+| [tools/README.md](tools/README.md) | adding analyses in a container of their own |
+| [docs/adding-an-analysis.md](docs/adding-an-analysis.md) | adding a package function to the platform itself |
 | [docs/graph-integration.md](docs/graph-integration.md) | the contract with the knowledge graph |
 | [mcp-server/README.md](mcp-server/README.md) | the MCP server |
 | [journal/](journal/) | what was done each week |

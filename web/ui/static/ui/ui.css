@@ -292,3 +292,9 @@ button.link.small { font-size: .85rem; }
 .nowrap { white-space: nowrap; }
 .legend + section { margin-top: 2rem; }
 .scroll + h2 { margin-top: 1.75rem; }
+.skills td { white-space: nowrap; }
+.skill-yes { font-weight: 600; }
+.skill-no, .skill-unsure { color: #5b6772; }
+.skill-unsure { font-style: italic; }
+.kind-q_matrix { background: #5b6772; }
+.kind-skill_profiles { background: var(--result); }

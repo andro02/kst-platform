@@ -15,7 +15,7 @@ the knowledge graph uses one to import a step that someone sent it.
   GET    /api/catalogue                         analyses grouped by step, with descriptions
   GET    /api/analyses/<id>                     one analysis: inputs, output, parameters
   GET    /api/datasets                          your datasets
-  POST   /api/datasets                          upload: form field "file" (+ "name", "source")
+  POST   /api/datasets                          upload: form field "file" (+ "name", "source", "kind")
   GET    /api/datasets/<id>                     one dataset
   GET    /api/datasets/<id>/content             the data as a file, without names or codes of students
   POST   /api/pipelines/options                 {"steps": [...], "data": {...}} -> what can come next
@@ -43,7 +43,7 @@ from django.middleware.csrf import CsrfViewMiddleware
 from django.views.decorators.csrf import csrf_exempt
 
 from ksplatform import catalogue as core_catalogue
-from ksplatform import get_analysis
+from ksplatform import get_analysis, tool_problems
 from ksplatform.pipelines import repeated_steps
 
 from . import services
@@ -118,7 +118,7 @@ def _body(request) -> dict:
 
 @api("GET", public=True)
 def catalogue(request):
-    return JsonResponse({"categories": core_catalogue()})
+    return JsonResponse({"categories": core_catalogue(), "problems": tool_problems()})
 
 
 @api("GET", public=True)
@@ -142,6 +142,7 @@ def datasets(request):
         raw=upload.read(),
         filename=upload.name,
         source=request.POST.get("source", "") or "upload",
+        kind=request.POST.get("kind", ""),
     )
     return JsonResponse(dataset.summary(), status=201)
 
@@ -161,7 +162,7 @@ def dataset_detail(request, dataset_id):
 @api("GET")
 def dataset_content(request, dataset_id):
     dataset = _readable(Dataset, request.user).get(pk=dataset_id)
-    is_json = dataset.kind != Dataset.Kind.RESPONSES
+    is_json = dataset.extension == ".json"
     return HttpResponse(bytes(dataset.content), content_type="application/json" if is_json else "text/csv")
 
 

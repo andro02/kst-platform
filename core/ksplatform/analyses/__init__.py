@@ -5,7 +5,7 @@ See docs/adding-an-analysis.md.
 
 from ._base import CATEGORIES, Analysis, AnalysisRun
 from ._parameters import Choice, Parameter, ParameterError
-from ._registry import catalogue, get_analysis, list_analyses, run_analysis
+from ._registry import catalogue, get_analysis, list_analyses, run_analysis, tool_problems
 
 __all__ = [
     "CATEGORIES",
@@ -18,4 +18,5 @@ __all__ = [
     "get_analysis",
     "list_analyses",
     "run_analysis",
+    "tool_problems",
 ]

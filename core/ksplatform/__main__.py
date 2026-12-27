@@ -6,8 +6,10 @@
       check a pipeline without running it, and list what could come next
   python -m ksplatform run PIPELINE.json --data responses=FILE.csv [--out RUN.json]
       check a pipeline, then run all its steps
+  python -m ksplatform tool http://localhost:9000
+      ask a tool what it offers and check that the platform can use it (tools/README.md)
 
-A data input is a response CSV, or a JSON structure in the platform's
+A data input is a CSV of responses or of a Q-matrix (first column headed "item"), or a JSON structure in the platform's
 payload form (`items` + `pairs` for a relation, `items` + `states` for a
 knowledge structure), e.g. exported from the knowledge graph.
 """
@@ -21,7 +23,9 @@ import sys
 from pathlib import Path
 
 from .analyses import catalogue
+from .analyses._tools import ask
 from .datasets import ResponseDataset
+from .importing import import_q_matrix, is_q_matrix
 from .inputs import AnalysisInput
 from .pipelines import PipelineError, PipelineStepError, next_options, run_pipeline, validate
 from .structures import KnowledgeStructure, PrerequisiteRelation
@@ -35,7 +39,8 @@ def _load_data(items: list[str]) -> dict[str, AnalysisInput]:
             raise SystemExit(f"--data expects name=path, got {item!r}")
         file = Path(path)
         if file.suffix.lower() == ".csv":
-            data[name] = ResponseDataset.from_csv_file(file)
+            raw = file.read_bytes()
+            data[name] = import_q_matrix(raw)[0] if is_q_matrix(raw) else ResponseDataset.from_csv_file(file)
         else:
             payload = json.loads(file.read_text(encoding="utf-8"))
             cls = KnowledgeStructure if "states" in payload else PrerequisiteRelation
@@ -65,6 +70,8 @@ def main(argv: list[str] | None = None) -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     listing = commands.add_parser("catalogue", help="list the analyses by step, with descriptions")
     listing.add_argument("--json", action="store_true", help="print JSON instead of text")
+    checking = commands.add_parser("tool", help="ask a tool what it offers and check it")
+    checking.add_argument("url", help="the tool's address")
     for command, text in (("check", "check a pipeline without running it"), ("run", "check and run a pipeline")):
         sub = commands.add_parser(command, help=text)
         sub.add_argument("pipeline", type=Path, help="pipeline JSON file")
@@ -81,6 +88,15 @@ def main(argv: list[str] | None = None) -> None:
         else:
             _print_text(groups)
         return
+
+    if args.command == "tool":
+        tool = ask(args.url.rstrip("/"))
+        for analysis in tool.analyses:
+            takes = ", ".join(f"{name} ({kind})" for name, kind in analysis.inputs.items())
+            print(f"ok: {analysis.id}: {takes} -> {analysis.output_kind}")
+        for problem in tool.problems:
+            print(f"problem: {problem}")
+        raise SystemExit(1 if tool.problems else 0)
 
     spec = json.loads(args.pipeline.read_text(encoding="utf-8"))
     data = _load_data(args.data)

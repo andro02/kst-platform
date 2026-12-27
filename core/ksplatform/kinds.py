@@ -30,4 +30,23 @@ KINDS: dict[str, str] = {
         "Assessment of every respondent: knowledge state, what they can learn next "
         "(outer fringe) and what they learned last (inner fringe)."
     ),
+    "q_matrix": (
+        "Q-matrix: which competencies (skills) each item requires, 1 = required, 0 = not, "
+        "with the item ids and the competency ids."
+    ),
+    "skill_profiles": (
+        "Which competencies every respondent has mastered, with the probability of each, and "
+        "per item the probabilities of guessing it and of slipping."
+    ),
+}
+
+#: What a result of each kind must have for the platform to show it or pass it on. Checked for
+#: results that come from tools, whose code is not part of the platform.
+RESULT_FIELDS: dict[str, tuple[str, ...]] = {
+    "prerequisite_relation": ("items", "pairs"),
+    "knowledge_structure": ("items", "states"),
+    "fit_measures": ("gamma", "concordant", "discordant", "vc", "di", "da"),
+    "blim_fit": ("items", "beta", "eta", "loglik", "aic", "bic"),
+    "assessment": ("items", "method", "n_respondents", "respondents"),
+    "skill_profiles": ("items", "competencies", "n_respondents", "respondents", "guess", "slip", "prevalence"),
 }

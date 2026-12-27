@@ -2,7 +2,7 @@
 
 ## Plan za nedelju
 
-U ovoj nedelji se završava sav preostali rad na projektu:
+Glavni preostali delovi projekta:
 
 | Šta | Zašto |
 |---|---|
@@ -186,3 +186,22 @@ U ovoj nedelji se završava sav preostali rad na projektu:
   adapteri sada daju tačno objašnjenje.
 - Sajt je dostupan samo sa računara na kom radi, a baza samo platformi unutar
   Dockera.
+
+## Šta od plana nije završeno
+
+- **Evaluacija upotrebljivosti:** plan, zadaci, upitnik i obrada rezultata su
+  pripremljeni, a sesije sa korisnicima tek treba održati.
+- Sve ostalo iz plana je urađeno.
+
+## Commitovi
+
+| Commit | Opis |
+|---|---|
+| `a0e018a` | README kao uputstvo |
+| `556851b` | pokretanje platforme zajedno sa grafom znanja |
+| `c20396d` | tabele baze se prave jednom, pre sajta |
+| `4c9daca` | stranice grafa: poređenje, standardi, preuzimanje |
+| `1e03eea`, `6266bf5` | uvoz podataka, oznake učenika; baza bez porta van Dockera |
+
+Nalozi, dokument o paketima, stranice grafa, MCP server i praćenje literature
+su iz 20. 12. (vidi istoriju repozitorijuma).

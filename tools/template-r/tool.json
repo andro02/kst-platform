@@ -1,0 +1,30 @@
+{
+  "name": "Example",
+  "analyses": [
+    {
+      "id": "example.strict",
+      "category": "derive_structure",
+      "package": "example",
+      "function": "strict",
+      "description": "Derives a prerequisite relation by the strictest rule: a is a prerequisite of b when (almost) nobody solved b without solving a.",
+      "inputs": {
+        "responses": "responses"
+      },
+      "output_kind": "prerequisite_relation",
+      "parameters": [
+        {
+          "name": "tolerance",
+          "type": "number",
+          "description": "The share of students who may break the rule.",
+          "default": 0.0,
+          "minimum": 0,
+          "maximum": 0.5
+        }
+      ],
+      "command": [
+        "Rscript",
+        "strict.R"
+      ]
+    }
+  ]
+}

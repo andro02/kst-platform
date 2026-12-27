@@ -39,6 +39,8 @@ KIND_NAMES = {
     "fit_measures": "fit measures",
     "blim_fit": "BLIM fit",
     "assessment": "assessment",
+    "q_matrix": "Q-matrix",
+    "skill_profiles": "skill profiles",
 }
 
 STEPS_SCHEMA = {
@@ -147,11 +149,12 @@ FIXED_TOOLS = [
          "ids, then one row of 0 and 1 per student (1 = solved). A prerequisite relation: JSON "
          '{"items": [...], "pairs": [["a", "b"], ...]} where ["a", "b"] means a is a prerequisite of b. '
          'A knowledge structure: JSON {"items": [...], "states": [[0, 1, ...], ...]} including the empty and '
-         "the full state. Leave out names of students: send only the items.", {
+         "the full state. A Q-matrix: CSV with the header item,<competency>,<competency>... then one row per item with "
+         "1 for every competency it requires. Leave out names of students: send only the items.", {
              "type": "object",
              "properties": {
                  "name": {"type": "string", "description": "A name the user will recognise."},
-                 "format": {"type": "string", "enum": ["csv", "json"], "description": "csv for responses, json for a structure."},
+                 "format": {"type": "string", "enum": ["csv", "json"], "description": "csv for responses or a Q-matrix, json for a relation or knowledge structure."},
                  "content": {"type": "string", "description": "The file's text."},
              },
              "required": ["name", "format", "content"],

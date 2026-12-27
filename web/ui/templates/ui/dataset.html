@@ -5,7 +5,7 @@
 <p class="crumbs"><a href="{% url 'ui:datasets' %}">Data</a></p>
 <h1>{{ d.name }}</h1>
 <p class="meta"><span class="kind kind-{{ d.kind }}">{{ kind_label }}</span>
-  {{ d.size }}{% if d.kind == 'responses' %} student{{ d.size|pluralize }}, {{ d.items|length }} item{{ d.items|length|pluralize }}{% elif d.kind == 'prerequisite_relation' %} link{{ d.size|pluralize }}{% else %} state{{ d.size|pluralize }}{% endif %},
+  {{ d.size }}{% if d.kind == 'responses' %} student{{ d.size|pluralize }}, {{ d.items|length }} item{{ d.items|length|pluralize }}{% elif d.kind == 'prerequisite_relation' %} link{{ d.size|pluralize }}{% elif d.kind == 'q_matrix' %} competenc{{ d.size|pluralize:"y,ies" }}, {{ d.items|length }} item{{ d.items|length|pluralize }}{% else %} state{{ d.size|pluralize }}{% endif %},
   uploaded {{ d.uploaded_at|date:"j M Y, H:i" }}, source: {{ d.source }}
   <span class="hash" title="{{ d.content_hash }}">{{ d.content_hash|short_hash }}</span></p>
 {% if d.notes %}
@@ -33,6 +33,12 @@
   <tbody>{% for r in rows %}<tr><td>{{ r.student }}</td>{% for v in r.values %}<td class="num">{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
 </table></div>
 <p class="caption">1: solved, 0: not solved.{% if d.size > shown_rows %} The first {{ shown_rows }} of {{ d.size }} students; download the file for all.{% endif %}</p>
+{% elif d.kind == 'q_matrix' %}
+<div class="scroll"><table class="table compact q-matrix">
+  <thead><tr><th>Item</th>{% for c in competencies %}<th class="num">{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for item, cells in q_rows %}<tr><th>{{ item }}</th>{% for v in cells %}<td class="num">{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+<p class="caption">1: solving the item requires the competency. 0: it does not.</p>
 {% elif diagram %}{{ diagram|safe }}
 {% else %}<p>Too many states to draw; download the file to see them.</p>{% endif %}
 {% endblock %}

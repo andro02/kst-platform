@@ -12,16 +12,17 @@ import uuid
 from django.conf import settings
 from django.db import models
 
-from ksplatform import KnowledgeStructure, PrerequisiteRelation, ResponseDataset
+from ksplatform import KnowledgeStructure, PrerequisiteRelation, ResponseDataset, import_q_matrix
 
 
 class Dataset(models.Model):
-    """Data a pipeline can take: responses, a relation or a knowledge structure."""
+    """Data a pipeline can take: responses, a relation, a knowledge structure or a Q-matrix."""
 
     class Kind(models.TextChoices):
         RESPONSES = "responses"
         PREREQUISITE_RELATION = "prerequisite_relation"
         KNOWLEDGE_STRUCTURE = "knowledge_structure"
+        Q_MATRIX = "q_matrix"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     #: who uploaded it; only they see it (rows from before accounts have none)
@@ -34,7 +35,7 @@ class Dataset(models.Model):
     #: the platform's content hash (what runs record as their input hash)
     content_hash = models.CharField(max_length=64, db_index=True)
     items = models.JSONField()
-    #: respondents, pairs or states, depending on the kind
+    #: respondents, pairs, states or competencies, depending on the kind
     size = models.PositiveIntegerField()
     #: where it came from, e.g. "upload" or "knowledge graph"
     source = models.CharField(max_length=200, blank=True, default="upload")
@@ -52,11 +53,17 @@ class Dataset(models.Model):
     def __str__(self) -> str:
         return f"{self.name} ({self.kind})"
 
+    @property
+    def extension(self) -> str:
+        return ".csv" if self.kind in (self.Kind.RESPONSES, self.Kind.Q_MATRIX) else ".json"
+
     def to_input(self):
         """The core's input object for this dataset."""
         raw = bytes(self.content)
         if self.kind == self.Kind.RESPONSES:
             return ResponseDataset.from_csv_bytes(raw, source_name=self.name)
+        if self.kind == self.Kind.Q_MATRIX:
+            return import_q_matrix(raw)[0]
         payload = json.loads(raw.decode("utf-8"))
         if self.kind == self.Kind.PREREQUISITE_RELATION:
             return PrerequisiteRelation.from_payload(payload)

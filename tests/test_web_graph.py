@@ -96,7 +96,7 @@ class FakeGraph:
                             "states": [[0, 0], [1, 0], [1, 1]]}
                 if found["kind"] == "q_matrix":
                     return {"id": found["id"], "kind": "q_matrix", "items": ["i1", "i2"],
-                            "competencies": ["c1"], "cells": [[1], [None]]}
+                            "competencies": ["c1"], "cells": [[1], [1 if found["id"] == "qm-T1-llm" else None]]}
                 if found["kind"] == "competency_mapping":
                     return {"id": found["id"], "kind": found["kind"], "links": [
                         {"competency": "c1", "match": "broadMatch", "counterpart": "uuid-1", "status": "proposed"}]}
@@ -115,6 +115,8 @@ class FakeGraph:
             if parts[2] == "export":
                 if not found["test"]:
                     raise client.GraphError("no relation with covered items in the store", 400)
+                if found["id"] == "qm-T1-llm":
+                    return b"item,c1\ni1,1\ni2,1\n"
                 if found["kind"] == "q_matrix":
                     if not query.get("unknown"):
                         raise client.GraphError("unknown cells i2 / c1", 400)
@@ -344,6 +346,17 @@ def test_use_a_structure_in_a_pipeline(client, user, graph):
     assert again.url == response.url and Dataset.objects.count() == 1
     assert "Already in your data" in client.get("/graph/structures/pr-pisa-iita-v2").content.decode()
     assert 'href="/graph/structures/pr-pisa-iita-v2"' in client.get("/data").content.decode()
+
+
+@pytest.mark.django_db
+def test_use_a_q_matrix(client, user, graph):
+    assert "Use in a pipeline" in client.get("/graph/structures/qm-T1-llm").content.decode()
+    first = client.post("/graph/structures/qm-T1-llm/use")
+    stored = Dataset.objects.get(owner=user)
+    assert stored.kind == "q_matrix" and stored.items == ["i1", "i2"] and stored.size == 1
+    assert client.post("/graph/structures/qm-T1-llm/use").url == first.url      # found again without a hash
+    refused = client.post("/graph/structures/qm-T1/use", follow=True).content.decode()
+    assert "unknown cells" in refused and Dataset.objects.count() == 1
 
 
 @pytest.mark.django_db
