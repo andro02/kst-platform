@@ -110,3 +110,40 @@ class KnowledgeStructure:
     def from_payload(cls, payload: dict) -> "KnowledgeStructure":
         """Build from an analysis result or an export with items and states."""
         return cls(items=list(payload["items"]), states=[list(row) for row in payload["states"]])
+
+
+@dataclass(frozen=True)
+class QMatrix:
+    """Which competencies each item requires: items x competencies, 1 = required."""
+
+    kind: ClassVar[str] = "q_matrix"
+
+    items: list[str]
+    competencies: list[str]
+    cells: list[list[int]]
+
+    def __post_init__(self) -> None:
+        for what, ids in (("Item", self.items), ("Competency", self.competencies)):
+            if not ids or any(not i for i in ids):
+                raise StructureError(f"{what} ids must not be empty.")
+            if len(set(ids)) != len(ids):
+                raise StructureError(f"{what} ids must be unique.")
+        if len(self.cells) != len(self.items) or any(len(row) != len(self.competencies) for row in self.cells):
+            raise StructureError("A Q-matrix needs one row per item with one value per competency.")
+        for item, row in zip(self.items, self.cells):
+            for competency, value in zip(self.competencies, row):
+                if value not in (0, 1):
+                    raise StructureError(f"Item {item}, competency {competency}: the value must be 0 or 1, not {value!r}.")
+
+    @property
+    def content_hash(self) -> str:
+        """The same for the same requirements, whatever the order of rows and columns."""
+        required = sorted([i, c] for i, row in zip(self.items, self.cells) for c, v in zip(self.competencies, row) if v)
+        return canonical_hash({"items": sorted(self.items), "competencies": sorted(self.competencies), "required": required})
+
+    def to_payload(self) -> dict:
+        return {"items": self.items, "competencies": self.competencies, "cells": self.cells}
+
+    @classmethod
+    def from_payload(cls, payload: dict) -> "QMatrix":
+        return cls(list(payload["items"]), list(payload["competencies"]), [list(row) for row in payload["cells"]])

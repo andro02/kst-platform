@@ -155,7 +155,7 @@ def structure(request, structure_id: str):
          "to_id": edge["to"].split("/", 1)[1] if edge["to"].startswith("structure/") else None}
         for edge in lineage.get("edges", [])
     ]
-    already = Dataset.objects.filter(owner=request.user, content_hash=entry.get("content_hash") or "-").first()
+    already = _stored(request.user, entry)
     return render(request, "graph/structure.html", {
         "page": "graph",
         "s": _summary(entry),
@@ -167,6 +167,13 @@ def structure(request, structure_id: str):
         "legend": _legend(content, texts),
         **_drawing(content, texts),
     })
+
+
+def _stored(user, entry: dict) -> Dataset | None:
+    """The user's copy of a structure: by its hash or, where the graph records none, by where it came from."""
+    if entry.get("content_hash"):
+        return Dataset.objects.filter(owner=user, content_hash=entry["content_hash"]).first()
+    return Dataset.objects.filter(owner=user, source=f"graph:{entry['id']}").first()
 
 
 def _file(name: str, raw: bytes, content_type: str) -> HttpResponse:
@@ -283,9 +290,9 @@ def use(request, structure_id: str):
         messages.error(request, f"Could not get {structure_id} from the graph: {error}")
         return redirect("graph:structure", structure_id=structure_id)
     if not _summary(entry)["usable"]:
-        messages.error(request, "Only prerequisite relations and knowledge spaces over a test's items can start a pipeline.")
+        messages.error(request, "Only relations, knowledge spaces and Q-matrices over a test's items can start a pipeline.")
         return redirect("graph:structure", structure_id=structure_id)
-    existing = Dataset.objects.filter(owner=request.user, content_hash=entry.get("content_hash") or "-").first()
+    existing = _stored(request.user, entry)
     if existing:
         return redirect(f"{reverse('ui:builder')}?data={existing.pk}")
     try:
@@ -293,13 +300,14 @@ def use(request, structure_id: str):
             owner=request.user,
             name=entry.get("label") or structure_id,
             raw=raw,
-            filename=f"{structure_id}.json",
+            filename=f"{structure_id}.{'csv' if entry['kind'] == 'q_matrix' else 'json'}",
+            kind="q_matrix" if entry["kind"] == "q_matrix" else "",
             source=f"graph:{structure_id}",
         )
     except services.InvalidUpload as problem:
         messages.error(request, f"The platform cannot read {structure_id}: {problem}")
         return redirect("graph:structure", structure_id=structure_id)
-    if dataset.content_hash != entry.get("content_hash", dataset.content_hash):
+    if dataset.content_hash != (entry.get("content_hash") or dataset.content_hash):
         messages.error(request, "The export's hash differs from the one the graph records; check the graph.")
     return redirect(f"{reverse('ui:builder')}?data={dataset.pk}")
 

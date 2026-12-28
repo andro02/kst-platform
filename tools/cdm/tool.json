@@ -1,0 +1,27 @@
+{
+  "name": "CDM",
+  "analyses": [
+    {
+      "id": "cdm.din",
+      "category": "assessment",
+      "package": "CDM",
+      "function": "din",
+      "description": "Cognitive diagnosis with the DINA or DINO model: from a Q-matrix (which competencies each item requires) and the responses, estimates which competencies each respondent has mastered. Unlike kst.assess and pks.assess, which say which items a respondent can solve, this says which skills are behind them.",
+      "inputs": {"responses": "responses", "q_matrix": "q_matrix"},
+      "output_kind": "skill_profiles",
+      "parameters": [
+        {
+          "name": "rule",
+          "type": "string",
+          "description": "How the competencies an item requires combine.",
+          "default": "DINA",
+          "choices": [
+            {"value": "DINA", "label": "all of them are needed to solve the item"},
+            {"value": "DINO", "label": "one of them is enough"}
+          ]
+        }
+      ],
+      "command": ["Rscript", "din.R"]
+    }
+  ]
+}

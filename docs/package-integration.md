@@ -215,12 +215,47 @@ Because the main risk is a plausible wrong result, correctness is checked by
 
 - Only **dichotomous** responses (0/1) are supported, as in all four packages'
   core functions.
-- Only KST packages are integrated so far. Related psychometric frameworks,
-  such as cognitive diagnosis models over Q-matrices, fit the same scheme: a
-  new data kind (Q-matrix) and adapters, with no change to existing ones.
-  Q-matrices are already in the group's knowledge graph.
+- The packages in this document share the platform's image. CDM, added after
+  it was written, is a **tool**: a container of its own that describes its
+  analyses and runs them (section 7).
 - Analyses run **synchronously** in the web request; they take about a second
   on the example data. Long analyses would need a task queue.
 - Packages are called through their **public functions** only; where a
   package lacks a function (learning_spaces `state2imp`), the platform offers
   another package's instead of re-implementing it.
+
+## 7. A related framework, and packages in their own containers
+
+CDM (DINA and DINO, cognitive diagnosis models) tested whether the scheme
+reaches beyond KST. It asks a different question of the same responses: not
+which items a student can solve, but which **competencies** are behind them. It
+needed a new kind of data (the Q-matrix) and a new kind of result (skill
+profiles). No existing analysis was changed.
+
+It also tested another way to integrate. The adapters of sections 3.1 and 3.2
+already exchange one JSON for another through a script, so the same script can
+run behind HTTP in a container of its own. A tool answers two requests,
+*describe yourself* and *run*, and from the description the platform builds
+everything it builds for its own analyses: the entry in the catalogue, the
+form, checks of parameters and pipelines, the API and the MCP tool.
+
+| | In the platform's image | In a container of its own |
+|---|---|---|
+| Who can add it | whoever changes this repository | anyone; the platform needs an address |
+| Versions of R, Python, packages | shared by all | its own |
+| When it breaks | can break the image | only its analyses are missing, and the page says why |
+| Cost | none | one more container; the first start is slower |
+
+What we learned from it:
+
+- **The description is the integration.** Once every analysis was described
+  once, as data, it no longer mattered where its code runs.
+- **What stays shared is the meaning of data.** A tool can bring any method,
+  but not a new kind of data: the platform has to know what it means, how to
+  check it and how to show it. That is the real limit, not the language.
+- **Results from outside need a check at the border.** The platform refuses a
+  result without the fields its kind needs, instead of failing on a page.
+- **An estimate can look like knowledge.** For many students DINA gives a
+  probability near 50 % for some competency. That is not a half-mastered
+  skill: their responses say nothing about it. The page says "unsure" rather
+  than yes or no.

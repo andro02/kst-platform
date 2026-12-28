@@ -2,6 +2,31 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-27: Analyses can live in containers of their own (tools)
+
+- **Why.** Adding a package meant changing this repository and rebuilding its
+  image. Now its author makes a container, and the platform needs its address.
+- **One container per package, not per analysis**: the functions of a package
+  share its versions, and there are fewer containers to run.
+- **Two requests over HTTP**, `GET /describe` and `POST /run`. The alternative,
+  starting containers from the platform, needs access to Docker itself, which
+  would let the site control the whole computer.
+- **A tool is a `tool.json` and scripts**; `tools/serve.py` does the rest with
+  the standard library only. The scripts have the same contract as `r/*.R`, so
+  moving an analysis between the platform and a tool does not change it.
+- **The platform's own analyses win a clash of ids**, and a tool that is wrong
+  or silent is left out with the reason. Descriptions are kept for a minute; a
+  silent tool is asked again after 5 seconds.
+- **The four KST packages stay in the image for now.** They work together, and
+  moving them is a separate change.
+- **CDM is the first tool**: `din`, with the DINA and DINO rules. The package
+  is small, maintained, and what the graph's Q-matrix export was checked with.
+- **Mastery has three answers.** Yes from 80 %, no up to 20 %, otherwise
+  unsure with the probability, because a value near 50 % usually means that the
+  responses say nothing about the competency.
+- **A Q-matrix is recognised by a first column headed `item`**, or chosen on the
+  form. Unknown cells are refused: the model needs every one.
+
 ## 2026-12-27: Files as people have them, and labels of students kept apart
 
 - **Reading is separate from the data itself** (`ksplatform/importing.py`).

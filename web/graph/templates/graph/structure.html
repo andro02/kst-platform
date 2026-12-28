@@ -7,7 +7,7 @@
 <p class="meta">{% include "graph/_kind.html" with kind=s.kind label=s.kind_label %}
   <code>{{ s.id }}</code>{% if s.test %}, test {{ s.test }}{% endif %}{% if s.activity_label %}, {{ s.activity_label }}{% endif %}</p>
 
-{% if s.usable %}
+{% if s.usable and not unknown_cells %}
 <div class="actions">
   {% if already %}
   <a class="button primary" href="{% url 'ui:builder' %}?data={{ already.pk }}">Use in a pipeline</a>

@@ -3,6 +3,11 @@
 An analysis is one function of one package made available on the platform.
 Adding one means **adding files only**: no existing file is edited.
 
+This page is about an analysis inside the platform's own image. If the package
+is new, or someone else will look after it, make it a **tool** instead: a
+container of its own that the platform only needs the address of
+([tools/README.md](../tools/README.md)). The scripts are the same.
+
 ## 1. Write the script (R) or the function (Python)
 
 **R:** add `r/<package>_<function>.R`. Use the helpers in `r/common.R`:
@@ -83,8 +88,8 @@ Mark R tests with `requires_r` from `conftest.py`.
 
 ## When a new input kind is needed
 
-If the analysis consumes something that has no class yet (for example a
-Q-matrix), add a class that fulfils `AnalysisInput`
+If the analysis consumes something that has no class yet (as a Q-matrix
+did before `cdm.din`), add a class that fulfils `AnalysisInput`
 (`core/ksplatform/inputs.py`): a `kind`, a `content_hash` and `to_payload()`.
 Existing analyses are not affected. If the new kind is produced by one
 analysis and consumed by another, add its class to `CHAINABLE` in

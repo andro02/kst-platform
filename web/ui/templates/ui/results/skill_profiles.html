@@ -1,0 +1,29 @@
+{% load ui_extras %}
+<div class="result-body single">
+  <h3>Students who mastered each competency</h3>
+  <table class="table compact">
+    <thead><tr><th>Competency</th><th class="num">Estimated share</th></tr></thead>
+    <tbody>{% for competency, share in extra.prevalence %}<tr><td>{{ competency }}</td><td class="num">{{ share|percent }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <h3>Every student</h3>
+  <p class="small muted">Yes: mastered with a probability of at least 80 %. No: at most 20 %. Unsure, with the probability: the
+    responses do not settle it, often because every item that needs the competency also needs another one the student lacks.</p>
+  <div class="scroll">
+  <table class="table compact skills">
+    <thead><tr><th>Student</th>{% for c in result.competencies %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in extra.respondents %}<tr><td>{{ r.student }}</td>{% for s in r.skills %}<td class="skill-{{ s.answer }}" title="{{ s.probability|percent }}">{% if s.answer == "unsure" %}unsure, {{ s.probability|percent }}{% else %}{{ s.answer }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  </div>
+  {% if result.n_respondents > 200 %}<p class="caption">The first 200 of {{ result.n_respondents }} students are shown.</p>{% endif %}
+  <p><a class="button secondary small-button" href="{% url 'ui:students_file' run.id s.step.step_id %}">Download all students (CSV)</a></p>
+  <details><summary>How well the items work</summary>
+  <p class="small muted">Guessing: solving the item without the competencies it requires. Slipping: not solving it despite having
+    them. High values say that the item, or its row in the Q-matrix, deserves a look.</p>
+  <table class="table compact">
+    <thead><tr><th>Item</th><th class="num">Guessing</th><th class="num">Slipping</th></tr></thead>
+    <tbody>{% for r in extra.item_rows %}<tr><td>{{ r.item }}</td><td class="num">{{ r.guess|percent }}</td><td class="num">{{ r.slip|percent }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% if result.log_likelihood is not None %}<p class="small muted">Log-likelihood {{ result.log_likelihood|number }}, AIC {{ result.aic|number }}, BIC {{ result.bic|number }}
+    (lower is better when comparing Q-matrices or rules on the same responses).{% if result.converged is False %} <b>The estimation did not converge; treat the results with care.</b>{% endif %}</p>{% endif %}
+  </details>
+</div>

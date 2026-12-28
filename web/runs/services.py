@@ -14,7 +14,9 @@ from ksplatform import (
     PrerequisiteRelation,
     StructureError,
     get_analysis,
+    import_q_matrix,
     import_responses,
+    is_q_matrix,
 )
 from ksplatform.pipelines import PipelineError, PipelineStepError, next_options, run_pipeline, validate
 
@@ -34,18 +36,23 @@ class InvalidPipeline(ValueError):
         self.problems = problems
 
 
-def store_dataset(owner, name: str, raw: bytes, filename: str = "", source: str = "upload") -> Dataset:
+def store_dataset(owner, name: str, raw: bytes, filename: str = "", source: str = "upload",
+                  kind: str = "") -> Dataset:
     """Check an uploaded file and store it.
 
     A .json file is a relation (`items`, `pairs`) or a knowledge structure (`items`,
-    `states`), e.g. exported from the graph. Anything else is response data: a CSV or
-    an Excel file, with student names or codes in the first column if there are any.
+    `states`), e.g. exported from the graph. A CSV or an Excel file is a Q-matrix if its
+    first column is headed "item" or `kind` says so; otherwise it is response data, with
+    student names or codes in the first column if there are any.
     """
     if len(raw) > MAX_UPLOAD_BYTES:
         raise InvalidUpload(f"The file is larger than {MAX_UPLOAD_BYTES // 1024 // 1024} MB.")
     extra = {}
     try:
-        if not filename.lower().endswith(".json"):
+        if not filename.lower().endswith(".json") and (kind == Dataset.Kind.Q_MATRIX or (not kind and is_q_matrix(raw))):
+            value, raw, notes = import_q_matrix(raw)
+            kind, size, extra = Dataset.Kind.Q_MATRIX, len(value.competencies), {"notes": notes}
+        elif not filename.lower().endswith(".json"):
             imported = import_responses(raw, source_name=name)
             value, raw = imported.dataset, imported.content
             kind, size = Dataset.Kind.RESPONSES, value.n_respondents

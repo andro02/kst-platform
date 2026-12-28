@@ -3,7 +3,7 @@
 {% block title %}Data · KST platform{% endblock %}
 {% block content %}
 <h1>Data</h1>
-<p class="lead">Upload the data a pipeline starts from: student responses, or a structure that
+<p class="lead">Upload the data a pipeline starts from: student responses, a Q-matrix, or a structure that
 already exists, such as one exported from the knowledge graph.</p>
 
 <section class="upload" aria-labelledby="upload-title">
@@ -18,6 +18,16 @@ already exists, such as one exported from the knowledge graph.</p>
         per student. The first column may name the students; codes are better than names, since this says
         what a person can and cannot do. Only you see them. Or a <b>.json</b> relation (<code>items</code>, <code>pairs</code>) or knowledge
         structure (<code>items</code>, <code>states</code>).</small>
+    </label>
+    <label class="field">
+      <span>What a table holds</span>
+      <select name="kind">
+        <option value="">Find out from the file</option>
+        <option value="responses">Responses</option>
+        <option value="q_matrix">Q-matrix</option>
+      </select>
+      <small>A Q-matrix has the competencies in the header and per row an item, then 1 for every competency it
+        requires. It is recognised by a first column headed <code>item</code>.</small>
     </label>
     <label class="field">
       <span>Name <i>(optional)</i></span>
@@ -42,7 +52,7 @@ already exists, such as one exported from the knowledge graph.</p>
         <td><a href="{% url 'ui:dataset' d.pk %}">{{ d.name }}</a></td>
         <td><span class="kind kind-{{ d.kind }}">{{ kind_labels|get:d.kind }}</span></td>
         <td>{{ d.items|item_list }}</td>
-        <td class="num">{{ d.size }}{% if d.kind == 'responses' %} students{% elif d.kind == 'prerequisite_relation' %} links{% else %} states{% endif %}</td>
+        <td class="num">{{ d.size }}{% if d.kind == 'responses' %} students{% elif d.kind == 'prerequisite_relation' %} links{% elif d.kind == 'q_matrix' %} competencies{% else %} states{% endif %}</td>
         <td>{% if graph_connected and d.source|slice:":6" == "graph:" %}<a href="{% url 'graph:structure' d.source|slice:'6:' %}">{{ d.source }}</a>{% else %}{{ d.source }}{% endif %}</td>
         <td>{{ d.uploaded_at|date:"j M Y, H:i" }}</td>
         {% if graph_connected %}<td>{% if d.kind == 'responses' %}<a href="{% url 'graph:responses' d.pk %}">In the graph?</a>{% endif %}</td>{% endif %}

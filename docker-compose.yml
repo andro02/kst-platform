@@ -19,11 +19,21 @@ services:
     build: .
     environment:
       DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
+      KST_TEST_CDM: http://cdm:9000      # tests/test_cdm.py asks the real tool
     depends_on:
+      cdm:
+        condition: service_started
       db:
         condition: service_healthy
     volumes:
       - .:/app
+
+  # A tool: the CDM package in its own container (tools/README.md). A new tool is a service
+  # like this one and its address in KST_TOOLS of the web service.
+  cdm:
+    build:
+      context: .
+      dockerfile: tools/cdm/Dockerfile
 
   # Creates or updates the database tables once, before anything that uses them starts.
   # The site and the literature service both wait for it: two migrations at the same
@@ -50,6 +60,8 @@ services:
       DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
       # the knowledge graph's API; e.g. KG_API_URL=http://host.docker.internal:8001 when it runs on this computer
       KG_API_URL: ${KG_API_URL:-}
+      # addresses of tools, separated by commas; one that does not answer is left out of the catalogue
+      KST_TOOLS: http://cdm:9000${KST_MORE_TOOLS:+,${KST_MORE_TOOLS}}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -59,6 +71,8 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      cdm:
+        condition: service_started
     volumes:
       - .:/app
 

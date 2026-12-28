@@ -2,7 +2,8 @@
 
 Every module in this package whose name does not start with "_" and that
 defines a module-level `ANALYSIS` is registered automatically. Adding an
-analysis means adding a module; no existing file is edited.
+analysis means adding a module; no existing file is edited. Tools in their
+own containers add theirs without any file here (see _tools.py).
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from functools import cache
 from ..inputs import AnalysisInput
 from ._base import CATEGORIES, Analysis, AnalysisRun
 from ._parameters import resolve
+from ._tools import tools
 
 
 @cache
@@ -35,20 +37,41 @@ def _discover() -> dict[str, Analysis]:
     return found
 
 
+def _all() -> dict[str, Analysis]:
+    """The analyses in this package and those of the tools; the platform's own come first."""
+    found = dict(_discover())
+    for tool in tools():
+        for analysis in tool.analyses:
+            found.setdefault(analysis.id, analysis)
+    return found
+
+
+def tool_problems() -> list[str]:
+    """Why tools, or some of their analyses, are missing from the catalogue."""
+    problems, taken = [], set(_discover())
+    for tool in tools():
+        problems.extend(tool.problems)
+        for analysis in tool.analyses:
+            if analysis.id in taken:
+                problems.append(f"{tool.name}: {analysis.id} is left out, because there already is an analysis with that id.")
+            taken.add(analysis.id)
+    return problems
+
+
 def list_analyses(category: str | None = None) -> list[Analysis]:
     """All analyses, or only those answering one category of question."""
-    analyses = sorted(_discover().values(), key=lambda analysis: analysis.id)
+    analyses = sorted(_all().values(), key=lambda analysis: analysis.id)
     if category is not None:
         analyses = [analysis for analysis in analyses if analysis.category == category]
     return analyses
 
 
 def get_analysis(analysis_id: str) -> Analysis:
-    try:
-        return _discover()[analysis_id]
-    except KeyError:
-        available = ", ".join(sorted(_discover()))
-        raise ValueError(f"Unknown analysis: {analysis_id}. Available: {available}") from None
+    known = _all()
+    if analysis_id in known:
+        return known[analysis_id]
+    message = f"Unknown analysis: {analysis_id}. Available: {', '.join(sorted(known))}"
+    raise ValueError(" ".join([message + ("." if tool_problems() else ""), *tool_problems()]))
 
 
 def catalogue() -> list[dict]:

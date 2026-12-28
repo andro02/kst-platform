@@ -20,7 +20,7 @@ from django.template.loader import select_template
 from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_POST
 
-from ksplatform import CATEGORIES, catalogue
+from ksplatform import CATEGORIES, catalogue, tool_problems
 from ksplatform.kinds import KINDS
 from ksplatform.pipelines import repeated_steps
 from runs import services
@@ -35,13 +35,19 @@ KIND_LABELS = {
     "fit_measures": "Fit measures",
     "blim_fit": "BLIM fit",
     "assessment": "Assessment",
+    "q_matrix": "Q-matrix",
+    "skill_profiles": "Skill profiles",
 }
+
+#: a mastery probability between these says that the responses do not settle it
+UNSURE = (0.2, 0.8)
 
 #: data input name the builder uses for each kind of dataset
 DATA_INPUT_NAMES = {
     "responses": "responses",
     "prerequisite_relation": "relation",
     "knowledge_structure": "structure",
+    "q_matrix": "q_matrix",
 }
 
 
@@ -63,6 +69,7 @@ def builder(request):
             "preselect": request.GET.get("data", ""),
         },
         "has_datasets": datasets.exists(),
+        "tool_problems": tool_problems(),
         "saved": saved,
     })
 
@@ -82,6 +89,7 @@ def datasets(request):
                     raw=upload.read(),
                     filename=upload.name,
                     source=request.POST.get("source", "").strip() or "upload",
+                    kind=request.POST.get("kind", ""),
                 )
                 messages.success(request, f"Stored “{stored.name}”. This is how it was read.")
                 return redirect("ui:dataset", dataset_id=stored.pk)
@@ -112,6 +120,9 @@ def dataset_detail(request, dataset_id):
         extra["shown_rows"] = SHOWN_ROWS
     elif dataset.kind == Dataset.Kind.PREREQUISITE_RELATION:
         extra["diagram"] = relation_diagram(value.items, value.pairs)
+    elif dataset.kind == Dataset.Kind.Q_MATRIX:
+        extra["competencies"] = value.competencies
+        extra["q_rows"] = list(zip(value.items, value.cells))
     else:
         extra["diagram"] = structure_diagram(value.items, value.states)
     return render(request, "ui/dataset.html", {
@@ -136,9 +147,9 @@ def dataset_file(request, dataset_id):
         return _csv_file(f"{dataset.name}.csv", [
             [dataset.label_heading or "student", *value.items],
             *([label, *row] for label, row in zip(dataset.respondent_labels, value.responses))])
-    responses = dataset.kind == Dataset.Kind.RESPONSES
-    extension = ".csv" if responses else ".json"
-    return HttpResponse(bytes(dataset.content), content_type="text/csv; charset=utf-8" if responses else "application/json",
+    extension = dataset.extension
+    return HttpResponse(bytes(dataset.content),
+                        content_type="text/csv; charset=utf-8" if extension == ".csv" else "application/json",
                         headers={"Content-Disposition": content_disposition_header(
                             True, dataset.name.removesuffix(extension) + extension)})
 
@@ -196,6 +207,16 @@ def _step_view(step, spec_step: dict, datasets: dict[str, Dataset], position: di
             {**r, "student": student, "label": state_label(r["state"], result["items"])}
             for student, r in zip(_student_names(step, spec_step, datasets), result["respondents"][:200])
         ]
+    elif step.output_kind == "skill_profiles":
+        low, high = UNSURE
+        extra["prevalence"] = [(c, result["prevalence"][c]) for c in result["competencies"]]
+        extra["item_rows"] = [{"item": i, "guess": result["guess"][i], "slip": result["slip"][i]} for i in result["items"]]
+        extra["respondents"] = [
+            {"student": student, "skills": [
+                {"probability": p, "answer": "unsure" if low < p < high else "yes" if p >= high else "no"}
+                for p in r["probability"]]}
+            for student, r in zip(_student_names(step, spec_step, datasets), result["respondents"][:200])
+        ]
     elif step.output_kind == "blim_fit":
         extra["item_rows"] = [
             {"item": item, "beta": result["beta"][item], "eta": result["eta"][item]} for item in result["items"]
@@ -228,10 +249,13 @@ def students_file(request, run_id, step_id):
     """Every assessed student as a CSV, with their label: what they know and what comes next."""
     pipeline_run = get_object_or_404(PipelineRun, pk=run_id, owner=request.user)
     step = get_object_or_404(pipeline_run.step_runs, step_id=step_id)
-    if step.output_kind != "assessment":
+    if step.output_kind not in ("assessment", "skill_profiles"):
         raise Http404("This step does not assess students.")
     spec_step = next(s for s in pipeline_run.spec["steps"] if s["id"] == step_id)
     names = _student_names(step, spec_step, _run_datasets(pipeline_run))
+    if step.output_kind == "skill_profiles":
+        return _csv_file(f"students-{step_id}.csv", [["student", *step.result["competencies"]], *(
+            [name, *(round(p, 4) for p in r["probability"])] for name, r in zip(names, step.result["respondents"]))])
     items = step.result["items"]
     return _csv_file(f"students-{step_id}.csv", [["student", "knows", "probability", "ready to learn", "learned last"], *(
         [name, " ".join(i for i, knows in zip(items, r["state"]) if knows), r.get("probability", ""),

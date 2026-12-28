@@ -15,6 +15,7 @@ import zipfile
 from dataclasses import dataclass, field
 
 from .datasets import DatasetError, ResponseDataset
+from .structures import QMatrix
 
 DELIMITERS = {",": "commas", ";": "semicolons", "\t": "tabs"}
 #: headings that say a column names the students (lower case)
@@ -35,16 +36,7 @@ class ImportedResponses:
 
 def import_responses(data: bytes, source_name: str | None = None) -> ImportedResponses:
     """Responses from a CSV (commas, semicolons or tabs) or an .xlsx file."""
-    if not data.strip():
-        raise DatasetError("The file is empty.")
-    notes: list[str] = []
-    if data[:4] == b"PK\x03\x04":
-        rows = _xlsx_rows(data, notes)
-    elif data[:4] == b"\xd0\xcf\x11\xe0":
-        raise DatasetError("This is an old Excel file (.xls). Save it as .xlsx or CSV and upload that.")
-    else:
-        rows = _text_rows(data, notes)
-    rows = _trimmed(rows)
+    rows, notes = _rows(data)
     if len(rows) < 2:
         raise DatasetError("The file needs a header row with the item ids and at least one response row.")
 
@@ -75,6 +67,55 @@ def import_responses(data: bytes, source_name: str | None = None) -> ImportedRes
     writer.writerows(row for _, row in body)
     content = out.getvalue().encode("utf-8")
     return ImportedResponses(ResponseDataset.from_csv_bytes(content, source_name), content, labels, heading, notes)
+
+
+#: headings of the first column that say the rows are items, so the file is a Q-matrix
+ITEM_HEADINGS = {"item", "items", "zadatak", "zadaci", "stavka"}
+
+
+def is_q_matrix(data: bytes) -> bool:
+    """Whether a table is a Q-matrix (its first column is headed "item") rather than responses."""
+    try:
+        rows, _ = _rows(data)
+    except DatasetError:
+        return False
+    return bool(rows) and rows[0][1][0].lower() in ITEM_HEADINGS
+
+
+def import_q_matrix(data: bytes) -> tuple[QMatrix, bytes, list[str]]:
+    """A Q-matrix from a table: a header with the competencies, then per item its id and 0 or 1
+    per competency. Returns it with the plain CSV that holds it and notes on how it was read."""
+    rows, notes = _rows(data)
+    if len(rows) < 2 or len(rows[0][1]) < 2:
+        raise DatasetError("A Q-matrix needs a header row with the competencies and one row per item.")
+    header = rows[0][1]
+    for line, row in rows[1:]:
+        if len(row) != len(header):
+            raise DatasetError(f"Line {line}: expected {len(header)} values, got {len(row)}.")
+        for competency, value in zip(header[1:], row[1:]):
+            if value not in ("0", "1"):
+                what = "the cell is empty or unknown" if value.upper() in ("", "NA", "?") else f"this is “{value[:30]}”"
+                raise DatasetError(f"Line {line}, column {competency}: the value must be 0 or 1, but {what}. An analysis "
+                                   "needs every cell of the Q-matrix.")
+    matrix = QMatrix([row[0] for _, row in rows[1:]], header[1:], [[int(v) for v in row[1:]] for _, row in rows[1:]])
+    out = io.StringIO()
+    csv.writer(out, lineterminator="\n").writerows([["item", *matrix.competencies],
+                                                    *([i, *row] for i, row in zip(matrix.items, matrix.cells))])
+    return matrix, out.getvalue().encode("utf-8"), notes
+
+
+def _rows(data: bytes) -> tuple[list[tuple[int, list[str]]], list[str]]:
+    """The table in a file as (line number, cells), and notes on how it was read."""
+    if not data.strip():
+        raise DatasetError("The file is empty.")
+    notes: list[str] = []
+    if data[:4] == b"PK\x03\x04":
+        rows = _xlsx_rows(data, notes)
+    elif data[:4] == b"\xd0\xcf\x11\xe0":
+        raise DatasetError("This is an old Excel file (.xls). Save it as .xlsx or CSV and upload that.")
+    else:
+        rows = _text_rows(data, notes)
+    return _trimmed(rows), notes
 
 
 def _text_rows(data: bytes, notes: list[str]) -> list[tuple[int, list[str]]]:
