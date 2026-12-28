@@ -17,8 +17,7 @@
 # state is left. A pattern that is not a state of the structure therefore ends
 # in some nearby state, and which one depends on the order of the questions.
 
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(script_dir, "common.R"))
+source(if (file.exists("common.R")) "common.R" else "../common.R")
 
 run_analysis(packages = c("kst", "sets", "relations"), analysis = function(input) {
   items <- input$structure$items

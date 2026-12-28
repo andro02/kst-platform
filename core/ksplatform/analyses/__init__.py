@@ -1,6 +1,6 @@
-"""Available analyses: one module per analysis, discovered automatically.
+"""The catalogue of analyses, collected from the tools, and running them.
 
-See docs/adding-an-analysis.md.
+See tools/README.md.
 """
 
 from ._base import CATEGORIES, Analysis, AnalysisRun

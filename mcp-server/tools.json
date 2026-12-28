@@ -319,7 +319,7 @@
   },
   {
     "name": "daks_iita",
-    "description": "Inductive item tree analysis: derives a prerequisite relation from response data. It builds candidate relations from the data and selects the one whose expected number of counterexamples is closest to the observed one.\n\nPackage DAKS, function iita(); answers: derive a structure from response data.\n\nInputs:\n- responses: id of a dataset of kind responses. Binary response data: respondents x items, 1 = solved, 0 = not solved, with the item ids as column names.\n\nParameters:\n- version: Which IITA algorithm to use. Choices: 1 (minimized corrected IITA), 2 (corrected IITA), 3 (original IITA). Default: 2.\n\nReturns the prerequisite relation: Prerequisite relation between items: pairs (a, b) meaning a is a prerequisite of b (whoever masters b also masters a), with the list of all items. The run is stored in the user's account with its provenance.",
+    "description": "Inductive item tree analysis: derives a prerequisite relation from response data. It builds candidate relations from the data and selects the one whose expected number of counterexamples is closest to the observed one. For at most 12 items; for more, learning_spaces.iita gives the same result quickly.\n\nPackage DAKS, function iita(); answers: derive a structure from response data.\n\nInputs:\n- responses: id of a dataset of kind responses. Binary response data: respondents x items, 1 = solved, 0 = not solved, with the item ids as column names.\n\nParameters:\n- version: Which IITA algorithm to use. Choices: 1 (minimized corrected IITA), 2 (corrected IITA), 3 (original IITA). Default: 2.\n\nReturns the prerequisite relation: Prerequisite relation between items: pairs (a, b) meaning a is a prerequisite of b (whoever masters b also masters a), with the list of all items. The run is stored in the user's account with its provenance.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -564,6 +564,40 @@
       "required": [
         "structure",
         "responses"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "cdm_din",
+    "description": "Cognitive diagnosis with the DINA or DINO model: from a Q-matrix (which competencies each item requires) and the responses, estimates which competencies each respondent has mastered. Unlike kst.assess and pks.assess, which say which items a respondent can solve, this says which skills are behind them.\n\nPackage CDM, function din(); answers: assess respondents.\n\nInputs:\n- responses: id of a dataset of kind responses. Binary response data: respondents x items, 1 = solved, 0 = not solved, with the item ids as column names.\n- q_matrix: id of a dataset of kind Q-matrix. Q-matrix: which competencies (skills) each item requires, 1 = required, 0 = not, with the item ids and the competency ids.\n\nParameters:\n- rule: How the competencies an item requires combine. Choices: DINA (all of them are needed to solve the item), DINO (one of them is enough). Default: DINA.\n\nReturns the skill profiles: Which competencies every respondent has mastered, with the probability of each, and per item the probabilities of guessing it and of slipping. The run is stored in the user's account with its provenance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "responses": {
+          "type": "string",
+          "description": "Id of a dataset of kind responses."
+        },
+        "q_matrix": {
+          "type": "string",
+          "description": "Id of a dataset of kind Q-matrix."
+        },
+        "rule": {
+          "type": "string",
+          "description": "How the competencies an item requires combine. DINA = all of them are needed to solve the item; DINO = one of them is enough.",
+          "default": "DINA",
+          "enum": [
+            "DINA",
+            "DINO"
+          ]
+        }
+      },
+      "required": [
+        "responses",
+        "q_matrix"
       ],
       "additionalProperties": false
     },

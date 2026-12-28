@@ -1,4 +1,5 @@
 import importlib.util
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -9,26 +10,35 @@ from ksplatform import KnowledgeStructure, PrerequisiteRelation, ResponseDataset
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples" / "data"
 
-requires_r = pytest.mark.skipif(shutil.which("Rscript") is None, reason="Rscript is not installed")
+#: In Docker the tools are containers (KST_TOOLS); elsewhere they run here, if their packages are installed.
+IN_CONTAINERS = "://" in os.environ.get("KST_TOOLS", "")
 
 
 def r_package_version(package: str) -> tuple[int, ...]:
-    """Installed version of an R package, e.g. (0, 8, 0); () if R is missing."""
+    """Installed version of an R package, e.g. (0, 8, 0); () if it or R is missing."""
     if shutil.which("Rscript") is None:
         return ()
     out = subprocess.run(
         ["Rscript", "-e", f'cat(as.character(packageVersion("{package}")))'], capture_output=True, text=True
     ).stdout
-    return tuple(int(part) for part in out.replace("-", ".").split("."))
+    return tuple(int(part) for part in out.replace("-", ".").split(".") if part)
 
+
+#: R on this computer, for tests that start a tool written in R themselves
+requires_local_r = pytest.mark.skipif(shutil.which("Rscript") is None, reason="Rscript is not installed")
+
+requires_r = pytest.mark.skipif(not IN_CONTAINERS and shutil.which("Rscript") is None,
+                                reason="needs the tools in containers, or Rscript")
 
 requires_learning_spaces = pytest.mark.skipif(
-    importlib.util.find_spec("learning_spaces") is None, reason="learning_spaces is not installed"
+    not IN_CONTAINERS and importlib.util.find_spec("learning_spaces") is None, reason="learning_spaces is not installed"
 )
 
 requires_pks_predict = pytest.mark.skipif(
-    r_package_version("pks") < (0, 7), reason="pks.assess needs pks >= 0.7-0 (predict.blim)"
+    not IN_CONTAINERS and r_package_version("pks") < (0, 7), reason="pks.assess needs pks >= 0.7-0 (predict.blim)"
 )
+
+requires_cdm = pytest.mark.skipif(not IN_CONTAINERS and not r_package_version("CDM"), reason="needs the R package CDM")
 
 
 @pytest.fixture(scope="session")

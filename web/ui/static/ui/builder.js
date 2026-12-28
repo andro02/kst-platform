@@ -234,8 +234,13 @@
     const button = el("run");
     button.disabled = true;
     button.textContent = "Running…";
-    showMessage("ok", "Running the pipeline. This can take a few seconds per step.");
+    showMessage("ok", "Running the pipeline. This can take a few seconds per step, more with many items.");
+    const started = Date.now();
+    const clock = setInterval(() => {
+      button.textContent = `Running… ${Math.round((Date.now() - started) / 1000)} s`;
+    }, 1000);
     const { ok, payload } = await api("/api/runs", { spec: { steps: specSteps() }, data: state.data });
+    clearInterval(clock);
     if (ok) {
       window.location.href = `/runs/${payload.id}`;
       return;

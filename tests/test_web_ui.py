@@ -2,7 +2,6 @@
 
 import json
 import os
-import shutil
 from pathlib import Path
 
 import pytest
@@ -118,7 +117,7 @@ def _chromium_available() -> bool:
 
 
 @requires_r
-@pytest.mark.skipif(shutil.which("Rscript") is None or not _chromium_available(), reason="needs Playwright and Chromium")
+@pytest.mark.skipif(not _chromium_available(), reason="needs Playwright and Chromium")
 @pytest.mark.django_db(transaction=True)
 def test_build_and_run_a_pipeline_by_clicking(live_server, user):
     from playwright.sync_api import sync_playwright

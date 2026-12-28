@@ -1,18 +1,9 @@
-"""Discovers analyses and runs them.
-
-Every module in this package whose name does not start with "_" and that
-defines a module-level `ANALYSIS` is registered automatically. Adding an
-analysis means adding a module; no existing file is edited. Tools in their
-own containers add theirs without any file here (see _tools.py).
-"""
+"""Knows the analyses of all tools (see _tools.py) and runs them."""
 
 from __future__ import annotations
 
-import importlib
-import pkgutil
 import platform
 from datetime import datetime, timezone
-from functools import cache
 
 from ..inputs import AnalysisInput
 from ._base import CATEGORIES, Analysis, AnalysisRun
@@ -20,26 +11,9 @@ from ._parameters import resolve
 from ._tools import tools
 
 
-@cache
-def _discover() -> dict[str, Analysis]:
-    package = importlib.import_module(__package__)
-    found: dict[str, Analysis] = {}
-    for module_info in pkgutil.iter_modules(package.__path__):
-        if module_info.name.startswith("_"):
-            continue
-        module = importlib.import_module(f"{__package__}.{module_info.name}")
-        analysis = getattr(module, "ANALYSIS", None)
-        if not isinstance(analysis, Analysis):
-            continue
-        if analysis.id in found:
-            raise RuntimeError(f"Duplicate analysis id: {analysis.id}")
-        found[analysis.id] = analysis
-    return found
-
-
 def _all() -> dict[str, Analysis]:
-    """The analyses in this package and those of the tools; the platform's own come first."""
-    found = dict(_discover())
+    """The analyses of every tool. When two have the same id, the tool listed first keeps it."""
+    found: dict[str, Analysis] = {}
     for tool in tools():
         for analysis in tool.analyses:
             found.setdefault(analysis.id, analysis)
@@ -48,7 +22,7 @@ def _all() -> dict[str, Analysis]:
 
 def tool_problems() -> list[str]:
     """Why tools, or some of their analyses, are missing from the catalogue."""
-    problems, taken = [], set(_discover())
+    problems, taken = [], set()
     for tool in tools():
         problems.extend(tool.problems)
         for analysis in tool.analyses:

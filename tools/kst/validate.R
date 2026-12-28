@@ -12,13 +12,17 @@
 #                                   response pattern to the closest state, lower
 #                                   is better; distribution {distance: count}
 #   da, ddat, dpot                  distance agreement: di relative to the mean
-#                                   distance to the power set, lower is better
+#                                   distance to the power set, lower is better;
+#                                   null above MAX_ITEMS_DA items
 #
 # kvalidate accepts only a structure (not a relation); gamma and VC are
 # computed on the surmise relation the structure implies.
 
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(script_dir, "common.R"))
+# The distance agreement compares the structure with every subset of the items, so each
+# item doubles its time and memory (5 s for 16 items, minutes for 20).
+MAX_ITEMS_DA <- 16
+
+source(if (file.exists("common.R")) "common.R" else "../common.R")
 
 as_distribution <- function(table) as.list(setNames(as.integer(table), names(table)))
 
@@ -30,7 +34,7 @@ run_analysis(packages = c("kst", "sets", "relations"), analysis = function(input
   gamma <- kvalidate(structure, rpatterns = patterns, method = "gamma")
   vc <- kvalidate(structure, rpatterns = patterns, method = "VC")
   di <- kvalidate(structure, rpatterns = patterns, method = "DI")
-  da <- kvalidate(structure, rpatterns = patterns, method = "DA")
+  da <- if (length(items) <= MAX_ITEMS_DA) kvalidate(structure, rpatterns = patterns, method = "DA")
 
   list(
     items = items,

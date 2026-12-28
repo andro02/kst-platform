@@ -1,0 +1,59 @@
+{
+  "name": "learning_spaces",
+  "analyses": [
+    {
+      "id": "learning_spaces.iita",
+      "category": "derive_structure",
+      "package": "learning_spaces",
+      "function": "iita",
+      "description": "Inductive item tree analysis in Python (learning_spaces, a port of DAKS): derives a prerequisite relation from response data. Gives the same result as daks.iita.",
+      "inputs": {
+        "responses": "responses"
+      },
+      "output_kind": "prerequisite_relation",
+      "parameters": [
+        {
+          "name": "version",
+          "type": "integer",
+          "description": "Which IITA algorithm to use.",
+          "default": 2,
+          "choices": [
+            {
+              "value": 1,
+              "label": "minimized corrected IITA"
+            },
+            {
+              "value": 2,
+              "label": "corrected IITA"
+            },
+            {
+              "value": 3,
+              "label": "original IITA"
+            }
+          ]
+        }
+      ],
+      "command": [
+        "python3",
+        "analyses.py",
+        "iita"
+      ]
+    },
+    {
+      "id": "learning_spaces.space",
+      "category": "build_structure",
+      "package": "learning_spaces",
+      "function": "imp2state",
+      "description": "Builds the knowledge space spanned by a prerequisite relation, in Python (learning_spaces). Gives the same states as kst.space and daks.space.",
+      "inputs": {
+        "relation": "prerequisite_relation"
+      },
+      "output_kind": "knowledge_structure",
+      "command": [
+        "python3",
+        "analyses.py",
+        "space"
+      ]
+    }
+  ]
+}

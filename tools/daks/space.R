@@ -14,8 +14,7 @@
 # column index, so pairs are passed as index tuples. Same result as kst.space
 # and learning_spaces.space for the same relation.
 
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(script_dir, "common.R"))
+source(if (file.exists("common.R")) "common.R" else "../common.R")
 
 run_analysis(packages = c("DAKS", "sets"), analysis = function(input) {
   items <- input$relation$items

@@ -1,6 +1,6 @@
 import pytest
 
-from conftest import requires_r
+from conftest import EXAMPLES, requires_r
 from ksplatform import AnalysisError, ResponseDataset, run_analysis
 
 pytestmark = requires_r
@@ -49,3 +49,19 @@ def test_items_must_match(true_structure):
     other = ResponseDataset.from_csv_bytes(b"a,b,c,x\n1,0,0,0\n")
     with pytest.raises(AnalysisError, match="same items"):
         run_analysis("kst.validate", {"structure": true_structure, "responses": other})
+
+
+@pytest.mark.django_db
+def test_many_items_are_checked_without_the_measure_that_is_too_slow(client, user):
+    from runs import services
+
+    raw = (EXAMPLES / "fraction_subtraction.csv").read_bytes()
+    data = services.store_dataset(owner=user, name="fractions", raw=raw, filename="f.csv")
+    run = services.run(user, {"steps": [
+        {"id": "ita", "analysis": "pks.ita", "inputs": {"responses": "data.responses"}},
+        {"id": "space", "analysis": "kst.space", "inputs": {"relation": "ita"}},
+        {"id": "fit", "analysis": "kst.validate", "inputs": {"structure": "space", "responses": "data.responses"}},
+    ]}, {"responses": str(data.pk)})
+    result = run.step_runs.get(step_id="fit").result
+    assert run.status == "succeeded" and result["da"] is None and result["di"] > 0
+    assert "Not computed" in client.get(f"/runs/{run.pk}").content.decode()

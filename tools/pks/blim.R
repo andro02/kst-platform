@@ -14,8 +14,7 @@
 # by name: with the wrong order it returns a meaningless fit without an error.
 # Both are therefore put in the structure's item order here.
 
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(script_dir, "common.R"))
+source(if (file.exists("common.R")) "common.R" else "../common.R")
 
 run_analysis(packages = c("pks"), analysis = function(input) {
   items <- input$structure$items

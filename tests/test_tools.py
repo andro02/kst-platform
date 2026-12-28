@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import requires_r
+from conftest import requires_local_r, requires_r
 from ksplatform import AnalysisError, ParameterError, ResponseDataset, get_analysis, list_analyses, run_analysis, tool_problems
 from ksplatform.__main__ import main
 from ksplatform.analyses import _tools
@@ -43,13 +43,13 @@ def start(folder: Path):
 @pytest.fixture
 def serve(tmp_path, monkeypatch):
     """Starts copies of a tool's folder, as its author would build them, and tells the platform."""
-    started, urls = [], []
+    before, started, urls = _tools.addresses(), [], []
 
     def go(name: str, change=None) -> str:
         folder = tmp_path / f"{name}-{len(started)}"
         shutil.copytree(ROOT / "tools" / name, folder)
         shutil.copy(ROOT / "tools" / "serve.py", folder)
-        shutil.copy(ROOT / "r" / "common.R", folder)
+        shutil.copy(ROOT / "tools" / "common.R", folder)
         if change:
             described = json.loads((folder / "tool.json").read_text())
             change(described, folder)
@@ -57,7 +57,7 @@ def serve(tmp_path, monkeypatch):
         process, url = start(folder)
         started.append(process)
         urls.append(url)
-        monkeypatch.setenv("KST_TOOLS", ",".join(urls))
+        monkeypatch.setenv("KST_TOOLS", ",".join([*before, *urls]))
         _tools.forget()
         return url
 
@@ -68,7 +68,7 @@ def serve(tmp_path, monkeypatch):
     _tools.forget()
 
 
-@pytest.mark.parametrize("template", ["template-python", pytest.param("template-r", marks=requires_r)])
+@pytest.mark.parametrize("template", ["template-python", pytest.param("template-r", marks=requires_local_r)])
 def test_a_template_works_as_it_is(serve, template):
     before = {a.id for a in list_analyses()}
     serve(template)
@@ -84,7 +84,7 @@ def test_a_template_works_as_it_is(serve, template):
 
 
 @requires_r
-def test_a_tool_and_a_built_in_package_in_one_pipeline(serve):
+def test_two_tools_in_one_pipeline(serve):
     serve("template-python")
     first = {"id": "derive", "analysis": "example.strict", "inputs": {"responses": "data.responses"}}
     assert "kst.space" in [o["analysis"] for o in next_options([first], {"responses": "responses"})]
@@ -94,12 +94,28 @@ def test_a_tool_and_a_built_in_package_in_one_pipeline(serve):
 
 
 def test_a_tool_that_does_not_answer_is_left_out_with_the_reason(monkeypatch):
-    monkeypatch.setenv("KST_TOOLS", "http://127.0.0.1:9")
+    monkeypatch.setenv("KST_TOOLS", ",".join([*_tools.addresses(), "http://127.0.0.1:9"]))
     _tools.forget()
     assert get_analysis("daks.iita") and len(tool_problems()) == 1
     assert "http://127.0.0.1:9 does not answer" in tool_problems()[0]
     with pytest.raises(ValueError, match="Unknown analysis: example.strict.*does not answer"):
         get_analysis("example.strict")
+    _tools.forget()
+
+
+@pytest.mark.parametrize("template", ["template-python", pytest.param("template-r", marks=requires_local_r)])
+def test_a_tool_in_a_folder_runs_without_a_server(monkeypatch, template):
+    monkeypatch.setenv("KST_TOOLS", str(ROOT / "tools" / template))
+    _tools.forget()
+    assert [a.id for a in list_analyses()] == ["example.strict"] and tool_problems() == []
+    assert run_analysis("example.strict", {"responses": CHAIN}).result["pairs"] == [["a", "c"], ["b", "c"]]
+    _tools.forget()
+
+
+def test_a_folder_without_a_tool_is_a_problem(monkeypatch, tmp_path):
+    monkeypatch.setenv("KST_TOOLS", str(tmp_path))
+    _tools.forget()
+    assert list_analyses() == [] and "needs tool.json" in tool_problems()[0]
     _tools.forget()
 
 
@@ -172,7 +188,7 @@ def test_a_tool_appears_in_the_builder_the_api_and_mcp(serve, client, user):
 
 @pytest.mark.django_db
 def test_the_builder_says_that_a_tool_is_missing(client, monkeypatch):
-    monkeypatch.setenv("KST_TOOLS", "http://127.0.0.1:9")
+    monkeypatch.setenv("KST_TOOLS", ",".join([*_tools.addresses(), "http://127.0.0.1:9"]))
     _tools.forget()
     assert "Some analyses are not available right now" in client.get("/pipelines/new").content.decode()
     _tools.forget()

@@ -1,3 +1,15 @@
+# Addresses of the tools: every package is in a container of its own (tools/README.md). One
+# that does not answer is left out of the catalogue. KST_MORE_TOOLS adds others.
+x-tools: &tools http://kst:9000,http://daks:9000,http://pks:9000,http://learning-spaces:9000,http://cdm:9000${KST_MORE_TOOLS:+,${KST_MORE_TOOLS}}
+
+x-after-tools: &after-tools
+  kst: &started
+    condition: service_started
+  daks: *started
+  pks: *started
+  learning-spaces: *started
+  cdm: *started
+
 services:
   db:
     image: postgres:16
@@ -19,17 +31,36 @@ services:
     build: .
     environment:
       DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
-      KST_TEST_CDM: http://cdm:9000      # tests/test_cdm.py asks the real tool
+      KST_TOOLS: *tools
     depends_on:
-      cdm:
-        condition: service_started
+      <<: *after-tools
       db:
         condition: service_healthy
     volumes:
       - .:/app
 
-  # A tool: the CDM package in its own container (tools/README.md). A new tool is a service
-  # like this one and its address in KST_TOOLS of the web service.
+  # The tools. A new one is a folder in tools/, a service like these, and its name in the two
+  # lists at the top. After a change in a tool's folder: docker compose up --build web
+  kst:
+    build:
+      context: .
+      dockerfile: tools/kst/Dockerfile
+
+  daks:
+    build:
+      context: .
+      dockerfile: tools/daks/Dockerfile
+
+  pks:
+    build:
+      context: .
+      dockerfile: tools/pks/Dockerfile
+
+  learning-spaces:
+    build:
+      context: .
+      dockerfile: tools/learning_spaces/Dockerfile
+
   cdm:
     build:
       context: .
@@ -60,8 +91,7 @@ services:
       DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
       # the knowledge graph's API; e.g. KG_API_URL=http://host.docker.internal:8001 when it runs on this computer
       KG_API_URL: ${KG_API_URL:-}
-      # addresses of tools, separated by commas; one that does not answer is left out of the catalogue
-      KST_TOOLS: http://cdm:9000${KST_MORE_TOOLS:+,${KST_MORE_TOOLS}}
+      KST_TOOLS: *tools
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -71,8 +101,7 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
-      cdm:
-        condition: service_started
+      <<: *after-tools
     volumes:
       - .:/app
 

@@ -38,6 +38,9 @@ class Tool:
         self.folder = path.resolve().parent
         self.described = json.loads(path.read_text(encoding="utf-8"))
         self.commands = {a["id"]: a.pop("command") for a in self.described["analyses"]}
+        for command in self.commands.values():
+            if command[0] == "python3":
+                command[0] = sys.executable      # this Python has the packages; Windows has no python3
         self.timeout = self.described.pop("timeout", 600)
         self.described["protocol"] = PROTOCOL
         self.slots = threading.Semaphore(int(os.environ.get("MAX_RUNS", "2")))     # scripts running at once

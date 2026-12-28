@@ -5,7 +5,7 @@
 #
 # common.R reads the input, catches errors and records the versions of R and of `packages`.
 
-source("common.R")
+source(if (file.exists("common.R")) "common.R" else "../common.R")
 
 run_analysis(packages = c("jsonlite"), analysis = function(input) {
   frame <- response_frame(input$responses)

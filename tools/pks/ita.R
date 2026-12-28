@@ -16,8 +16,7 @@
 # relation transitive and fits the data best. Checked on simulated data:
 # I[a, b] = TRUE means a is a prerequisite of b, the platform's direction.
 
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(script_dir, "common.R"))
+source(if (file.exists("common.R")) "common.R" else "../common.R")
 
 run_analysis(packages = c("pks"), analysis = function(input) {
   patterns <- as.matrix(response_frame(input$responses))

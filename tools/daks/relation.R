@@ -12,8 +12,7 @@
 # space from this relation gives a larger structure. DAKS refers to items by
 # column index; they are mapped back to item ids here.
 
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(script_dir, "common.R"))
+source(if (file.exists("common.R")) "common.R" else "../common.R")
 
 run_analysis(packages = c("DAKS", "sets"), analysis = function(input) {
   items <- input$structure$items

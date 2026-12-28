@@ -22,7 +22,19 @@
   da koristi alat i kaže šta ne valja.
 - Alat koji ne radi ili je pogrešno opisan izostavlja se iz kataloga, a na
   stranici piše zašto. Ostatak platforme radi dalje.
-- Paketi kst, DAKS, pks i learning_spaces su za sada ostali u platformi.
+- **Paketi kst, DAKS, pks i learning_spaces su takođe prebačeni u svoje
+  kontejnere** (28. 12), pa je sada svaki paket alat i postoji samo jedan način
+  da se analiza doda. Slika platforme više nema R.
+- Provera selidbe: katalog i 52 pokretanja (sve analize, svi izbori parametara,
+  dva skupa podataka) isti su pre i posle. Testovi projekta grafa znanja prolaze
+  bez izmena.
+- **Granice brzine** (28. 12). Pri probi na 20 zadataka IITA iz paketa DAKS nije
+  završila ni za 9 minuta. Za 8 zadataka traje 5 s, za 10 zadataka 27 s, a za 12
+  dva minuta. `learning_spaces` daje isti rezultat za 20 zadataka za 2 s. Zato
+  DAKS sada odbija više od 12 zadataka i kaže šta da se koristi, a
+  `kst.validate` iznad 16 izostavlja jednu meru koja prolazi kroz sve podskupove.
+- Bez Dockera platforma iste foldere pokreće direktno na računaru, pa testovi i
+  razvoj ne traže kontejnere.
 
 ### DINA model i Q-matrice
 

@@ -14,8 +14,13 @@
 # implies solving a, which is the platform's convention, so nothing is flipped.
 # DAKS refers to items by column index; they are mapped back to item ids here.
 
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(script_dir, "common.R"))
+# DAKS goes through every pair of items again for every candidate relation, with R sets.
+# On the fraction subtraction data (536 students) it took 5 s for 8 items, 27 s for 10,
+# 2 minutes for 12 and did not finish within 9 minutes for 20. learning_spaces has the
+# same algorithm on matrices: the same result, 20 items in 2 s.
+MAX_ITEMS <- 12
+
+source(if (file.exists("common.R")) "common.R" else "../common.R")
 
 # DAKS stops with "each item must be solved at least once" also when every item was
 # solved, but whoever solved one of them solved all the others too: that item has no
@@ -32,6 +37,10 @@ explain_refusal <- function(error, frame) {
 
 run_analysis(packages = c("DAKS"), analysis = function(input) {
   frame <- response_frame(input$responses)
+  if (ncol(frame) > MAX_ITEMS) {
+    stop("IITA in DAKS is too slow for ", ncol(frame), " items; it can take hours above ", MAX_ITEMS,
+         ". Use iita from learning_spaces instead: it gives the same result in seconds.")
+  }
   version <- if (is.null(input$params$version)) 2L else as.integer(input$params$version)
   if (!version %in% 1:3) stop("params.version must be 1, 2 or 3.")
 

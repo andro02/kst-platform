@@ -37,8 +37,8 @@ cd kst-platform
 docker compose up web literature
 ```
 
-The first start builds the image, which installs R and the packages and takes
-several minutes; later starts take seconds. When the log shows
+The first start builds the images, one for the platform and one for every package
+(R or Python), and takes several minutes; later starts take seconds. When the log shows
 `Starting development server at http://0.0.0.0:8000/`, open
 **http://localhost:8000/** and create an account.
 
@@ -90,11 +90,11 @@ $env:KG_API_URL = "http://host.docker.internal:8001"; docker compose up web lite
 | Command | What |
 |---|---|
 | `docker compose up web literature` | the site at http://localhost:8000/ and literature fetching |
-| `docker compose run --rm app` | the test suite (about 340 tests, a minute or two) |
+| `docker compose run --rm app` | the test suite (about 350 tests, a minute or two) |
 | `docker compose run --rm web python web/manage.py fetch_literature` | fetch publications once |
 | `docker compose run --rm web python web/manage.py service_key` | a key for the knowledge graph (below) |
 | `docker compose run --rm web python web/manage.py createsuperuser` | an account for the admin at `/admin/` |
-| `docker compose build` | rebuild the image after `pyproject.toml` or the `Dockerfile` changed |
+| `docker compose build` | rebuild the images after `pyproject.toml`, a `Dockerfile` or something in `tools/` changed |
 | `docker compose down -v` | stop and **delete the database** (all accounts, data and runs) |
 
 ## Troubleshooting
@@ -106,6 +106,9 @@ $env:KG_API_URL = "http://host.docker.internal:8001"; docker compose up web lite
   left-hand port under `ports:` in `docker-compose.yml`.
 - **A new feature's page gives an error after `git pull`**: run
   `docker compose build`, then start again (migrations run on every start).
+- **A pipeline runs for minutes**: some functions slow down sharply with the number of
+  items. The step fails with the reason after 10 minutes at the latest. For more than
+  12 items use `learning_spaces.iita` or `pks.ita` instead of `daks.iita`.
 - **Literature: "did not answer"**: the source was unreachable or busy; the
   next fetch tries again, and the other source still works.
 - **No "Knowledge graph" in the menu**: `KG_API_URL` is not set, see above.
@@ -159,13 +162,12 @@ offer the same kind of analysis and the user chooses between them.
 | Check fit | `pks.blim` | pks | knowledge structure, responses | BLIM parameters and fit |
 | Assess respondents | `kst.assess` | kst | knowledge structure, responses | state of every respondent, outer and inner fringe |
 | Assess respondents | `pks.assess` | pks | knowledge structure, responses | most probable state of every respondent with its probability, fringes |
-| Assess respondents | `cdm.din` | CDM (a [tool](tools/README.md)) | Q-matrix, responses | which competencies every respondent mastered, with probabilities (DINA or DINO model); guessing and slipping per item |
+| Assess respondents | `cdm.din` | CDM | Q-matrix, responses | which competencies every respondent mastered, with probabilities (DINA or DINO model); guessing and slipping per item |
 
 How these independently written packages are combined, how that is checked,
 and what we learned: [docs/package-integration.md](docs/package-integration.md).
-Adding an analysis: in a container of its own, without changing the platform
-([tools/README.md](tools/README.md)), or as part of the platform
-([docs/adding-an-analysis.md](docs/adding-an-analysis.md)).
+Every package is in a container of its own. **Adding a package**, step by step:
+[tools/README.md](tools/README.md).
 
 `cdm.din` needs responses and a **Q-matrix**: a CSV or Excel table with the
 heading `item`, then the competencies, and a row per item with 1 for every
@@ -308,8 +310,10 @@ curl -H "Authorization: Token $KEY" -F file=@examples/data/pisa.csv http://local
 ## The core without the web
 
 `core/ksplatform` is independent of Django and can be used from Python or the
-command line, inside Docker or locally (with R and the packages `jsonlite`,
-`kst`, `pks` 0.7-0 or newer and `DAKS` installed, then `pip install -e ".[dev,python]"`).
+command line, inside Docker or locally. Locally the packages run on this computer:
+install R with `jsonlite`, `kst`, `DAKS`, `pks` 0.7-0 or newer and `CDM`, then
+`pip install -e ".[dev]" -r tools/learning_spaces/requirements.txt`. Analyses whose package
+is missing are listed but cannot run.
 
 ```bash
 docker compose run --rm app python -m ksplatform catalogue          # every analysis, readable
@@ -347,9 +351,8 @@ one step is recorded as the input of the next.
 
 | Folder | Contents |
 |---|---|
-| `core/ksplatform/` | the core: data kinds, analyses (one module each, found automatically), runners (`Rscript`, Python), pipelines |
-| `tools/` | analyses in containers of their own: `cdm/`, templates for new ones, `serve.py` |
-| `r/` | one R script per analysis, JSON in and out; shared helpers in `common.R` |
+| `core/ksplatform/` | the core: data kinds, the catalogue of analyses, running them in the tools, pipelines |
+| `tools/` | the packages, one folder and container each: a description, a script per analysis, a Dockerfile; templates for new ones |
 | `web/` | Django: database and HTTP API (`runs/`), pages (`ui/`), knowledge graph pages (`graph/`), literature (`literature/`) |
 | `mcp-server/` | MCP server: every analysis as a tool for AI assistants |
 | `examples/` | example data, pipelines and structures exported from the knowledge graph |
@@ -363,8 +366,7 @@ one step is recorded as the input of the next.
 |---|---|
 | [docs/package-integration.md](docs/package-integration.md) | how the packages differ, how they are combined, how it is checked, what we learned |
 | [docs/decisions.md](docs/decisions.md) | every design decision, with its date and reasons |
-| [tools/README.md](tools/README.md) | adding analyses in a container of their own |
-| [docs/adding-an-analysis.md](docs/adding-an-analysis.md) | adding a package function to the platform itself |
+| [tools/README.md](tools/README.md) | adding a package or an analysis |
 | [docs/graph-integration.md](docs/graph-integration.md) | the contract with the knowledge graph |
 | [mcp-server/README.md](mcp-server/README.md) | the MCP server |
 | [journal/](journal/) | what was done each week |
