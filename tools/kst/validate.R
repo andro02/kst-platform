@@ -17,8 +17,7 @@
 # kvalidate accepts only a structure (not a relation); gamma and VC are
 # computed on the surmise relation the structure implies.
 
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(script_dir, "common.R"))
+source(if (file.exists("common.R")) "common.R" else "../common.R")
 
 as_distribution <- function(table) as.list(setNames(as.integer(table), names(table)))
 

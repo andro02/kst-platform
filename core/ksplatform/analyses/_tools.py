@@ -1,9 +1,11 @@
-"""Analyses offered by tools: containers that describe themselves (tools/README.md).
+"""Analyses offered by tools: one folder and one container per package (tools/README.md).
 
-KST_TOOLS holds their addresses, separated by commas. A tool is asked what it offers,
-and each of its analyses becomes an `Analysis` like those in this package, so the
-catalogue, pipelines, the interface, the API and MCP treat both the same. A tool that
-does not answer is left out, with the reason, and asked again soon.
+Every analysis comes from a tool. KST_TOOLS holds their addresses, separated by commas:
+http://... for a tool in a container, or the path of its folder to run it on this
+computer. When KST_TOOLS is not set, all folders in tools/ run on this computer, which
+is how the platform works without Docker. A tool is asked what it offers, and the
+catalogue, pipelines, the interface, the API and MCP are built from its answer. A tool
+that does not answer is left out, with the reason, and asked again soon.
 """
 
 from __future__ import annotations
@@ -12,6 +14,7 @@ import os
 import threading
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from ..kinds import KINDS, RESULT_FIELDS
 from ..runners.tool import ToolRunner, ToolUnavailable, call_tool
@@ -19,6 +22,7 @@ from ._base import Analysis
 from ._parameters import Choice, Parameter
 
 PROTOCOL = 1
+FOLDER = Path(__file__).resolve().parents[3] / "tools"
 KEEP_SECONDS = 60          # how long a description is used before asking again
 RETRY_SECONDS = 5          # and how soon a tool that did not answer is asked again
 
@@ -35,12 +39,20 @@ _known: dict[str, tuple[float, Tool]] = {}
 _lock = threading.Lock()
 
 
+def folders() -> list[str]:
+    """The tools in this repository, without the templates for new ones."""
+    return [str(p.parent) for p in sorted(FOLDER.glob("*/tool.json")) if not p.parent.name.startswith("template")]
+
+
 def addresses() -> list[str]:
-    return [url.strip().rstrip("/") for url in os.environ.get("KST_TOOLS", "").split(",") if url.strip()]
+    given = os.environ.get("KST_TOOLS")
+    if given is None:
+        return folders()
+    return [url.strip().rstrip("/") for url in given.split(",") if url.strip()]
 
 
 def tools() -> list[Tool]:
-    """Every tool in KST_TOOLS, as it described itself last."""
+    """Every tool, as it described itself last."""
     found = []
     for url in addresses():
         with _lock:

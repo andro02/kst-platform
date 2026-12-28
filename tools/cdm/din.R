@@ -20,8 +20,7 @@
 # competency (e.g. every item that needs it also needs one the respondent lacks);
 # the estimate is then only the model's prior. So probabilities are always returned.
 
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(script_dir, "common.R"))
+source(if (file.exists("common.R")) "common.R" else "../common.R")
 
 listed <- function(x) paste(x, collapse = ", ")
 

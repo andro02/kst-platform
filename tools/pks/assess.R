@@ -19,8 +19,7 @@
 # predict.blim exists from pks 0.7-0. pks matches columns by position, so
 # both K and the responses are put in the structure's item order.
 
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(script_dir, "common.R"))
+source(if (file.exists("common.R")) "common.R" else "../common.R")
 
 run_analysis(packages = c("pks"), analysis = function(input) {
   if (packageVersion("pks") < "0.7.0") stop("pks.assess needs pks 0.7-0 or newer (predict.blim).")

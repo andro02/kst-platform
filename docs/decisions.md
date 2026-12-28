@@ -2,6 +2,26 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-28: Every package is a tool
+
+- **kst, DAKS, pks and learning_spaces moved out of the platform's image**, each to
+  a folder in `tools/` with its own container, as CDM. This replaces "the four KST packages
+  stay in the image" in the entry below. The platform's image has no R any more.
+- **There is one way to add an analysis.** Python modules in
+  `ksplatform/analyses/`, `RScriptRunner` and `PythonRunner` are gone; a
+  description is always a `tool.json`. Two ways would mean two guides and two
+  places to look.
+- **Ids, descriptions, parameters and results are unchanged**, checked by
+  comparing the catalogue and 52 runs (every analysis, every choice of a
+  parameter, two data files) before and after. The knowledge graph and saved
+  pipelines notice nothing.
+- **Without Docker the same folders run on this computer** (`KST_TOOLS` not set),
+  by the same `serve.py` without a server. Tests, local development and the
+  graph project's contract test need no containers.
+- **Parameters that packages share are written in each `tool.json`**, because a
+  tool must not depend on another. A test keeps them equal.
+- **When two tools offer the same id, the one listed first keeps it.**
+
 ## 2026-12-27: Analyses can live in containers of their own (tools)
 
 - **Why.** Adding a package meant changing this repository and rebuilding its
@@ -400,7 +420,7 @@ extension points, each with a small contract:
 Analyses declare which input kinds they accept and which output kind they
 produce. The platform checks inputs before running and can chain analyses
 (e.g. IITA result → `kst.space`) by kind, without knowing the packages.
-How to add an analysis: `docs/adding-an-analysis.md`.
+How to add an analysis: `tools/README.md`.
 
 ## 2026-11-20: Core is independent of the web framework
 

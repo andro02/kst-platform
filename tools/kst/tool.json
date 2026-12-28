@@ -1,0 +1,67 @@
+{
+  "name": "kst",
+  "analyses": [
+    {
+      "id": "kst.space",
+      "category": "build_structure",
+      "package": "kst",
+      "function": "kspace",
+      "description": "Builds the knowledge space spanned by a prerequisite relation.",
+      "inputs": {
+        "relation": "prerequisite_relation"
+      },
+      "output_kind": "knowledge_structure",
+      "command": [
+        "Rscript",
+        "space.R"
+      ]
+    },
+    {
+      "id": "kst.relation",
+      "category": "build_structure",
+      "package": "kst",
+      "function": "as.relation",
+      "description": "Derives the prerequisite relation of a knowledge structure with kst: a is a prerequisite of b when every state that contains b also contains a. The reverse of building a space from a relation; for a structure from an expert or the knowledge graph, this gives a relation to compare or to analyse further.",
+      "inputs": {
+        "structure": "knowledge_structure"
+      },
+      "output_kind": "prerequisite_relation",
+      "command": [
+        "Rscript",
+        "relation.R"
+      ]
+    },
+    {
+      "id": "kst.validate",
+      "category": "data_fit",
+      "package": "kst",
+      "function": "kvalidate",
+      "description": "How well a knowledge structure fits response data: gamma index and violational coefficient (for its prerequisite relation), discrepancy index and distance agreement.",
+      "inputs": {
+        "structure": "knowledge_structure",
+        "responses": "responses"
+      },
+      "output_kind": "fit_measures",
+      "command": [
+        "Rscript",
+        "validate.R"
+      ]
+    },
+    {
+      "id": "kst.assess",
+      "category": "assessment",
+      "package": "kst",
+      "function": "kassess",
+      "description": "Deterministic assessment: assigns every respondent a knowledge state and lists what they can learn next (outer fringe) and what they learned last (inner fringe).",
+      "inputs": {
+        "structure": "knowledge_structure",
+        "responses": "responses"
+      },
+      "output_kind": "assessment",
+      "command": [
+        "Rscript",
+        "assess.R"
+      ]
+    }
+  ]
+}

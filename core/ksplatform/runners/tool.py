@@ -1,8 +1,12 @@
-"""Runs an analysis in a tool: a separate container that answers over HTTP (tools/README.md)."""
+"""Runs an analysis in a tool (tools/README.md): a container that answers over HTTP, or a
+folder on this computer, run by the same serve.py without a server."""
 
 from __future__ import annotations
 
+import importlib.util
 import json
+from functools import cache
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -14,6 +18,10 @@ class ToolUnavailable(AnalysisError):
 
 
 def call_tool(url: str, path: str, body: dict | None = None, timeout: float = 5) -> dict:
+    """GET (without a body) or POST to the tool at `url`, or the same of a tool in a folder."""
+    if "://" not in url:
+        tool = _in_folder(url)
+        return tool.described if body is None else tool.run(body["analysis"], body["payload"])
     request = Request(url.rstrip("/") + path, data=None if body is None else json.dumps(body).encode(),
                       headers={"Content-Type": "application/json"})
     try:
@@ -34,6 +42,21 @@ def call_tool(url: str, path: str, body: dict | None = None, timeout: float = 5)
     if not isinstance(answer, dict):
         raise ToolUnavailable(f"the tool at {url} did not answer with a JSON object")
     return answer
+
+
+@cache
+def _in_folder(folder: str):
+    here = Path(folder)
+    server = next((p for p in (here / "serve.py", here.parent / "serve.py") if p.is_file()), None)
+    if server is None or not (here / "tool.json").is_file():
+        raise ToolUnavailable(f"there is no tool in {folder}: it needs tool.json, and serve.py there or one folder up")
+    spec = importlib.util.spec_from_file_location("ksplatform_tool_server", server)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    try:
+        return module.Tool(here / "tool.json")
+    except (ValueError, KeyError, TypeError) as error:
+        raise ToolUnavailable(f"tool.json in {folder} cannot be read: {error!r}") from error
 
 
 class ToolRunner(Runner):

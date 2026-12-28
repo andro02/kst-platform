@@ -21,9 +21,8 @@ class RunnerOutput:
 class Runner(ABC):
     """Executes one analysis on a JSON-serialisable payload.
 
-    Each language or execution style (Rscript, an in-process Python function,
-    later perhaps an R service) is one subclass. Analyses only hold a runner;
-    adding a new way of running code never touches existing analyses.
+    Analyses only hold a runner, so a new way of running code never touches
+    existing analyses. There is one now: ToolRunner (tool.py).
     """
 
     @abstractmethod

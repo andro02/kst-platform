@@ -11,8 +11,7 @@
 # as everywhere on the platform. Checked: incidence[a, b] = 1 means a is a
 # prerequisite of b, the platform's direction.
 
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(script_dir, "common.R"))
+source(if (file.exists("common.R")) "common.R" else "../common.R")
 
 run_analysis(packages = c("kst", "sets", "relations"), analysis = function(input) {
   items <- input$structure$items

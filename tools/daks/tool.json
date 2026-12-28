@@ -1,0 +1,72 @@
+{
+  "name": "DAKS",
+  "analyses": [
+    {
+      "id": "daks.iita",
+      "category": "derive_structure",
+      "package": "DAKS",
+      "function": "iita",
+      "description": "Inductive item tree analysis: derives a prerequisite relation from response data. It builds candidate relations from the data and selects the one whose expected number of counterexamples is closest to the observed one.",
+      "inputs": {
+        "responses": "responses"
+      },
+      "output_kind": "prerequisite_relation",
+      "parameters": [
+        {
+          "name": "version",
+          "type": "integer",
+          "description": "Which IITA algorithm to use.",
+          "default": 2,
+          "choices": [
+            {
+              "value": 1,
+              "label": "minimized corrected IITA"
+            },
+            {
+              "value": 2,
+              "label": "corrected IITA"
+            },
+            {
+              "value": 3,
+              "label": "original IITA"
+            }
+          ]
+        }
+      ],
+      "command": [
+        "Rscript",
+        "iita.R"
+      ]
+    },
+    {
+      "id": "daks.space",
+      "category": "build_structure",
+      "package": "DAKS",
+      "function": "imp2state",
+      "description": "Builds the knowledge space spanned by a prerequisite relation, with DAKS. Gives the same states as kst.space and learning_spaces.space.",
+      "inputs": {
+        "relation": "prerequisite_relation"
+      },
+      "output_kind": "knowledge_structure",
+      "command": [
+        "Rscript",
+        "space.R"
+      ]
+    },
+    {
+      "id": "daks.relation",
+      "category": "build_structure",
+      "package": "DAKS",
+      "function": "state2imp",
+      "description": "Derives the prerequisite relation of a knowledge structure with DAKS: a is a prerequisite of b when every state that contains b also contains a. The reverse of building a space from a relation; for a structure from an expert or the knowledge graph, this gives a relation to compare or to analyse further.",
+      "inputs": {
+        "structure": "knowledge_structure"
+      },
+      "output_kind": "prerequisite_relation",
+      "command": [
+        "Rscript",
+        "relation.R"
+      ]
+    }
+  ]
+}

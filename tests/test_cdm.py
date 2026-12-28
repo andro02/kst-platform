@@ -1,53 +1,19 @@
-"""The CDM tool (tools/cdm): DINA and DINO, with the Q-matrix and the pages that show the result.
-
-In Docker the tool is its own container (KST_TEST_CDM); elsewhere it runs here if R has CDM.
-"""
+"""The CDM tool (tools/cdm): DINA and DINO, with the Q-matrix and the pages that show the result."""
 
 import csv
 import io
-import os
 import random
-import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
 
+from conftest import requires_cdm
 from ksplatform import AnalysisError, QMatrix, ResponseDataset, import_q_matrix, is_q_matrix, run_analysis
-from ksplatform.analyses import _tools
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "examples" / "data"
 
-
-def _r_has_cdm() -> bool:
-    return bool(shutil.which("Rscript")) and subprocess.run(
-        ["Rscript", "-e", "library(CDM)"], capture_output=True).returncode == 0
-
-
-@pytest.fixture(scope="module")
-def cdm(tmp_path_factory):
-    from test_tools import start
-
-    process, url = None, os.environ.get("KST_TEST_CDM")
-    if not url:
-        if not _r_has_cdm():
-            pytest.skip("needs the CDM tool: KST_TEST_CDM or the R package CDM")
-        folder = tmp_path_factory.mktemp("cdm")
-        for file in ("tools/serve.py", "r/common.R", "tools/cdm/tool.json", "tools/cdm/din.R"):
-            shutil.copy(ROOT / file, folder)
-        process, url = start(folder)
-    before = os.environ.get("KST_TOOLS")
-    os.environ["KST_TOOLS"] = url
-    _tools.forget()
-    yield url
-    os.environ.pop("KST_TOOLS")
-    if before is not None:
-        os.environ["KST_TOOLS"] = before
-    _tools.forget()
-    if process:
-        process.kill()
-
+pytestmark = requires_cdm
 
 Q = QMatrix(["i1", "i2", "i3", "i4", "i5", "i6"], ["add", "reduce"], [[1, 0], [1, 0], [0, 1], [0, 1], [1, 1], [1, 1]])
 
@@ -61,7 +27,7 @@ def simulated(n=400, seed=1):
     return skills, ResponseDataset.from_csv_bytes(text.encode())
 
 
-def test_dina_finds_the_skills_that_made_the_responses(cdm):
+def test_dina_finds_the_skills_that_made_the_responses():
     skills, responses = simulated()
     run = run_analysis("cdm.din", {"responses": responses, "q_matrix": Q})
     found = [r["mastered"] for r in run.result["respondents"]]
@@ -72,7 +38,7 @@ def test_dina_finds_the_skills_that_made_the_responses(cdm):
     assert run.params == {"rule": "DINA"} and "CDM" in run.environment["packages"]
 
 
-def test_the_order_of_the_q_matrix_does_not_matter(cdm):
+def test_the_order_of_the_q_matrix_does_not_matter():
     _, responses = simulated()
     turned = QMatrix(Q.items[::-1], Q.competencies, Q.cells[::-1])
     assert turned.content_hash == Q.content_hash
@@ -80,7 +46,7 @@ def test_the_order_of_the_q_matrix_does_not_matter(cdm):
     assert first["respondents"] == second["respondents"]
 
 
-def test_the_published_fraction_subtraction_data(cdm):
+def test_the_published_fraction_subtraction_data():
     """The same numbers as CDM::din gives directly on its own copy of the data."""
     responses = ResponseDataset.from_csv_file(DATA / "fraction_subtraction.csv")
     q, _, _ = import_q_matrix((DATA / "fraction_subtraction_q.csv").read_bytes())
@@ -95,7 +61,7 @@ def test_the_published_fraction_subtraction_data(cdm):
     (QMatrix(Q.items, ["add"], [[0], [1], [1], [1], [1], [1]]), "require no competency in the Q-matrix: i1"),
     (QMatrix(Q.items, ["add", "none"], [[1, 0]] * 6), "nothing can be said about them: none"),
 ])
-def test_a_q_matrix_that_cannot_work_is_explained(cdm, q, message):
+def test_a_q_matrix_that_cannot_work_is_explained(q, message):
     _, responses = simulated(50)
     with pytest.raises(AnalysisError, match=message):
         run_analysis("cdm.din", {"responses": responses, "q_matrix": q})
@@ -117,7 +83,7 @@ def test_a_q_matrix_is_told_from_responses_by_its_first_heading():
 
 
 @pytest.mark.django_db
-def test_from_upload_to_every_students_skills(cdm, client, user):
+def test_from_upload_to_every_students_skills(client, user):
     from django.core.files.uploadedfile import SimpleUploadedFile
 
     from runs.models import Dataset

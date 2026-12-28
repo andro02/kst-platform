@@ -12,8 +12,7 @@
 # returns wrong states. Both are added here, whatever the input's relation_form.
 # Isolated items stay in the domain because every item gets its reflexive pair.
 
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(script_dir, "common.R"))
+source(if (file.exists("common.R")) "common.R" else "../common.R")
 
 run_analysis(packages = c("kst", "sets", "relations"), analysis = function(input) {
   items <- input$relation$items

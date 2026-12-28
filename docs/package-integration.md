@@ -8,7 +8,7 @@ makes the packages hard to combine, how the platform combines them, how we
 checked that the combination is correct, and what we learned.
 
 Individual decisions, with dates, are in [`decisions.md`](decisions.md); how to
-add a package is in [`adding-an-analysis.md`](adding-an-analysis.md).
+add a package is in [`tools/README.md`](../tools/README.md).
 
 ## 1. The packages
 
@@ -76,7 +76,7 @@ needs, calls the package, and translates the result back:
               ▼                                                       ▲
      ┌────────────────┬────────────────┬────────────────┬───────────────────┐
      │ adapter        │ adapter        │ adapter        │ adapter           │
-     │ r/kst_*.R      │ r/daks_*.R     │ r/pks_*.R      │ learning_spaces_* │
+     │ tools/kst      │ tools/daks     │ tools/pks      │ learning_spaces   │
      └───────┬────────┴───────┬────────┴───────┬────────┴─────────┬─────────┘
              ▼                ▼                ▼                  ▼
             kst              DAKS             pks          learning_spaces
@@ -102,27 +102,25 @@ conventions every adapter must meet:
   wherever it appears.
 
 The adapters are small: the ten R adapters have 11–30 lines of code each,
-plus 69 lines of shared helpers (`r/common.R`); the knowledge of a package's
+plus 69 lines of shared helpers (`tools/common.R`); the knowledge of a package's
 quirks lives in its adapter's header comment and code, and nowhere else.
 
 ### 3.2 A process boundary with a fixed envelope
 
-R packages run through `Rscript <adapter>.R <input.json> <output.json>`; the
-adapter always writes the same envelope: `status`, then `result` or `error`,
-and `environment` (R and package versions). The Python side never reads R's
-console output. Python packages run in-process through the same interface
-(`Runner.run(payload) -> RunnerOutput`), and `PythonRunner` turns
-`SystemExit` into an ordinary analysis error.
+Every adapter is a script, started as `<command> <input.json> <output.json>`, in
+whatever language its package needs. It always writes the same envelope:
+`status`, then `result` or `error`, and `environment` (versions of the language
+and the packages). Console output is never read, and a package that ends its
+process (`sys.exit()`) ends only its own script.
 
-Starting R for every analysis costs little: on the PISA example (340 students,
-5 items) `daks.iita` takes about 0.6 s through the platform, the Python
-`learning_spaces.iita` about 0.5 s and `pks.ita` 0.2 s. Another runner (an R
-service, rpy2) can replace `RScriptRunner` without changing any adapter's
-input or output.
+Each package is in a container of its own, which describes its adapters and
+runs them over HTTP (section 7). Starting R for every analysis costs little: on
+the PISA example (340 students, 5 items) `daks.iita` takes about half a second,
+and HTTP adds about 20 ms.
 
 ### 3.3 One description of every function
 
-Each analysis is described once (`Analysis`: package, function, what it does,
+Each analysis is described once (in its tool's `tool.json`: package, function, what it does,
 input kinds, output kind, and each `Parameter` with type, default, allowed
 values and meaning). Everything else is generated from that description:
 
@@ -133,8 +131,9 @@ values and meaning). Everything else is generated from that description:
 - the HTTP API's descriptions and the JSON Schema for MCP tools;
 - the forms in the web interface.
 
-Parameters shared by several packages (IITA `version`, BLIM `method`) are
-described once, so the choice looks the same whichever package is picked.
+Parameters shared by several packages (IITA `version`) have the same description
+in each, which a test checks, so the choice looks the same whichever package is
+picked.
 
 ### 3.4 Kinds of data as types between steps
 
@@ -157,7 +156,7 @@ result reproducible and comparable across packages.
 
 Because the main risk is a plausible wrong result, correctness is checked by
 **making packages check each other**, on data where the answer is known
-(`tests/`, 235 tests in total):
+(`tests/`, about 350 tests in total):
 
 | Check | Result |
 |---|---|
@@ -183,7 +182,7 @@ Because the main risk is a plausible wrong result, correctness is checked by
    errors.
 3. **One shared form scales; pairwise conversion does not.** Adding
    learning_spaces, a different language with different conventions, needed
-   two adapter modules; adding `pks.ita`, a new method, one module and one R
+   two adapters; adding `pks.ita`, a new method, one description and one R
    script. No existing analysis was changed for either.
 4. **The same method in two packages should give the same answer, and that is
    the best test.** Disagreement between DAKS and its Python port, or between
@@ -196,7 +195,7 @@ Because the main risk is a plausible wrong result, correctness is checked by
    {d}). The platform makes such comparisons possible because all methods
    return the same form.
 6. **Package versions are part of the result.** `predict.blim` exists only
-   from pks 0.7-0, so the platform's image installs packages from a dated CRAN
+   from pks 0.7-0, so every tool installs packages from a dated CRAN
    snapshot and every result records the versions it used.
 7. **Not every function of a package is usable.** learning_spaces 0.2.0 has a
    `state2imp` that only returns `{}`; it is not offered, and a test notices
@@ -215,9 +214,6 @@ Because the main risk is a plausible wrong result, correctness is checked by
 
 - Only **dichotomous** responses (0/1) are supported, as in all four packages'
   core functions.
-- The packages in this document share the platform's image. CDM, added after
-  it was written, is a **tool**: a container of its own that describes its
-  analyses and runs them (section 7).
 - Analyses run **synchronously** in the web request; they take about a second
   on the example data. Long analyses would need a task queue.
 - Packages are called through their **public functions** only; where a
@@ -232,19 +228,21 @@ which items a student can solve, but which **competencies** are behind them. It
 needed a new kind of data (the Q-matrix) and a new kind of result (skill
 profiles). No existing analysis was changed.
 
-It also tested another way to integrate. The adapters of sections 3.1 and 3.2
-already exchange one JSON for another through a script, so the same script can
-run behind HTTP in a container of its own. A tool answers two requests,
-*describe yourself* and *run*, and from the description the platform builds
-everything it builds for its own analyses: the entry in the catalogue, the
-form, checks of parameters and pipelines, the API and the MCP tool.
+It also tested another way to integrate. At first all packages shared the
+platform's image. The adapters already exchanged one JSON for another through a
+script, so the same script can run behind HTTP in a container of its own, a
+**tool**. A tool answers two requests, *describe yourself* and *run*, and from
+the description the platform builds the entry in the catalogue, the form, checks
+of parameters and pipelines, the API and the MCP tool. CDM was the first; then
+the other four packages moved the same way, with identical results in all 52
+runs compared, and the platform's image has no R any more.
 
 | | In the platform's image | In a container of its own |
 |---|---|---|
 | Who can add it | whoever changes this repository | anyone; the platform needs an address |
 | Versions of R, Python, packages | shared by all | its own |
 | When it breaks | can break the image | only its analyses are missing, and the page says why |
-| Cost | none | one more container; the first start is slower |
+| Cost | one large image | one more container per package; the first build is slower |
 
 What we learned from it:
 

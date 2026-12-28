@@ -14,8 +14,7 @@
 # implies solving a, which is the platform's convention, so nothing is flipped.
 # DAKS refers to items by column index; they are mapped back to item ids here.
 
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-source(file.path(script_dir, "common.R"))
+source(if (file.exists("common.R")) "common.R" else "../common.R")
 
 # DAKS stops with "each item must be solved at least once" also when every item was
 # solved, but whoever solved one of them solved all the others too: that item has no

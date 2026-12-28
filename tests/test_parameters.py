@@ -55,8 +55,8 @@ def test_a_default_outside_the_choices_is_a_definition_error():
         Parameter("version", "integer", "x", default=5, choices=(Choice(1, "one"),))
 
 
-def test_invalid_parameters_never_reach_r():
-    # No Rscript needed: the check happens before the runner is called.
+def test_invalid_parameters_never_reach_the_tool():
+    # No R needed: the check happens before the tool is called.
     dataset = ResponseDataset.from_csv_bytes(b"a,b\n1,0\n1,1\n")
     with pytest.raises(ParameterError, match="one of"):
         run_analysis("daks.iita", {"responses": dataset}, {"version": 7})
@@ -93,7 +93,7 @@ def test_catalogue_groups_every_analysis_by_step():
     listed = [a["id"] for g in groups for a in g["analyses"]]
     assert sorted(listed) == sorted(a.id for a in list_analyses())
     assessment = next(g for g in groups if g["category"] == "assessment")
-    assert {a["package"] for a in assessment["analyses"]} == {"kst", "pks"}
+    assert {a["package"] for a in assessment["analyses"]} == {"CDM", "kst", "pks"}
 
 
 def test_command_line_catalogue(capsys):

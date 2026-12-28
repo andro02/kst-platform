@@ -1,11 +1,12 @@
 """Different packages for the same step must agree where they implement the same method."""
 
+import importlib.util
+
 import pytest
 
 from conftest import requires_learning_spaces, requires_r
 from ksplatform import AnalysisError, PrerequisiteRelation, ResponseDataset, list_analyses, run_analysis
 from ksplatform.pipelines import next_options
-from ksplatform.runners import PythonRunner
 
 SPACE_BUILDERS = [
     "kst.space",
@@ -75,12 +76,11 @@ def test_bad_input_is_an_error_not_an_exit():
         run_analysis("learning_spaces.iita", {"responses": one_item})
 
 
-def test_python_runner_turns_sys_exit_into_an_analysis_error():
-    def exits(payload):
-        raise SystemExit("data must contain only 0 and 1")
-
-    with pytest.raises(AnalysisError, match="only 0 and 1"):
-        PythonRunner(exits).run({})
+@requires_learning_spaces
+def test_learning_spaces_sys_exit_is_an_error_with_the_reason():
+    constant = ResponseDataset.from_csv_bytes(b"a,b\n1,0\n1,0\n")
+    with pytest.raises(AnalysisError, match="nobody solved b"):
+        run_analysis("learning_spaces.iita", {"responses": constant})
 
 
 def test_closure_in_python():
@@ -89,7 +89,7 @@ def test_closure_in_python():
     assert PrerequisiteRelation(list("ab")).transitive_closure() == set()
 
 
-@requires_learning_spaces
+@pytest.mark.skipif(importlib.util.find_spec("learning_spaces") is None, reason="learning_spaces is not installed here")
 def test_learning_spaces_state2imp_is_still_a_stub():
     # learning_spaces 0.2.0 ships state2imp as `return {}`: it silently gives no relation,
     # so the platform does not offer it. If this test fails, the package implemented it

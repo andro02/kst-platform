@@ -1,0 +1,120 @@
+{
+  "name": "pks",
+  "analyses": [
+    {
+      "id": "pks.ita",
+      "category": "derive_structure",
+      "package": "pks",
+      "function": "ita",
+      "description": "Item tree analysis: derives a prerequisite relation from response data by counting counterexamples. A link a -> b is accepted when at most L respondents solved b without solving a. A different method from IITA: it does not model careless errors or lucky guesses, and the threshold L is chosen to fit the data.",
+      "inputs": {
+        "responses": "responses"
+      },
+      "output_kind": "prerequisite_relation",
+      "parameters": [
+        {
+          "name": "threshold",
+          "type": "integer",
+          "description": "Threshold L: the most counterexamples a link may have. Leave it out to let the method choose L; a given L must give a transitive relation.",
+          "minimum": 0
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "description": "How L is chosen when no threshold is given.",
+          "default": "local",
+          "choices": [
+            {
+              "value": "local",
+              "label": "stop at the first L after which the fit gets worse"
+            },
+            {
+              "value": "global",
+              "label": "try every L that gives a transitive relation"
+            }
+          ]
+        }
+      ],
+      "command": [
+        "Rscript",
+        "ita.R"
+      ]
+    },
+    {
+      "id": "pks.blim",
+      "category": "data_fit",
+      "package": "pks",
+      "function": "blim",
+      "description": "Fits a basic local independence model: careless error and lucky guess probabilities per item, state probabilities, and model fit (G2, AIC, BIC).",
+      "inputs": {
+        "structure": "knowledge_structure",
+        "responses": "responses"
+      },
+      "output_kind": "blim_fit",
+      "parameters": [
+        {
+          "name": "method",
+          "type": "string",
+          "description": "How the model parameters are estimated.",
+          "default": "ML",
+          "choices": [
+            {
+              "value": "ML",
+              "label": "maximum likelihood (EM algorithm)"
+            },
+            {
+              "value": "MD",
+              "label": "minimum discrepancy: fewest expected careless errors and lucky guesses"
+            },
+            {
+              "value": "MDML",
+              "label": "minimum discrepancy maximum likelihood"
+            }
+          ]
+        }
+      ],
+      "command": [
+        "Rscript",
+        "blim.R"
+      ]
+    },
+    {
+      "id": "pks.assess",
+      "category": "assessment",
+      "package": "pks",
+      "function": "predict.blim",
+      "description": "Probabilistic assessment with a basic local independence model: assigns every respondent the most probable knowledge state, with its probability, and lists what they can learn next (outer fringe) and what they learned last (inner fringe).",
+      "inputs": {
+        "structure": "knowledge_structure",
+        "responses": "responses"
+      },
+      "output_kind": "assessment",
+      "parameters": [
+        {
+          "name": "method",
+          "type": "string",
+          "description": "How the model parameters are estimated.",
+          "default": "ML",
+          "choices": [
+            {
+              "value": "ML",
+              "label": "maximum likelihood (EM algorithm)"
+            },
+            {
+              "value": "MD",
+              "label": "minimum discrepancy: fewest expected careless errors and lucky guesses"
+            },
+            {
+              "value": "MDML",
+              "label": "minimum discrepancy maximum likelihood"
+            }
+          ]
+        }
+      ],
+      "command": [
+        "Rscript",
+        "assess.R"
+      ]
+    }
+  ]
+}

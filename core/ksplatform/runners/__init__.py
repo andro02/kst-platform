@@ -1,5 +1,4 @@
 from .base import AnalysisError, Runner, RunnerOutput
-from .python import PythonRunner
-from .rscript import RScriptRunner
+from .tool import ToolRunner
 
-__all__ = ["AnalysisError", "PythonRunner", "RScriptRunner", "Runner", "RunnerOutput"]
+__all__ = ["AnalysisError", "Runner", "RunnerOutput", "ToolRunner"]
