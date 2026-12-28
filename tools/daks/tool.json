@@ -6,7 +6,7 @@
       "category": "derive_structure",
       "package": "DAKS",
       "function": "iita",
-      "description": "Inductive item tree analysis: derives a prerequisite relation from response data. It builds candidate relations from the data and selects the one whose expected number of counterexamples is closest to the observed one.",
+      "description": "Inductive item tree analysis: derives a prerequisite relation from response data. It builds candidate relations from the data and selects the one whose expected number of counterexamples is closest to the observed one. For at most 12 items; for more, learning_spaces.iita gives the same result quickly.",
       "inputs": {
         "responses": "responses"
       },

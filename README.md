@@ -106,6 +106,9 @@ $env:KG_API_URL = "http://host.docker.internal:8001"; docker compose up web lite
   left-hand port under `ports:` in `docker-compose.yml`.
 - **A new feature's page gives an error after `git pull`**: run
   `docker compose build`, then start again (migrations run on every start).
+- **A pipeline runs for minutes**: some functions slow down sharply with the number of
+  items. The step fails with the reason after 10 minutes at the latest. For more than
+  12 items use `learning_spaces.iita` or `pks.ita` instead of `daks.iita`.
 - **Literature: "did not answer"**: the source was unreachable or busy; the
   next fetch tries again, and the other source still works.
 - **No "Knowledge graph" in the menu**: `KG_API_URL` is not set, see above.

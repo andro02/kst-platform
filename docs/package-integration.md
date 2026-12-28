@@ -210,6 +210,13 @@ Because the main risk is a plausible wrong result, correctness is checked by
    once" although every item was solved; the real reason is an item without
    counterexamples. An adapter has to translate errors too, not only results.
 
+10. **Two packages with the same method can differ a thousandfold in speed.** On 536
+    students IITA in DAKS takes 5 s for 8 items, 27 s for 10, 2 minutes for 12 and
+    does not finish within 9 minutes for 20; its Python port gives the same relation
+    for 20 items in 2 s. `kvalidate`'s distance agreement goes through every subset of the
+    items. The adapters know these limits: they refuse, or leave the measure out, and
+    say what to use instead.
+
 ## 6. Limits and next steps
 
 - Only **dichotomous** responses (0/1) are supported, as in all four packages'

@@ -1,6 +1,6 @@
 import pytest
 
-from conftest import requires_r
+from conftest import EXAMPLES, requires_r
 from ksplatform import AnalysisError, ParameterError, ResponseDataset, run_analysis
 
 pytestmark = requires_r
@@ -45,3 +45,9 @@ def test_invalid_version_is_reported():
 def test_a_refusal_says_what_is_wrong_with_the_responses(analysis, data, message):
     with pytest.raises(AnalysisError, match=message):
         run_analysis(analysis, {"responses": ResponseDataset.from_csv_bytes(data)})
+
+
+def test_too_many_items_are_refused_at_once_with_the_alternative():
+    responses = ResponseDataset.from_csv_file(EXAMPLES / "fraction_subtraction.csv")
+    with pytest.raises(AnalysisError, match="too slow for 20 items.*learning_spaces"):
+        run_analysis("daks.iita", {"responses": responses})
