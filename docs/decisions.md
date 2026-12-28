@@ -2,6 +2,25 @@
 
 Short records of decisions and why they were made. Newest first.
 
+## 2026-12-28: Pipelines run in a worker, and no page waits for them
+
+- **Why.** Some analyses take minutes. The page was blocked until the end, and
+  closing it lost sight of the run. This replaces "Runs are synchronous" (the
+  first web version).
+- **The database is the queue.** A run is stored as queued; the service `worker`
+  (`manage.py run_worker`) claims it, up to three at a time, and stores every step
+  as it finishes. Celery or Redis would add two more services for a few runs a day.
+- **Nothing is lost on a restart.** A run that was interrupted starts again from
+  its first step. This assumes one worker service.
+- **The API still waits unless asked not to** (`"background": true`), so MCP and
+  the graph project need no change. Without a worker (`KST_WORKER` not set, local
+  development and tests) every run is done in the request, as before.
+- **The browser asks every two seconds, and only while something runs.** Pushing
+  from the server would need another kind of web server.
+- **"New" ends when the owner opens the run or the list of runs**, as with
+  literature.
+- **A run cannot be stopped.** A step ends after 10 minutes at the latest.
+
 ## 2026-12-28: Every package is a tool
 
 - **kst, DAKS, pks and learning_spaces moved out of the platform's image**, each to

@@ -239,7 +239,7 @@
     const clock = setInterval(() => {
       button.textContent = `Running… ${Math.round((Date.now() - started) / 1000)} s`;
     }, 1000);
-    const { ok, payload } = await api("/api/runs", { spec: { steps: specSteps() }, data: state.data });
+    const { ok, payload } = await api("/api/runs", { spec: { steps: specSteps() }, data: state.data, background: true });
     clearInterval(clock);
     if (ok) {
       window.location.href = `/runs/${payload.id}`;

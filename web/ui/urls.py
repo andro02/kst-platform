@@ -15,6 +15,7 @@ urlpatterns = [
     path("data/<uuid:dataset_id>/file", views.dataset_file, name="dataset_file"),
     path("data/<uuid:dataset_id>/labels/remove", views.remove_labels, name="remove_labels"),
     path("runs", views.runs, name="runs"),
+    path("runs/activity", views.run_activity, name="run_activity"),
     path("runs/<uuid:run_id>/steps/<str:step_id>/students.csv", views.students_file, name="students_file"),
     path("runs/<uuid:run_id>", views.run_detail, name="run"),
     path("runs/<uuid:run_id>/save", views.save_run_pipeline, name="save_run"),

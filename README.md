@@ -90,7 +90,8 @@ $env:KG_API_URL = "http://host.docker.internal:8001"; docker compose up web lite
 | Command | What |
 |---|---|
 | `docker compose up web literature` | the site at http://localhost:8000/ and literature fetching |
-| `docker compose run --rm app` | the test suite (about 350 tests, a minute or two) |
+| `docker compose logs worker` | what the worker did; it runs the pipelines and starts together with `web` |
+| `docker compose run --rm app` | the test suite (about 360 tests, a minute or two) |
 | `docker compose run --rm web python web/manage.py fetch_literature` | fetch publications once |
 | `docker compose run --rm web python web/manage.py service_key` | a key for the knowledge graph (below) |
 | `docker compose run --rm web python web/manage.py createsuperuser` | an account for the admin at `/admin/` |
@@ -109,6 +110,8 @@ $env:KG_API_URL = "http://host.docker.internal:8001"; docker compose up web lite
 - **A pipeline runs for minutes**: some functions slow down sharply with the number of
   items. The step fails with the reason after 10 minutes at the latest. For more than
   12 items use `learning_spaces.iita` or `pks.ita` instead of `daks.iita`.
+- **A run stays "Queued"**: the worker is not running. `docker compose ps worker`,
+  then `docker compose up -d worker`.
 - **Literature: "did not answer"**: the source was unreachable or busy; the
   next fetch tries again, and the other source still works.
 - **No "Knowledge graph" in the menu**: `KG_API_URL` is not set, see above.
@@ -134,6 +137,9 @@ $env:KG_API_URL = "http://host.docker.internal:8001"; docker compose up web lite
   every student's state with what they are ready to learn. Each step shows
   where its inputs came from and can be downloaded in the form the knowledge
   graph reads.
+  A run goes on without the page: its state (queued, running, succeeded, failed) and
+  finished steps appear as they come. A dot next to **Runs** in the menu means that
+  something is running, a number that so many runs finished since you last looked.
 - **Saved pipelines**: pipelines kept under a name. Opening one puts its
   steps in the builder with the latest data of the right kind, which can be
   changed before running. Saving under the same name replaces the old version.
@@ -285,7 +291,7 @@ JSON API:
 | `POST /api/pipelines/check` | `{"spec", "data"}`: every problem, without running |
 | `GET/POST /api/pipelines/saved` | list / save `{"name", "spec"}` (the same name replaces) |
 | `GET/DELETE /api/pipelines/saved/<id>` | one saved pipeline with its steps / delete it |
-| `GET/POST /api/runs` | list / check, run and store a pipeline |
+| `GET/POST /api/runs` | list / check, run and store a pipeline; with `"background": true` it is queued, see `status` in `GET /api/runs/<id>` |
 | `GET /api/runs/<id>` | a run with every step's result and provenance |
 | `GET /api/runs/<id>/steps/<step>` | one step as `AnalysisRun.to_dict()`, the form the knowledge graph reads |
 | `GET /api/literature` | the newest publications (`topic`, `q`, `days`, `limit`) |

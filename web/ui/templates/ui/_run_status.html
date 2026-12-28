@@ -1,0 +1,2 @@
+<span class="status status-{{ run.status }}">{{ run.get_status_display|capfirst }}</span>{% if run.status == "running" %}
+<span class="small muted">step {{ done|add:1 }} of {{ of }}, <span data-seconds="{{ run.seconds }}">{{ run.seconds }} s</span></span>{% endif %}
