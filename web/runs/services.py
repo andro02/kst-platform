@@ -7,6 +7,7 @@ from dataclasses import asdict
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 
 from ksplatform import (
     DatasetError,
@@ -18,7 +19,7 @@ from ksplatform import (
     import_responses,
     is_q_matrix,
 )
-from ksplatform.pipelines import PipelineError, PipelineStepError, next_options, run_pipeline, validate
+from ksplatform.pipelines import PipelineStepError, next_options, run_pipeline, validate
 
 from .models import Dataset, PipelineRun, SavedPipeline, StepRun
 
@@ -122,32 +123,92 @@ def check(owner, spec: dict, data: dict) -> list[str]:
     return validate(spec, data_kinds(owner, data))
 
 
+def _prepare(owner, spec: dict, data: dict) -> tuple[dict, dict]:
+    """The core's inputs and {input name: dataset id}, for a pipeline that can run."""
+    datasets = _datasets(owner, data)
+    inputs = {name: dataset.to_input() for name, dataset in datasets.items()}
+    problems = validate(spec, {name: value.kind for name, value in inputs.items()})
+    if problems:
+        raise InvalidPipeline(problems)
+    return inputs, {name: str(dataset.pk) for name, dataset in datasets.items()}
+
+
+def _store_step(pipeline_run: PipelineRun, position: int, step_id: str, analysis_run) -> None:
+    StepRun.objects.create(pipeline=pipeline_run, position=position, step_id=step_id, **asdict(analysis_run))
+
+
 def run(owner, spec: dict, data: dict) -> PipelineRun:
-    """Check and run a pipeline, and store it with every finished step.
+    """Check and run a pipeline while the caller waits, and store it with every finished step.
 
     An invalid pipeline raises InvalidPipeline and stores nothing. A step that
     fails while running is stored as a failed run, with the steps before it.
     """
-    datasets = _datasets(owner, data)
-    inputs = {name: dataset.to_input() for name, dataset in datasets.items()}
-    data_ids = {name: str(dataset.pk) for name, dataset in datasets.items()}
-
-    try:
-        result = run_pipeline(spec, inputs)
-        finished, status, error, failed_step = result.steps, PipelineRun.Status.SUCCEEDED, "", ""
-    except PipelineError:
-        raise InvalidPipeline(validate(spec, {n: v.kind for n, v in inputs.items()}))
-    except PipelineStepError as failure:
-        finished, status = failure.completed, PipelineRun.Status.FAILED
-        error, failed_step = str(failure.error), failure.step_id
-
+    inputs, data_ids = _prepare(owner, spec, data)
+    pipeline_run = PipelineRun(owner=owner, spec=spec, data=data_ids, started_at=timezone.now())
+    finished = _outcome(pipeline_run, inputs)
     with transaction.atomic():
-        pipeline_run = PipelineRun.objects.create(
-            owner=owner, spec=spec, data=data_ids, status=status, error=error, failed_step=failed_step
-        )
+        pipeline_run.save()
         for position, (step_id, analysis_run) in enumerate(finished.items()):
-            StepRun.objects.create(pipeline=pipeline_run, position=position, step_id=step_id, **asdict(analysis_run))
+            _store_step(pipeline_run, position, step_id, analysis_run)
     return pipeline_run
+
+
+def _outcome(pipeline_run: PipelineRun, inputs: dict, on_step=None) -> dict:
+    """Run it and set its status; the finished steps."""
+    try:
+        finished = run_pipeline(pipeline_run.spec, inputs, on_step).steps
+        pipeline_run.status = PipelineRun.Status.SUCCEEDED
+    except PipelineStepError as failure:
+        finished = failure.completed
+        pipeline_run.status = PipelineRun.Status.FAILED
+        pipeline_run.error, pipeline_run.failed_step = str(failure.error), failure.step_id
+    pipeline_run.finished_at = timezone.now()
+    return finished
+
+
+# --- runs nobody waits for ------------------------------------------------------------------
+# submit() stores the run as queued; `manage.py run_worker` takes it from there. The database
+# is the queue, so nothing is lost when the site or the worker restarts.
+
+def submit(owner, spec: dict, data: dict) -> PipelineRun:
+    """Check a pipeline and leave it for the worker. An invalid one stores nothing."""
+    _, data_ids = _prepare(owner, spec, data)
+    return PipelineRun.objects.create(owner=owner, spec=spec, data=data_ids, status=PipelineRun.Status.QUEUED)
+
+
+def claim() -> PipelineRun | None:
+    """The run that has waited longest, now marked as running. Safe with several workers at once."""
+    while True:
+        waiting = PipelineRun.objects.filter(status=PipelineRun.Status.QUEUED).order_by("created_at").first()
+        if waiting is None:
+            return None
+        if PipelineRun.objects.filter(pk=waiting.pk, status=PipelineRun.Status.QUEUED).update(
+                status=PipelineRun.Status.RUNNING, started_at=timezone.now()):
+            waiting.refresh_from_db()
+            return waiting
+
+
+def execute(pipeline_run: PipelineRun) -> None:
+    """Run a claimed pipeline, storing every step as soon as it finishes."""
+    pipeline_run.step_runs.all().delete()       # from an attempt that was interrupted
+    try:
+        inputs, _ = _prepare(pipeline_run.owner, pipeline_run.spec, pipeline_run.data)
+        position = {step["id"]: i for i, step in enumerate(pipeline_run.spec["steps"])}
+        _outcome(pipeline_run, inputs, on_step=lambda step_id, result: _store_step(
+            pipeline_run, position[step_id], step_id, result))
+    except InvalidPipeline as error:            # e.g. a tool that stopped since it was checked
+        pipeline_run.status, pipeline_run.error = PipelineRun.Status.FAILED, " ".join(error.problems)
+        pipeline_run.finished_at = timezone.now()
+    except Exception as error:                  # a fault of the platform; still never "running" for ever
+        pipeline_run.status, pipeline_run.error = PipelineRun.Status.FAILED, f"Unexpected error: {error!r}"
+        pipeline_run.finished_at = timezone.now()
+    pipeline_run.save(update_fields=["status", "error", "failed_step", "finished_at"])
+
+
+def requeue_interrupted() -> int:
+    """Runs a worker was in the middle of when it stopped start again from their first step."""
+    return PipelineRun.objects.filter(status=PipelineRun.Status.RUNNING).update(
+        status=PipelineRun.Status.QUEUED, started_at=None)
 
 
 def save_pipeline(owner, name: str, spec: dict) -> SavedPipeline:

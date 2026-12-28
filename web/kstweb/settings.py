@@ -8,6 +8,7 @@ and locally or in tests (SQLite):
   DEBUG            "1" (default) or "0"
   ALLOWED_HOSTS    comma-separated, default "*" while DEBUG is on
   KG_API_URL       the knowledge graph's API, e.g. http://localhost:8001; graph pages are off without it
+  KST_WORKER       "1" when `manage.py run_worker` is running; otherwise a pipeline runs while the page waits
   OPENALEX_API_KEY optional free OpenAlex key, for a larger daily allowance when fetching literature
 """
 
@@ -60,6 +61,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "graph.context.graph",
+                "ui.context.runs",
             ]
         },
     }
@@ -97,6 +99,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 
 KG_API_URL = os.environ.get("KG_API_URL", "")
+RUNS_IN_BACKGROUND = os.environ.get("KST_WORKER") == "1"
 OPENALEX_API_KEY = os.environ.get("OPENALEX_API_KEY", "")
 LITERATURE_FIRST_DAYS = 365   # how far back the first fetch of a topic looks
 

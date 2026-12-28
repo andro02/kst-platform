@@ -298,3 +298,17 @@ button.link.small { font-size: .85rem; }
 .skill-unsure { font-style: italic; }
 .kind-q_matrix { background: #5b6772; }
 .kind-skill_profiles { background: var(--result); }
+
+/* runs in the background: the mark in the menu, states, notices */
+.mark { display: inline-block; vertical-align: middle; margin-left: .4rem; border-radius: 999px; }
+.mark-active { width: .6rem; height: .6rem; background: #f0b429; animation: pulse 1.6s ease-in-out infinite; }
+.mark-new { min-width: 1.35em; padding: 0 .4em; background: #f0b429; color: #1b2733; font-size: .75rem; font-weight: 700; line-height: 1.35em; text-align: center; }
+@keyframes pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .mark-active { animation: none; } }
+.status-queued { color: var(--muted); background: var(--grid); }
+.status-running { color: #7a5200; background: #fdf0d0; }
+.result.not-run.running { opacity: 1; border-left: 5px solid #f0b429; }
+.run-notices { position: fixed; right: 1rem; bottom: 1rem; display: grid; gap: .6rem; max-width: 24rem; z-index: 10; }
+.run-notice { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--ok); border-radius: var(--radius); padding: .7rem 1rem; box-shadow: 0 4px 16px rgb(27 39 51 / .18); }
+.run-notice-failed { border-left-color: var(--problem); }
+.run-notice p { margin: 0 0 .3rem; }

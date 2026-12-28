@@ -11,6 +11,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from ksplatform import KnowledgeStructure, PrerequisiteRelation, ResponseDataset, import_q_matrix
 
@@ -86,8 +87,12 @@ class PipelineRun(models.Model):
     """One pipeline, as chosen by the user, and how its run went."""
 
     class Status(models.TextChoices):
+        QUEUED = "queued"
+        RUNNING = "running"
         SUCCEEDED = "succeeded"
         FAILED = "failed"
+
+    UNFINISHED = (Status.QUEUED, Status.RUNNING)
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE, related_name="runs")
@@ -98,9 +103,14 @@ class PipelineRun(models.Model):
     error = models.TextField(blank=True, default="")
     failed_step = models.CharField(max_length=100, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
+    started_at = models.DateTimeField(null=True)
+    finished_at = models.DateTimeField(null=True)
+    #: when the owner first saw that it had finished; a finished run without it is new to them
+    seen_at = models.DateTimeField(null=True)
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [models.Index(fields=["status"])]
         permissions = [
             ("read_all", "Can read every person's runs and datasets (for services such as the knowledge graph)"),
         ]
@@ -117,7 +127,16 @@ class PipelineRun(models.Model):
             "steps": [step["analysis"] for step in self.spec.get("steps", [])],
             "error": self.error or None,
             "failed_step": self.failed_step or None,
+            "finished_at": self.finished_at.isoformat() if self.finished_at else None,
         }
+
+    @property
+    def unfinished(self) -> bool:
+        return self.status in self.UNFINISHED
+
+    def seconds(self) -> int | None:
+        """How long it ran, or has been running."""
+        return round(((self.finished_at or timezone.now()) - self.started_at).total_seconds()) if self.started_at else None
 
     def detail(self) -> dict:
         return {

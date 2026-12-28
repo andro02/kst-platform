@@ -9,14 +9,16 @@ from __future__ import annotations
 
 import csv
 import io
+from datetime import datetime
 
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import select_template
+from django.utils import timezone
 from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_POST
 
@@ -26,6 +28,7 @@ from ksplatform.pipelines import repeated_steps
 from runs import services
 from runs.models import ApiToken, Dataset, PipelineRun, SavedPipeline
 
+from .context import activity
 from .diagrams import relation_diagram, state_label, structure_diagram
 
 KIND_LABELS = {
@@ -166,7 +169,41 @@ def remove_labels(request, dataset_id):
 
 @login_required
 def runs(request):
-    return render(request, "ui/runs.html", {"page": "runs", "runs": PipelineRun.objects.filter(owner=request.user)})
+    mine = PipelineRun.objects.filter(owner=request.user).prefetch_related("step_runs")
+    shown = [{"run": run, "new": run.seen_at is None and not run.unfinished, "progress": _progress(run)} for run in mine]
+    _mark_seen(mine)
+    return render(request, "ui/runs.html", {"page": "runs", "runs": shown, "live": _live(s["progress"] for s in shown)})
+
+
+def _progress(run) -> dict:
+    return {"id": str(run.pk), "status": run.status, "done": len(run.step_runs.all()), "of": len(run.spec["steps"]),
+            "steps": ", ".join(step["analysis"] for step in run.spec["steps"]), "unfinished": run.unfinished}
+
+
+def _step_seconds(run) -> int:
+    """How long the step that runs now has been running: since the one before it finished."""
+    last = run.step_runs.last()
+    since = datetime.fromisoformat(last.finished_at) if last else run.started_at
+    return max(0, round((timezone.now() - since).total_seconds())) if since else 0
+
+
+def _live(progress) -> str:
+    """The state of the unfinished runs on a page; activity.js reloads the page when it changes."""
+    return " ".join(f"{p['id']}:{p['status']}:{p['done']}" for p in progress if p["unfinished"])
+
+
+def _mark_seen(runs) -> None:
+    runs.filter(seen_at=None).exclude(status__in=PipelineRun.UNFINISHED).update(seen_at=timezone.now())
+
+
+def run_activity(request):
+    """What activity.js asks every few seconds while something runs."""
+    if not request.user.is_authenticated:
+        return JsonResponse({"active": 0, "new": 0, "runs": []}, status=401)
+    mine = PipelineRun.objects.filter(owner=request.user).prefetch_related("step_runs")
+    recent = [*mine.filter(status__in=PipelineRun.UNFINISHED),
+              *mine.exclude(status__in=PipelineRun.UNFINISHED).filter(seen_at=None)[:10]]
+    return JsonResponse({**activity(request.user), "runs": [_progress(run) for run in recent]})
 
 
 def _student_names(step, spec_step: dict, datasets: dict[str, Dataset]) -> list:
@@ -269,15 +306,20 @@ def run_detail(request, run_id):
     datasets = _run_datasets(pipeline_run)
     spec_steps = {s["id"]: s for s in pipeline_run.spec["steps"]}
     position = {s["id"]: i for i, s in enumerate(pipeline_run.spec["steps"], start=1)}
+    _mark_seen(PipelineRun.objects.filter(pk=pipeline_run.pk))
     finished = [_step_view(step, spec_steps[step.step_id], datasets, position) for step in pipeline_run.step_runs.all()]
     not_run = [
         {"number": position[s["id"]], "analysis": s["analysis"], "failed": s["id"] == pipeline_run.failed_step}
         for s in pipeline_run.spec["steps"]
         if s["id"] not in {f["step"].step_id for f in finished}
     ]
+    if pipeline_run.status == PipelineRun.Status.RUNNING and not_run:
+        not_run[0]["running"] = True
     return render(request, "ui/run.html", {
         "page": "runs",
         "run": pipeline_run,
+        "live": _live([_progress(pipeline_run)]),
+        "step_seconds": _step_seconds(pipeline_run),
         "datasets": {name: d for name, d in datasets.items() if d},
         "steps": finished,
         "not_run": not_run,

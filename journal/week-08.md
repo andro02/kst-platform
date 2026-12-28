@@ -36,6 +36,18 @@
 - Bez Dockera platforma iste foldere pokreće direktno na računaru, pa testovi i
   razvoj ne traže kontejnere.
 
+### Pokretanja u pozadini (28. 12)
+
+- Stranica više ne čeka kraj analize. Pokretanje ide u red, a izvršava ga
+  poseban servis (`worker`), do tri odjednom. Red je u bazi, pa se ništa ne
+  gubi kad se servis restartuje: prekinuto pokretanje kreće ispočetka.
+- Stanja su vidljiva uživo: na čekanju, izvršava se (koji korak i koliko dugo),
+  uspelo, palo. Rezultati završenih koraka se vide i dok ostali traju.
+- U meniju pored **Runs** stoji tačka dok nešto radi i broj novih završenih
+  pokretanja, a na ostalim stranicama se pojavi kratko obaveštenje.
+- API i dalje čeka rezultat ako se ne traži drugačije, pa MCP i graf znanja
+  rade bez izmena. Provereno i na PostgreSQL-u, sa gašenjem servisa usred rada.
+
 ### DINA model i Q-matrice
 
 - Prvi alat je R paket CDM sa modelima DINA i DINO. Iz Q-matrice i odgovora

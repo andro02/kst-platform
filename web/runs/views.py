@@ -25,7 +25,9 @@ the knowledge graph uses one to import a step that someone sent it.
   GET    /api/pipelines/saved/<id>              one saved pipeline with its steps
   DELETE /api/pipelines/saved/<id>              delete it
   GET    /api/runs                              your pipeline runs
-  POST   /api/runs                              {"spec": {...}, "data": {...}} -> check, run, store
+  POST   /api/runs                              {"spec": {...}, "data": {...}} -> check, run, store (201);
+                                                with "background": true -> check, queue (202), if there is a
+                                                worker; ask for the run until "status" is not queued or running
   GET    /api/runs/<id>                         one run with every step's result and provenance
   GET    /api/runs/<id>/steps/<step id>         one step as AnalysisRun.to_dict() (for the graph)
 
@@ -37,6 +39,7 @@ from __future__ import annotations
 import json
 from functools import wraps
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.http import HttpResponse, JsonResponse
 from django.middleware.csrf import CsrfViewMiddleware
@@ -205,6 +208,9 @@ def runs(request):
     if request.method == "GET":
         return JsonResponse({"runs": [r.summary() for r in PipelineRun.objects.filter(owner=request.user)]})
     body = _body(request)
+    if body.get("background") and settings.RUNS_IN_BACKGROUND:
+        queued = services.submit(request.user, body.get("spec") or {}, body.get("data") or {})
+        return JsonResponse(queued.detail(), status=202)
     pipeline_run = services.run(request.user, body.get("spec") or {}, body.get("data") or {})
     return JsonResponse(pipeline_run.detail(), status=201)
 

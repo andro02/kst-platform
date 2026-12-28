@@ -7,8 +7,12 @@
   <span class="status status-{{ run.status }}">{{ run.get_status_display|capfirst }}</span>
   {% if datasets %}on {% for name, d in datasets.items %}<b>{{ d.name }}</b>{% if not forloop.last %} and {% endif %}{% endfor %}{% endif %}
 </p>
+{% if run.unfinished %}
+<p class="notice">You can leave this page. The run goes on, and a mark next to <b>Runs</b> in the menu tells you when it is done.</p>
+{% if run.status == "queued" %}<p class="muted" data-show-after="20" hidden>Still waiting. Other pipelines may be running; if not, check that the worker is: <code>docker compose ps worker</code>.</p>{% endif %}
+{% endif %}
 {% if run.error %}
-<p class="problem" role="alert">Step {{ not_run.0.number }} ({{ not_run.0.analysis }}) failed: {{ run.error }}</p>
+<p class="problem" role="alert">{% if run.failed_step %}Step {{ not_run.0.number }} ({{ not_run.0.analysis }}) failed: {% endif %}{{ run.error }}</p>
 {% endif %}
 
 {% if warnings %}<div class="notice"><ul>{% for warning in warnings %}<li>{{ warning }}</li>{% endfor %}</ul></div>{% endif %}
@@ -41,18 +45,18 @@
 {% endfor %}
 
 {% for s in not_run %}
-<section class="result not-run">
+<section class="result not-run{% if s.running %} running{% endif %}">
   <header class="result-head">
     <span class="step-number">{{ s.number }}</span>
-    <div><h2>{{ s.analysis }}</h2><p class="meta">{% if s.failed %}Failed, see above.{% else %}Not run, because an earlier step failed.{% endif %}</p></div>
+    <div><h2>{{ s.analysis }}</h2><p class="meta">{% if s.failed %}Failed, see above.{% elif s.running %}Running, <span data-seconds="{{ step_seconds }}">{{ step_seconds }} s</span>{% elif run.unfinished %}Waiting.{% else %}Not run, because an earlier step failed.{% endif %}</p></div>
   </header>
 </section>
 {% endfor %}
-<form method="post" action="{% url 'ui:save_run' run.id %}" class="save-form">
+{% if not run.unfinished %}<form method="post" action="{% url 'ui:save_run' run.id %}" class="save-form">
   {% csrf_token %}
   <label class="field"><span>Save this run's steps as a pipeline</span>
     <input type="text" name="name" placeholder="e.g. IITA, then fit and assessment" required></label>
   <button type="submit" class="secondary">Save pipeline</button>
-</form>
+</form>{% endif %}
 <p><a class="button secondary" href="{% url 'ui:builder' %}">Build another pipeline</a></p>
 {% endblock %}

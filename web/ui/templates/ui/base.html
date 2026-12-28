@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'ui/ui.css' %}">
 </head>
-<body>
+<body{% if live %} data-live="{{ live }}"{% endif %}>
   <header class="topbar">
     <a class="brand" href="{% url 'ui:home' %}">KST platform</a>
     {% if user.is_authenticated %}
@@ -17,7 +17,7 @@
       <a href="{% url 'ui:builder' %}" {% if page == 'builder' %}aria-current="page"{% endif %}>Build a pipeline</a>
       <a href="{% url 'ui:saved' %}" {% if page == 'saved' %}aria-current="page"{% endif %}>Saved pipelines</a>
       <a href="{% url 'ui:datasets' %}" {% if page == 'datasets' %}aria-current="page"{% endif %}>Data</a>
-      <a href="{% url 'ui:runs' %}" {% if page == 'runs' %}aria-current="page"{% endif %}>Runs</a>
+      <a href="{% url 'ui:runs' %}" {% if page == 'runs' %}aria-current="page"{% endif %}>Runs<span id="run-activity" data-url="{% url 'ui:run_activity' %}" data-active="{{ run_activity.active }}" data-new="{{ run_activity.new }}"></span></a>
       <a href="{% url 'literature:publications' %}" {% if page == 'literature' %}aria-current="page"{% endif %}>Literature</a>
       {% if graph_connected %}<a href="{% url 'graph:structures' %}" {% if page == 'graph' %}aria-current="page"{% endif %}>Knowledge graph</a>{% endif %}
     </nav>
@@ -33,6 +33,8 @@
     {% endfor %}{% endif %}
     {% block content %}{% endblock %}
   </main>
+  {% if user.is_authenticated %}<div id="run-notices" class="run-notices" role="status"></div>
+  <script src="{% static 'ui/activity.js' %}"></script>{% endif %}
   {% block scripts %}{% endblock %}
 </body>
 </html>

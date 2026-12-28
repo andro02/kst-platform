@@ -221,8 +221,8 @@ Because the main risk is a plausible wrong result, correctness is checked by
 
 - Only **dichotomous** responses (0/1) are supported, as in all four packages'
   core functions.
-- Analyses run **synchronously** in the web request; they take about a second
-  on the example data. Long analyses would need a task queue.
+- Pipelines run in the background, but a run **cannot be stopped**; a step ends
+  after 10 minutes at the latest.
 - Packages are called through their **public functions** only; where a
   package lacks a function (learning_spaces `state2imp`), the platform offers
   another package's instead of re-implementing it.

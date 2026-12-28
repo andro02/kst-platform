@@ -6,13 +6,13 @@
 <table class="table">
   <thead><tr><th>Started</th><th>Steps</th><th>Status</th></tr></thead>
   <tbody>
-    {% for run in runs %}
+    {% for entry in runs %}{% with run=entry.run %}
     <tr>
-      <td><a href="{% url 'ui:run' run.id %}">{{ run.created_at|date:"j M Y, H:i:s" }}</a></td>
-      <td>{% for step in run.spec.steps %}{{ step.analysis }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
-      <td><span class="status status-{{ run.status }}">{{ run.get_status_display|capfirst }}</span></td>
+      <td><a href="{% url 'ui:run' run.id %}">{{ run.created_at|date:"j M Y, H:i:s" }}</a>{% if entry.new %} <span class="new">New</span>{% endif %}</td>
+      <td>{{ entry.progress.steps }}</td>
+      <td>{% include "ui/_run_status.html" with done=entry.progress.done of=entry.progress.of %}</td>
     </tr>
-    {% endfor %}
+    {% endwith %}{% endfor %}
   </tbody>
 </table>
 {% else %}

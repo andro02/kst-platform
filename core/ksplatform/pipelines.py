@@ -178,8 +178,11 @@ def next_options(steps: list[dict], data_kinds: dict[str, str]) -> list[dict]:
     return options
 
 
-def run_pipeline(spec: dict, data: dict[str, AnalysisInput]) -> PipelineRun:
-    """Check the whole pipeline, then run its steps in order."""
+def run_pipeline(spec: dict, data: dict[str, AnalysisInput], on_step=None) -> PipelineRun:
+    """Check the whole pipeline, then run its steps in order.
+
+    `on_step(step_id, run)` is called after every finished step, e.g. to store it.
+    """
     problems = validate(spec, {name: value.kind for name, value in data.items()})
     if problems:
         raise PipelineError("The pipeline cannot run:\n- " + "\n- ".join(problems))
@@ -193,6 +196,8 @@ def run_pipeline(spec: dict, data: dict[str, AnalysisInput]) -> PipelineRun:
         except Exception as error:
             raise PipelineStepError(step["id"], error, dict(pipeline_run.steps)) from error
         pipeline_run.steps[step["id"]] = run
+        if on_step:
+            on_step(step["id"], run)
         if run.output_kind in CHAINABLE:
             values[step["id"]] = CHAINABLE[run.output_kind].from_payload(run.result)
     return pipeline_run

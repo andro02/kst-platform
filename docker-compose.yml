@@ -92,10 +92,29 @@ services:
       # the knowledge graph's API; e.g. KG_API_URL=http://host.docker.internal:8001 when it runs on this computer
       KG_API_URL: ${KG_API_URL:-}
       KST_TOOLS: *tools
+      KST_WORKER: "1"         # pipelines started on the site are run by the worker below
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:8000:8000"   # this computer only
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      worker: *started
+      <<: *after-tools
+    volumes:
+      - .:/app
+
+  # Runs the pipelines people start on the site, so that no page waits for them. Starts with web.
+  worker:
+    build: .
+    command: python web/manage.py run_worker --reload
+    environment:
+      PYTHONUNBUFFERED: "1"   # show log lines at once
+      DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
+      KST_TOOLS: *tools
     depends_on:
       db:
         condition: service_healthy
